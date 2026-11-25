@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { TERMS } from '@/lib/constants';
@@ -47,6 +48,73 @@ interface LawyerRow {
   age: number | null;
   specialties: Specialist[];
   chambers?: { name: string; location: string | null } | null;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data: lawyer } = await supabase
+    .from('lawyers')
+    .select(
+      'name, role, location, bio, brief_bio, image_url, verification_status, specialties:lawyer_specialties(specialty:specialties(name))'
+    )
+    .eq('id', id)
+    .maybeSingle();
+
+  if (!lawyer) return { title: 'Lawyer not found | Lawyard Directory' };
+
+  const specialtyNames = ((lawyer.specialties ?? []) as unknown as Array<{
+    specialty?: { name?: string } | null;
+  }>)
+    .map((row) => row.specialty?.name)
+    .filter((name): name is string => Boolean(name));
+
+  const role = lawyer.role?.trim() || 'Legal Practitioner';
+  const where = lawyer.location?.trim() ? ` in ${lawyer.location.trim()}` : '';
+  const title = `${lawyer.name} — ${role}${where} | Lawyard Directory`;
+
+  const summary = (lawyer.brief_bio ?? '').trim() || (lawyer.bio ?? '').trim();
+  const areas = specialtyNames.length > 0 ? `Practice areas: ${specialtyNames.slice(0, 4).join(', ')}.` : '';
+  const description = clip(
+    summary
+      ? `${summary} ${areas}`
+      : `${lawyer.name} is a ${role.toLowerCase()}${where} listed on Lawyard Directory. ${areas} Contact through Lawyard.`,
+    160
+  );
+
+  // A profile with nothing on it is a doorway page: reachable and linkable, but
+  // not something to put in an index. Same split as firm pages.
+  const indexable =
+    lawyer.verification_status === 'verified' ||
+    (lawyer.bio ?? '').trim().length >= 120 ||
+    (lawyer.brief_bio ?? '').trim().length > 0 ||
+    specialtyNames.length > 0;
+
+  const image = lawyer.image_url?.startsWith('http') ? lawyer.image_url : undefined;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: `/lawyer/${id}` },
+    robots: indexable ? undefined : { index: false, follow: true },
+    openGraph: {
+      title,
+      description,
+      type: 'profile',
+      url: `/lawyer/${id}`,
+      ...(image ? { images: [{ url: image, alt: lawyer.name }] } : {}),
+    },
+  };
+}
+
+/** Cut at a word boundary so meta descriptions never end mid-word. */
+function clip(text: string, limit: number): string {
+  const normalised = text.replace(/\s+/g, ' ').trim();
+  if (normalised.length <= limit) return normalised;
+  const cut = normalised.slice(0, limit);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 40 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.\-–—]$/, '')}…`;
 }
 
 export default async function ProfilePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ service_request?: string; reference?: string; trxref?: string }> }) {

@@ -677,6 +677,36 @@ Threads kept the conversation in-app only until someone typed an address into th
 
 ---
 
+## 2026-11-25 — A metadata fix that found a blind table
+
+### Focus
+The lawyer page had been shipping the directory default title since it was written. Writing real metadata meant asking what a lawyer profile actually says — and the answer was nothing, because its practice areas were unreadable to anyone not logged in.
+
+### What Changed
+- **Metadata on the lawyer page**: Title from name, role and location; description from the brief bio plus areas; canonical and OG on the directory host; image only when it is a real URL.
+- **Same index split as firms**: A profile with no bio, no brief bio, no areas and no verification is served noindex, follow. A verified or described profile is indexed.
+- **The junction table was unreadable**: `lawyer_specialties` returned an empty array to anon while the service role saw rows, so every public profile showed no practice areas and specialty filtering could never match. The policy and grant were re-asserted for anon and authenticated.
+- **The lie that hid it**: `parseSpecialtyNames` substitutes "General Practice" when the relation is empty, so the missing data looked like data. Worth removing separately — the fallback is still inventing an area for lawyers who list none.
+
+### Next Steps
+1. Remove the General Practice fallback so a lawyer with no areas shows none.
+2. The full suite is still red on an unrelated shop test owned by other in-flight work.
+
+### Verification
+- Thin profile: title "Metadata Test Counsel — Legal Practitioner in Lagos, Nigeria | Lawyard Directory", generated description, canonical on directory.lawyard.org, noindex follow. After adding a brief bio and two areas: description gained "Practice areas: Corporate Law, Energy Law.", robots tag disappeared, chips rendered.
+- Anonymous read of lawyer_specialties returns the rows after the migration. Test profile deleted; lawyers back to 0. Typecheck clean; directory/API suites 74 passing; migrations clean at 58.
+
+### Rationale
+- Metadata is the cheapest surface to get wrong and the most expensive to notice: the page looked fine and described itself as the homepage.
+- The index split belongs on profiles too, or the directory invites search engines to thin pages during its cold start.
+- A fallback that invents content hides exactly the class of bug that needs seeing.
+
+### Related Files
+- `app/directory/lawyer/[id]/page.tsx` · `supabase/migrations/20261125000003_lawyer_specialties_public_read.sql`
+- `lib/directory/api.ts` (the `General Practice` fallback, still present)
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

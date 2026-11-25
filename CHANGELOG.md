@@ -17,6 +17,10 @@
 
 - **Lawyer inquiries are threads too**: The lawyer notification had already been reduced to a pointer, but the inbox only listed messages — there was nowhere to reply. Lawyer inquiries now carry a token thread like firm ones: the lawyer replies from the dashboard, the client answers through a private link, and neither sees the other's address. The client's email and phone are removed from the authenticated grant, so a lawyer cannot read them from the row. The public form no longer requires an account. Both provider inboxes now share one component.
 
+### Fixed
+
+- **Lawyer pages had no metadata, and no readable practice areas**: The lawyer page inherited the directory title and had no description, canonical or OG tags, so every profile looked identical to a search engine. It now generates a title from name, role and location, a description from the brief bio plus practice areas, a canonical on the directory host, and an OG profile. Thin profiles — no bio, no brief bio, no areas, unverified — are served noindex, follow, the same exist-vs-index split as firm pages. Verifying that surfaced a worse defect: lawyer_specialties returned nothing to anonymous readers, so no public page ever showed a practice area and the code masked it by inventing "General Practice". The policy and grant are re-asserted.
+
 ## 2026-11-24
 
 ### Added

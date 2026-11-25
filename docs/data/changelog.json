@@ -998,6 +998,17 @@
         "supabase/migrations/20261125000002_contact_flags.sql",
         "app/directory/actions/chamber-inquiries.ts"
       ]
+    },
+    {
+      "id": "CH-083",
+      "date": "2026-11-25",
+      "type": "fixed",
+      "title": "Lawyer pages had no metadata, and no readable practice areas",
+      "detail": "The lawyer page inherited the directory title and had no description, canonical or OG tags, so every profile looked identical to a search engine. It now generates a title from name, role and location, a description from the brief bio plus practice areas, a canonical on the directory host, and an OG profile. Thin profiles — no bio, no brief bio, no areas, unverified — are served noindex, follow, the same exist-vs-index split as firm pages. Verifying that surfaced a worse defect: lawyer_specialties returned nothing to anonymous readers, so no public page ever showed a practice area and the code masked it by inventing \"General Practice\". The policy and grant are re-asserted.",
+      "evidence": [
+        "app/directory/lawyer/[id]/page.tsx",
+        "supabase/migrations/20261125000003_lawyer_specialties_public_read.sql"
+      ]
     }
   ]
 }
