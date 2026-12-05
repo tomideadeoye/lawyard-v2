@@ -7,6 +7,12 @@
 > and appear as nodes in `docs/data/graph.json` — nothing is retyped into a second place.
 > **Newest first.** Add an entry to the JSON; it lands under the right date by itself.
 
+## 2026-12-05
+
+### Fixed
+
+- **Restore 71 article covers the WordPress import dropped**: 1,752 published articles had `featured_image` NULL, so every cover fell back to the grey placeholder — the news homepage looked image-less because its newest batch (2026-11) was entirely in that set. Root cause: the WordPress importer cached media URLs in batches and wrote NULL for a whole batch when its media prefetch came back short, which is why the holes are whole months (2020-04..2021-02, 2026-11). `scripts/backfill-featured-images.mjs` resolves slug → `featured_media` → `source_url` on WordPress and patches only the NULL rows; 71 recovered, 1,681 remain (1,435 point at WordPress attachments that no longer exist, and WordPress itself renders no cover for those posts; 246 have no featured image at all).
+
 ## 2026-11-25
 
 ### Added

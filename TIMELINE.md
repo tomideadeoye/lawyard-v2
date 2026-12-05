@@ -707,6 +707,32 @@ The lawyer page had been shipping the directory default title since it was writt
 
 ---
 
+## 2026-12-05 — The homepage was not broken, it was empty
+
+### Focus
+Images were missing on lawyard-v2.vercel.app. The page was rendering correctly — 1,752 of 11,306 published articles had no cover in the database, and the newest batch was entirely in that set.
+
+### What Changed
+- **Backfill**: `scripts/backfill-featured-images.mjs` reads imageless published rows, resolves slug → `featured_media` → `source_url` on the WordPress API (application password for the non-public media listing), and patches only the NULL column. 71 covers restored.
+- **Diagnosis**: Not hotlinking (WordPress serves covers to a vercel.app referer), not `next/image` (cards use plain `<img>`), and not caching (`app/(main)/page.tsx` is `force-dynamic`). The importer wrote NULL for whole batches when its media prefetch came back short — visible as month-shaped holes.
+
+### Next Steps
+1. Decide whether the 1,435 dead WordPress media references are worth recovering from the uploads directory during the media migration
+2. Re-run the backfill before cutover; it is idempotent
+
+### Verification
+- Homepage: 0 placeholder SVGs, real covers on all article cards
+- 2026-11 imageless articles: 71 → 1
+
+### Rationale
+The remaining 1,681 are not recoverable from WordPress: 1,435 reference attachments deleted from the media library (WordPress renders no cover for those posts either) and 246 never had one. Fixing the front end would have hidden the data gap rather than closing it.
+
+### Related Files
+- scripts/backfill-featured-images.mjs
+- lib/images.ts
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

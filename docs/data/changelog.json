@@ -4,6 +4,17 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-084",
+      "date": "2026-12-05",
+      "type": "fixed",
+      "title": "Restore 71 article covers the WordPress import dropped",
+      "detail": "1,752 published articles had `featured_image` NULL, so every cover fell back to the grey placeholder — the news homepage looked image-less because its newest batch (2026-11) was entirely in that set. Root cause: the WordPress importer cached media URLs in batches and wrote NULL for a whole batch when its media prefetch came back short, which is why the holes are whole months (2020-04..2021-02, 2026-11). `scripts/backfill-featured-images.mjs` resolves slug → `featured_media` → `source_url` on WordPress and patches only the NULL rows; 71 recovered, 1,681 remain (1,435 point at WordPress attachments that no longer exist, and WordPress itself renders no cover for those posts; 246 have no featured image at all).",
+      "evidence": [
+        "scripts/backfill-featured-images.mjs",
+        "lib/images.ts"
+      ]
+    },
+    {
       "id": "CH-001",
       "date": "2026-11-09",
       "type": "added",
