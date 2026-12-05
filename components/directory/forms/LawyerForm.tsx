@@ -166,7 +166,13 @@ export default function LawyerForm() {
   }, [existingListing]);
 
   const mutation = useMutation({
-    mutationFn: submitLawyerListing,
+    // The action reports a failure in its return value rather than by throwing.
+    // Without this, a rejected write rendered the success panel.
+    mutationFn: async (data: ListingFormData) => {
+      const result = await submitLawyerListing(data);
+      if (result?.error) throw new Error(result.error);
+      return result;
+    },
   });
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {

@@ -124,7 +124,13 @@ export async function submitLawyerListing(data: ListingFormData) {
 
     return { success: true };
   } catch (err) {
-    console.error('Listing submit error:', err);
-    return { error: err instanceof Error ? err.message : 'Submission failed' };
+    // PostgrestError and similar are plain objects, not Error instances, so
+    // `instanceof Error` hid the real cause from the logs. Log the detail, show
+    // the person something honest but readable.
+    const detail = err as { message?: string; details?: string; hint?: string; code?: string };
+    console.error('Listing submit error:', detail?.code, detail?.message, detail?.details, detail?.hint);
+    return {
+      error: 'We could not save your listing. Please try again — if it keeps failing, contact support.',
+    };
   }
 }

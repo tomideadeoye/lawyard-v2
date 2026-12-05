@@ -116,9 +116,9 @@ Agreed with Tobi on 2026-09-12. Full context: `HANDOFF.md` §6. Item-by-item wal
 | C20 | Currency — Naira for Nigeria | 🟡 | Q2 — Premium Single (Lawyer, 365d) — NGN price?<br>Q3 — Premium Package (Lawyer, 365d) — NGN price?<br>Q4 — Premium Single (Client, 90d) — NGN price?<br>Q5 — Premium Package (Client, 90d) — NGN price?<br>Q6 — Premium (Chamber / Law Firm, 365d) — NGN price? |
 | C21 | Silver category (which items stay/add) | 💬 | Q8 — Silver category — which items stay vs get added? |
 
-## 6. Known defects (3 open)
+## 6. Known defects (7 open)
 
-Found by the 2026-11-04 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
+Found by the 2026-12-05 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
 
 | # | Defect | Severity | Impact | Evidence |
 |---|---|---|---|---|
@@ -136,6 +136,16 @@ Found by the 2026-11-04 code verification. Security findings are **not** duplica
 | D12 | Email verification links land signed-out (PKCE code / implicit hash) | high | Confirmation links went to GoTrue /auth/v1/verify, which redirects with ?code= (needs the code-verifier cookie, so it fails on a phone) or #access_token (a fragment no route can read). Users were verified but signed out. | `lib/auth/confirm.ts` · `app/auth/confirm/route.ts` · `app/directory/auth/confirm/route.ts` · `app/api/auth/hook/route.ts` |
 | D13 | Corporate Post detail page escaped its content instead of rendering it | medium | Every Corporate Post showed its raw HTML — tags and all — because the body was passed to React as text. Paying customers got a visibly broken page, and the WordPress copy was the only readable version. | `app/directory/corporate-posts/[slug]/page.tsx` · `app/directory/knowledge/[slug]/page.tsx` |
 | D14 | `.prose` was a no-op — article bodies had no typography | medium | The typography plugin was never installed, so every `.prose` class did nothing: paragraphs flush together, headings at body size, no list markers, no link colour — on terms, privacy, knowledge and every article body. | `app/globals.css` · `package.json` |
+| D15 | No lawyer could save a listing: lawyers table had no INSERT policy | high | Every listing save was rejected by row-level security while the form reported success, so no lawyer ever reached the directory. | `supabase/migrations/20261126000001_directory_owner_policies.sql` · `app/directory/actions/submit-listing.ts` |
+| D16 | Listing form showed success when the save was rejected | high | A failed write rendered the 'Listing Submitted — pending verification' panel, so the person believed they were listed. | `components/directory/forms/LawyerForm.tsx` · `app/directory/actions/submit-listing.ts` |
+| D17 | Unverified lawyer listings were publicly readable with contact details | high | The anon API returned pending lawyers including phone and email, so unverified and spam profiles could be enumerated. | `supabase/migrations/20261126000001_directory_owner_policies.sql` |
+| D18 | Draft firms were publicly readable | medium | A firm without a description or contact was visible through the API before it was published. | `supabase/migrations/20261126000001_directory_owner_policies.sql` |
+| D19 | Public firm registration created a firm with no owner | high | The chamber row had no user_id and no chamber_admins row, so the firm could never be found or edited from a dashboard. | `app/directory/actions/register-chamber.ts` · `components/directory/forms/ChamberForm.tsx` |
+| D20 | Deleting a profile erased the lawyer verification record | high | profiles cascaded from auth.users and verifications cascaded from profiles, so deleting an account silently destroyed its moderation history. | `supabase/migrations/20261126000003_listing_continuity.sql` |
+| D21 | Anonymous readers can read every profile row | medium | profiles has two public SELECT policies using true; phone, address and contact_form_recipient are exposed for every user. | `supabase/migrations/20260615000001_add_admin_rls_policies.sql` · `lib/api/articles.ts` |
+| D22 | No database backups or point-in-time recovery | high | The organisation is on the free plan: backups is empty and pitr_enabled is false, so a bad delete is unrecoverable. | `scripts/snapshot-data.mjs` · `supabase/migrations/20261126000004_backup_bucket.sql` |
+| D23 | Lawyer dashboard says 'under review' before anything was submitted | low | A new lawyer with no verification row is told their listing is under review, which hides the next step. | `app/directory/dashboard/page.tsx` |
+| D24 | Bloomfield firm is published without meeting the publish gate | medium | The only live firm has no description and no contact, yet published_at is set, so /chamber shows an incomplete listing. | `lib/directory/publishability.ts` · `docs/data/decisions.json` |
 
 **Fix notes**
 
@@ -153,6 +163,16 @@ Found by the 2026-11-04 code verification. Security findings are **not** duplica
 - **D12** — Added lib/auth/confirm.ts using verifyOtp({type, token_hash}) — no cookie needed — served at /auth/confirm on both hosts; the hook now mails that link and keeps ?next=. Verified live: session cookie set, redirect to /search.
 - **D13** — Render through `dangerouslySetInnerHTML` like the insights page and rebuild the template to match it; `lib/sanitize.ts` cleans the HTML on save and again on read; excerpt fallbacks are plain text. Same fix on `/directory/knowledge/[slug]`.
 - **D14** — Added `@tailwindcss/typography` with Lawyard's register via the plugin's variables (bronze links, serif headings), then fixed what it exposed: `prose-invert` used unconditionally on two light pages, and near-white `text-accent` headings.
+- **D15** — Owner INSERT/UPDATE policies added; public read restricted to verified rows, owners and admins.
+- **D16** — The mutation throws on a returned error; the action logs the Postgres detail and returns a readable message.
+- **D17** — Public select policy now requires verification_status = 'verified', or the row owner, or an admin.
+- **D18** — Public select requires published_at, or firm ownership/admin; admin and owner management unchanged.
+- **D19** — A server action creates the firm, its owner and the owner's admin row together, then sends the owner to complete it.
+- **D20** — Verification and listing foreign keys are ON DELETE RESTRICT; deletions are now deliberate and audited.
+- **D21** — Move public reads to a column-limited view (id, name, avatar, bio, links), or revoke anon column grants; article author joins use the view.
+- **D22** — Nightly logical snapshot to the private backups bucket is scheduled; PITR needs a paid plan and remains the real fix.
+- **D23** — Branch the banner on verification_status: none → 'not submitted', pending → 'under review', rejected → 'changes needed'.
+- **D24** — Run the publishability check over existing firms and unpublish (or complete) any that fail it.
 
 ## 7. Must-do before public launch
 

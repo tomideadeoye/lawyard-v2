@@ -44,9 +44,15 @@ function generateSlug(text: string) {
     .replace(/^-+|-+$/g, '');
 }
 
-export default function PublishArticleForm() {
+interface PublishArticleFormProps {
+  firms?: { id: string; name: string }[];
+  defaultFirmId?: string;
+}
+
+export default function PublishArticleForm({ firms = [], defaultFirmId = '' }: PublishArticleFormProps) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
+  const [chamberId, setChamberId] = useState(defaultFirmId);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scheduledDate, setScheduledDate] = useState<Date | undefined>();
@@ -119,6 +125,7 @@ export default function PublishArticleForm() {
       }
       if (form.headerImage) formData.set('featured_image', form.headerImage);
       if (validatedCoupon) formData.set('coupon_code', validatedCoupon);
+      if (chamberId) formData.set('chamber_id', chamberId);
       const result = await publishArticle(formData);
       if ('error' in result) throw new Error(result.error as string);
       return result;
@@ -217,6 +224,30 @@ export default function PublishArticleForm() {
         </div>
         <input ref={fileInputRef} type="file" accept="image/*" onChange={handleHeaderImage} className="hidden" />
       </div>
+
+      {firms.length > 0 && (
+        <Field>
+          <FieldLabel htmlFor="chamber_id" className="text-xs uppercase tracking-wider text-[#a77c5c] font-bold">
+            Publish as
+          </FieldLabel>
+          <select
+            id="chamber_id"
+            value={chamberId}
+            onChange={(e) => setChamberId(e.target.value)}
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-[#a77c5c]"
+          >
+            <option value="">My own profile</option>
+            {firms.map((firm) => (
+              <option key={firm.id} value={firm.id}>
+                {firm.name}
+              </option>
+            ))}
+          </select>
+          <p className="text-[10px] text-muted-foreground/60">
+            Choosing a firm publishes the article on that firm&rsquo;s profile as well as your own.
+          </p>
+        </Field>
+      )}
 
       {/* Title */}
       <Field>

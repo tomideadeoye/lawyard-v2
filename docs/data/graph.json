@@ -1322,6 +1322,76 @@
       "detail": "medium"
     },
     {
+      "id": "D15",
+      "type": "defect",
+      "label": "No lawyer could save a listing: lawyers table had no INSERT policy",
+      "status": "fixed",
+      "detail": "high"
+    },
+    {
+      "id": "D16",
+      "type": "defect",
+      "label": "Listing form showed success when the save was rejected",
+      "status": "fixed",
+      "detail": "high"
+    },
+    {
+      "id": "D17",
+      "type": "defect",
+      "label": "Unverified lawyer listings were publicly readable with contact details",
+      "status": "fixed",
+      "detail": "high"
+    },
+    {
+      "id": "D18",
+      "type": "defect",
+      "label": "Draft firms were publicly readable",
+      "status": "fixed",
+      "detail": "medium"
+    },
+    {
+      "id": "D19",
+      "type": "defect",
+      "label": "Public firm registration created a firm with no owner",
+      "status": "fixed",
+      "detail": "high"
+    },
+    {
+      "id": "D20",
+      "type": "defect",
+      "label": "Deleting a profile erased the lawyer verification record",
+      "status": "fixed",
+      "detail": "high"
+    },
+    {
+      "id": "D21",
+      "type": "defect",
+      "label": "Anonymous readers can read every profile row",
+      "status": "open",
+      "detail": "medium"
+    },
+    {
+      "id": "D22",
+      "type": "defect",
+      "label": "No database backups or point-in-time recovery",
+      "status": "open",
+      "detail": "high"
+    },
+    {
+      "id": "D23",
+      "type": "defect",
+      "label": "Lawyer dashboard says 'under review' before anything was submitted",
+      "status": "open",
+      "detail": "low"
+    },
+    {
+      "id": "D24",
+      "type": "defect",
+      "label": "Bloomfield firm is published without meeting the publish gate",
+      "status": "open",
+      "detail": "medium"
+    },
+    {
       "id": "C01",
       "type": "changeset",
       "label": "Chambers subscribe — separate pricing",

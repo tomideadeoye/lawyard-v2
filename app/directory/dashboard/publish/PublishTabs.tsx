@@ -20,6 +20,8 @@ interface PublishTabsProps {
   articles: ContentItem[];
   podcasts: ContentItem[];
   quota: PublishingQuota | null;
+  firms: { id: string; name: string }[];
+  defaultFirmId?: string;
 }
 
 const tabs: { key: Tab; label: string; icon: string }[] = [
@@ -56,7 +58,7 @@ function ContentList({ items, type }: { items: ContentItem[]; type: 'article' | 
   );
 }
 
-export default function PublishTabs({ articles, podcasts, quota }: PublishTabsProps) {
+export default function PublishTabs({ articles, podcasts, quota, firms, defaultFirmId }: PublishTabsProps) {
   const [activeTab, setActiveTab] = useState<Tab>('article');
 
   return (
@@ -106,7 +108,7 @@ export default function PublishTabs({ articles, podcasts, quota }: PublishTabsPr
                 <h2 className="text-lg font-bold tracking-tight flex items-center gap-2">✍️ Publish Article</h2>
                 <p className="text-sm text-muted-foreground">Share your insights with the legal community.</p>
               </div>
-              <PublishArticleForm />
+              <PublishArticleForm firms={firms} defaultFirmId={defaultFirmId} />
             </div>
           ) : (
             <div className="space-y-6">

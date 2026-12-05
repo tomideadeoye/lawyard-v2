@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (10)
+## Active (13)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -21,6 +21,9 @@ constraint from an accident.
 | `PD-010` | The target state is off WordPress. The news site migrates gradually, section by section, with WordPress serving anything not yet replaced. | Tobi (relayed by Tomide) | 2026-11-24 |
 | `PD-011` | The news front end is restored and served on non-directory hosts (the *.vercel.app review host), while directory.lawyard.org keeps serving the marketplace. WordPress remains the public news site until its phase completes. | Tomide | 2026-11-24 |
 | `PD-012` | A legislation is listed as sold only when its PDF exists; downloads are served through a signed URL to a buyer whose payment succeeded. | Tomide | 2026-11-25 |
+| `PD-013` | Lawyers who signed up before listings could be saved receive a pending listing record, backfilled from their profile name and email; they appear publicly only after verification. | Tomide | 2026-12-05 |
+| `PD-014` | Deleting an account must not cascade-delete its listing or verification history; both foreign keys are ON DELETE RESTRICT and erasure is an explicit, audited step. | Tomide | 2026-12-05 |
+| `PD-015` | A nightly logical snapshot of every table is written to the private backups bucket while the project is on the free plan. | Tomide | 2026-12-05 |
 
 ## Proposed — awaiting a decision (2)
 
@@ -101,6 +104,27 @@ constraint from an accident.
 - **Decided by:** Tomide
 - **Why:** The shop previously showed a price and delivered a placeholder download link. Selling something undeliverable costs more trust than an item marked 'Coming soon'.
 - **Applies to:** `legislations table` · `app/api/legislations/[slug]/download` · `app/(main)/shop` · `app/actions/shop.ts`
+
+### PD-013 — Lawyers who signed up before listings could be saved receive a pending listing record, backfilled from their profile name and email; they appear publicly only after verification.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** The product rejected their save while telling them it succeeded. Their account and intent are real, but no SCN or year of call was ever captured, so verification cannot be asserted on their behalf.
+- **Applies to:** `public.lawyers` · `supabase/migrations/20261126000003_listing_continuity.sql`
+
+### PD-014 — Deleting an account must not cascade-delete its listing or verification history; both foreign keys are ON DELETE RESTRICT and erasure is an explicit, audited step.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** Verification is evidence of a check performed on a person. A cascade turns an account deletion into silent destruction of the moderation record.
+- **Applies to:** `public.lawyers` · `public.lawyer_verifications`
+
+### PD-015 — A nightly logical snapshot of every table is written to the private backups bucket while the project is on the free plan.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** The free plan provides neither daily backups nor PITR, and rows have been lost before. The snapshot is a stopgap until a paid plan is justified.
+- **Applies to:** `scripts/snapshot-data.mjs` · `storage.backups`
 
 ### PD-008 — The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts.
 

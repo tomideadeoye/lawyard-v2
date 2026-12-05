@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getPublishingQuota } from '@/app/directory/actions/publishing';
 import { verifyPayment } from '@/app/directory/actions/payments';
+import { listManagedFirms } from '@/lib/directory/firms';
 import PublishTabs from './PublishTabs';
 
 interface PublishPageProps {
@@ -20,7 +21,7 @@ export default async function PublishPage({ searchParams }: PublishPageProps) {
     await verifyPayment((sp.reference || sp.trxref)!);
   }
 
-  const [articlesRes, podcastsRes, quota] = await Promise.all([
+  const [articlesRes, podcastsRes, quota, profileRes, firms] = await Promise.all([
     supabase
       .from('articles')
       .select('id, title, status, created_at')
@@ -34,10 +35,18 @@ export default async function PublishPage({ searchParams }: PublishPageProps) {
       .order('created_at', { ascending: false })
       .limit(10),
     getPublishingQuota(user.id),
+    supabase.from('profiles').select('role').eq('id', user.id).maybeSingle(),
+    listManagedFirms(supabase, user.id),
   ]);
 
   const articles = articlesRes.data || [];
   const podcasts = podcastsRes.data || [];
+
+  // The firm selected by default must match the rule the server action applies:
+  // a non-staff account with one firm publishes as that firm, while a platform
+  // admin is never auto-filed under a firm it happens to administer.
+  const defaultFirmId =
+    profileRes.data?.role !== 'admin' && firms.length === 1 ? firms[0].id : '';
 
   return (
     <div className="max-w-6xl mx-auto py-10 px-4 animate-fade-in">
@@ -46,7 +55,13 @@ export default async function PublishPage({ searchParams }: PublishPageProps) {
         <p className="text-muted-foreground text-sm">Publish insights, articles, and podcasts to the Lawyard Directory.</p>
       </div>
 
-      <PublishTabs articles={articles} podcasts={podcasts} quota={quota} />
+      <PublishTabs
+        articles={articles}
+        podcasts={podcasts}
+        quota={quota}
+        firms={firms}
+        defaultFirmId={defaultFirmId}
+      />
     </div>
   );
 }

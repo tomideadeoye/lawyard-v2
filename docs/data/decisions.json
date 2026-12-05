@@ -152,6 +152,42 @@
         "app/(main)/shop",
         "app/actions/shop.ts"
       ]
+    },
+    {
+      "id": "PD-013",
+      "date": "2026-12-05",
+      "decision": "Lawyers who signed up before listings could be saved receive a pending listing record, backfilled from their profile name and email; they appear publicly only after verification.",
+      "rationale": "The product rejected their save while telling them it succeeded. Their account and intent are real, but no SCN or year of call was ever captured, so verification cannot be asserted on their behalf.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "public.lawyers",
+        "supabase/migrations/20261126000003_listing_continuity.sql"
+      ]
+    },
+    {
+      "id": "PD-014",
+      "date": "2026-12-05",
+      "decision": "Deleting an account must not cascade-delete its listing or verification history; both foreign keys are ON DELETE RESTRICT and erasure is an explicit, audited step.",
+      "rationale": "Verification is evidence of a check performed on a person. A cascade turns an account deletion into silent destruction of the moderation record.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "public.lawyers",
+        "public.lawyer_verifications"
+      ]
+    },
+    {
+      "id": "PD-015",
+      "date": "2026-12-05",
+      "decision": "A nightly logical snapshot of every table is written to the private backups bucket while the project is on the free plan.",
+      "rationale": "The free plan provides neither daily backups nor PITR, and rows have been lost before. The snapshot is a stopgap until a paid plan is justified.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "scripts/snapshot-data.mjs",
+        "storage.backups"
+      ]
     }
   ]
 }

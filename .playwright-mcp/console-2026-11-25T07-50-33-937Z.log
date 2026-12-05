@@ -2,3 +2,20 @@
 [ 1279117ms] [LOG] [Fast Refresh] done in 106ms @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
 [ 1295727ms] [LOG] [Fast Refresh] rebuilding @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
 [ 1295733ms] [LOG] [Fast Refresh] done in 107ms @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1566099ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/inquiry/30c69a66d7d22f5898a5008b84c9b52e92658e80f462db9fd9e411228b3a8de7:1
+[ 1566120ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1566139ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567920ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/lawyer/249af6ef-976d-426f-a6eb-7651350700d5:1
+[ 1567938ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567947ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567968ms] [ERROR] Encountered two children with the same key, `%s`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version. Search Lawyers @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:3273
+[ 1567990ms] [LOG] %c[Vercel Web Analytics]%c Debug mode is enabled by default in development. No requests will be sent to the server. color: rgb(120, 120, 120) color: inherit @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567990ms] [LOG] %c[Vercel Web Analytics]%c Running queued event color: rgb(120, 120, 120) color: inherit pageview {route: /lawyer/249af6ef-976d-426f-a6eb-7651350700d5, path: /lawyer/249af6ef-976d-426f-a6eb-7651350700d5} @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567990ms] [LOG] %c[Vercel Web Analytics]%c [view] http://localhost:3000/lawyer/249af6ef-976d-426f-a6eb-7651350700d5 color: rgb(120, 120, 120) color: inherit {o: http://localhost:3000/lawyer/249af6ef-976d-426f-a6eb-7651350700d5, sv: 0.1.3, sdkn: @vercel/analytics/next, sdkv: 2.0.1, dp: /lawyer/249af6ef-976d-426f-a6eb-7651350700d5} /_vercel/insights/view @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567990ms] [LOG] %c[Vercel Speed Insights]%c Debug mode is enabled by default in development. No requests will be sent to the server. color: rgb(120, 120, 120) color: inherit @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1567991ms] [LOG] %c[Vercel Speed Insights]%c [vitals] color: rgb(120, 120, 120) color: inherit {speed: 3g, metrics: Array(2), scriptVersion: 0.1.3, sdkName: @vercel/speed-insights/next, sdkVersion: 2.1.0} /_vercel/speed-insights/vitals @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1570238ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3000/lawyer/249af6ef-976d-426f-a6eb-7651350700d5:1
+[ 1570258ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1570268ms] [LOG] [HMR] connected @ http://localhost:3000/_next/static/chunks/0f8c_next_dist_11dpcr8._.js:2432
+[ 1594491ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://lawyard-v2.vercel.app/signin?_rsc=3hlgq:1
+[ 1622752ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://lawyard-v2.vercel.app/signin?_rsc=3hlgq:1

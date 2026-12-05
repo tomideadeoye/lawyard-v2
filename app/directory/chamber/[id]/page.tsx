@@ -93,12 +93,18 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
 
   const matters = (matterRows ?? []) as MatterRow[];
 
+  const postHref = (post: { slug: string; article_type: string | null }) =>
+    post.article_type === 'corporate_post'
+      ? `/corporate-posts/${post.slug}`
+      : `/insights/${post.slug}`;
 
-  const { data: pressReleases } = await supabase
+  // Every published post the firm is attached to, not only press releases.
+  // Content Studio articles carry `chamber_id` when the author publishes as a
+  // firm, and those belong on the firm page beside its announcements.
+  const { data: firmPosts } = await supabase
     .from('articles')
-    .select('id, title, slug, excerpt, created_at')
+    .select('id, title, slug, excerpt, article_type, created_at')
     .eq('chamber_id', id)
-    .eq('article_type', 'press_release')
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .limit(6);
@@ -391,20 +397,20 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
               </section>
             )}
 
-            {/* Announcements & Press */}
-            {(pressReleases?.length ?? 0) > 0 && (
+            {/* Posts & Announcements */}
+            {(firmPosts?.length ?? 0) > 0 && (
               <section className="rounded-2xl border border-border/40 bg-card/40 backdrop-blur-md p-6">
-                <h2 className="text-sm uppercase tracking-wider font-bold text-muted-foreground mb-4">Announcements &amp; Press</h2>
+                <h2 className="text-sm uppercase tracking-wider font-bold text-muted-foreground mb-4">Posts &amp; Announcements</h2>
                 <div className="space-y-4">
-                  {pressReleases!.map((pr) => (
-                    <article key={pr.id} className="pb-4 border-b border-border/30 last:border-0 last:pb-0">
-                      <Link href={`/insights/${pr.slug}`} className="group block no-underline">
+                  {firmPosts!.map((post) => (
+                    <article key={post.id} className="pb-4 border-b border-border/30 last:border-0 last:pb-0">
+                      <Link href={postHref(post)} className="group block no-underline">
                         <time className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
-                          {new Date(pr.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          {new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                         </time>
-                        <h3 className="text-base font-semibold mt-1 group-hover:text-primary transition-colors">{pr.title}</h3>
-                        {pr.excerpt && (
-                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{pr.excerpt}</p>
+                        <h3 className="text-base font-semibold mt-1 group-hover:text-primary transition-colors">{post.title}</h3>
+                        {post.excerpt && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{post.excerpt}</p>
                         )}
                       </Link>
                     </article>

@@ -62,7 +62,6 @@ export async function getLawyers(options: {
   query?: string;
   rating?: number;
   priceRange?: string;
-  experience?: string;
 } = {}): Promise<Lawyer[]> {
   const supabase = await createClient();
 
@@ -84,10 +83,10 @@ export async function getLawyers(options: {
   if (options.location) query = query.ilike('location', `%${options.location}%`);
   if (options.rating) query = query.gte('rating', options.rating);
   if (options.priceRange) query = query.eq('price_range', options.priceRange);
-  if (options.experience) query = query.eq('experience_level', options.experience);
 
   if (options.query) {
-    query = query.or(`name.ilike.%${options.query}%,bio.ilike.%${options.query}%`);
+    const term = options.query.replace(/[%,()]/g, ' ').trim();
+    if (term) query = query.or(`name.ilike.%${term}%,bio.ilike.%${term}%`);
   }
 
   const { data: lawyers, error } = await query;
@@ -191,7 +190,12 @@ export async function getLawyerById(id: string): Promise<Lawyer | null> {
   } as Lawyer;
 }
 
-export async function getChambers(options: { featured?: boolean } = {}): Promise<Chamber[]> {
+export async function getChambers(options: {
+  featured?: boolean;
+  query?: string;
+  location?: string;
+  specialty?: string;
+} = {}): Promise<Chamber[]> {
   const supabase = await createClient();
 
   // Draft firm pages stay out of the index until they meet the publish bar.
@@ -210,6 +214,17 @@ export async function getChambers(options: { featured?: boolean } = {}): Promise
       .or('subscription_expires_at.is.null,subscription_expires_at.gt.' + new Date().toISOString());
   }
 
+  if (options.location) {
+    query = query.ilike('location', `%${options.location}%`);
+  }
+
+  if (options.query) {
+    const term = options.query.replace(/[%,()]/g, ' ').trim();
+    if (term) {
+      query = query.or(`name.ilike.%${term}%,focus.ilike.%${term}%,description.ilike.%${term}%`);
+    }
+  }
+
   let { data: chambers, error } = await query;
 
   if (error && /published_at/i.test(error.message)) {
@@ -222,7 +237,7 @@ export async function getChambers(options: { featured?: boolean } = {}): Promise
     return [];
   }
 
-  const formattedData = (chambers as Record<string, unknown>[]).map((c) => {
+  let formattedData = (chambers as Record<string, unknown>[]).map((c) => {
     return {
       ...c,
       id: c.id as string,
@@ -233,6 +248,42 @@ export async function getChambers(options: { featured?: boolean } = {}): Promise
       type: 'Law Practice',
     } as Chamber;
   });
+
+  if (options.specialty && options.specialty !== 'all' && formattedData.length > 0) {
+    const targetName = (slugToName.get(options.specialty.toLowerCase()) || options.specialty).toLowerCase();
+    const chamberIds = formattedData.map((chamber) => chamber.id);
+
+    // Prefer the canonical practice-area relation. The tagline is free text
+    // ("Corporate, Energy & Dispute Resolution"), so matching it alone misses
+    // "Corporate Law"; the relation is what the firm actually selected.
+    const { data: specialtyLinks, error: specialtyError } = await supabase
+      .from('chamber_specialties')
+      .select('chamber_id, specialty:specialties(name, slug)')
+      .in('chamber_id', chamberIds);
+
+    if (!specialtyError) {
+      const namesByChamber = new Map<string, string[]>();
+      for (const link of specialtyLinks ?? []) {
+        const specialty = Array.isArray(link.specialty) ? link.specialty[0] : link.specialty;
+        if (!specialty?.name) continue;
+        const names = namesByChamber.get(link.chamber_id) ?? [];
+        names.push(specialty.name);
+        namesByChamber.set(link.chamber_id, names);
+      }
+
+      formattedData = formattedData.filter((chamber) => {
+        const names = namesByChamber.get(chamber.id) ?? [];
+        if (names.some((name) => name.toLowerCase().includes(targetName))) return true;
+        const row = chamber as unknown as Record<string, unknown>;
+        return `${chamber.focus ?? ''} ${row.description ?? ''}`.toLowerCase().includes(targetName);
+      });
+    } else {
+      formattedData = formattedData.filter((chamber) => {
+        const row = chamber as unknown as Record<string, unknown>;
+        return `${chamber.focus ?? ''} ${row.description ?? ''}`.toLowerCase().includes(targetName);
+      });
+    }
+  }
 
   if (options.featured) {
     return formattedData.filter(c => c.featured);

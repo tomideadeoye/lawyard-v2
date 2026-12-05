@@ -240,3 +240,39 @@ Vercel (hosting), Supabase (database/auth/storage), Paystack (payments), Brevo
 (email), Slack (editorial approvals), Google AdSense, the registrar, and the
 WordPress host during the transition. Each needs an owner, a billing contact, and
 an export path.
+
+## Deleting an account
+
+A profile is the anchor for the person's listing and verification history, and
+both foreign keys are `ON DELETE RESTRICT`: a delete that would destroy them
+fails instead of proceeding silently.
+
+Use this order, and do it deliberately rather than as cleanup:
+
+1. Decide whether this is a **departure** (listing comes down, history stays) or
+   an **erasure request** (personal data must go).
+2. Departure: set the listing's `verification_status` to `pending` (it leaves
+   search, because public reads require `verified`), and unpublish the firm if
+   they own one.
+3. Erasure: null the personal fields on `lawyer_verifications` (`full_name`,
+   `scn`, `phone`, `firm_name`) and on `lawyers` (`name`, `email`, `phone`,
+   `address`), keeping the row so the audit trail of "a check happened" survives
+   without the identity.
+4. Only then delete the verification row, the listing, and finally the profile.
+   Deleting the auth user cascades to the profile, so it must be last.
+5. Record the request and what was erased. This is the one operation that cannot
+   be undone by a restore without also restoring the data that was asked to go.
+
+## Backups
+
+The project runs on Supabase's free plan, which has no daily backups and no
+point-in-time recovery (`pitr_enabled: false`). Until that changes:
+
+- `node scripts/snapshot-data.mjs` writes a gzipped JSONL copy of every table
+  plus non-secret auth user fields to the private `backups` bucket.
+- A scheduled job runs it daily at 03:15 Africa/Lagos and keeps seven days.
+- `node scripts/snapshot-data.mjs --list` shows what is stored.
+
+A snapshot is data only: it does not capture functions, policies or triggers, and
+it cannot restore to an arbitrary second. Enable the paid plan's PITR before the
+directory holds data the business cannot afford to lose.

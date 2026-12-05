@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/defects.schema.json",
   "schema": 1,
-  "verified": "2026-11-04",
+  "verified": "2026-12-05",
   "note": "Known product defects found by code verification. Rendered into docs/FEATURE-STATUS.md §6. Security findings stay in docs/AUDIT-2026-10-20.md.",
   "defects": [
     {
@@ -228,6 +228,122 @@
       ],
       "fix": "Added `@tailwindcss/typography` with Lawyard's register via the plugin's variables (bronze links, serif headings), then fixed what it exposed: `prose-invert` used unconditionally on two light pages, and near-white `text-accent` headings.",
       "features": []
+    },
+    {
+      "id": "D15",
+      "title": "No lawyer could save a listing: lawyers table had no INSERT policy",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "Every listing save was rejected by row-level security while the form reported success, so no lawyer ever reached the directory.",
+      "fix": "Owner INSERT/UPDATE policies added; public read restricted to verified rows, owners and admins.",
+      "evidence": [
+        "supabase/migrations/20261126000001_directory_owner_policies.sql",
+        "app/directory/actions/submit-listing.ts"
+      ]
+    },
+    {
+      "id": "D16",
+      "title": "Listing form showed success when the save was rejected",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "A failed write rendered the 'Listing Submitted — pending verification' panel, so the person believed they were listed.",
+      "fix": "The mutation throws on a returned error; the action logs the Postgres detail and returns a readable message.",
+      "evidence": [
+        "components/directory/forms/LawyerForm.tsx",
+        "app/directory/actions/submit-listing.ts"
+      ]
+    },
+    {
+      "id": "D17",
+      "title": "Unverified lawyer listings were publicly readable with contact details",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "The anon API returned pending lawyers including phone and email, so unverified and spam profiles could be enumerated.",
+      "fix": "Public select policy now requires verification_status = 'verified', or the row owner, or an admin.",
+      "evidence": [
+        "supabase/migrations/20261126000001_directory_owner_policies.sql"
+      ]
+    },
+    {
+      "id": "D18",
+      "title": "Draft firms were publicly readable",
+      "severity": "medium",
+      "status": "fixed",
+      "impact": "A firm without a description or contact was visible through the API before it was published.",
+      "fix": "Public select requires published_at, or firm ownership/admin; admin and owner management unchanged.",
+      "evidence": [
+        "supabase/migrations/20261126000001_directory_owner_policies.sql"
+      ]
+    },
+    {
+      "id": "D19",
+      "title": "Public firm registration created a firm with no owner",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "The chamber row had no user_id and no chamber_admins row, so the firm could never be found or edited from a dashboard.",
+      "fix": "A server action creates the firm, its owner and the owner's admin row together, then sends the owner to complete it.",
+      "evidence": [
+        "app/directory/actions/register-chamber.ts",
+        "components/directory/forms/ChamberForm.tsx"
+      ]
+    },
+    {
+      "id": "D20",
+      "title": "Deleting a profile erased the lawyer verification record",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "profiles cascaded from auth.users and verifications cascaded from profiles, so deleting an account silently destroyed its moderation history.",
+      "fix": "Verification and listing foreign keys are ON DELETE RESTRICT; deletions are now deliberate and audited.",
+      "evidence": [
+        "supabase/migrations/20261126000003_listing_continuity.sql"
+      ]
+    },
+    {
+      "id": "D21",
+      "title": "Anonymous readers can read every profile row",
+      "severity": "medium",
+      "status": "open",
+      "impact": "profiles has two public SELECT policies using true; phone, address and contact_form_recipient are exposed for every user.",
+      "fix": "Move public reads to a column-limited view (id, name, avatar, bio, links), or revoke anon column grants; article author joins use the view.",
+      "evidence": [
+        "supabase/migrations/20260615000001_add_admin_rls_policies.sql",
+        "lib/api/articles.ts"
+      ]
+    },
+    {
+      "id": "D22",
+      "title": "No database backups or point-in-time recovery",
+      "severity": "high",
+      "status": "open",
+      "impact": "The organisation is on the free plan: backups is empty and pitr_enabled is false, so a bad delete is unrecoverable.",
+      "fix": "Nightly logical snapshot to the private backups bucket is scheduled; PITR needs a paid plan and remains the real fix.",
+      "evidence": [
+        "scripts/snapshot-data.mjs",
+        "supabase/migrations/20261126000004_backup_bucket.sql"
+      ]
+    },
+    {
+      "id": "D23",
+      "title": "Lawyer dashboard says 'under review' before anything was submitted",
+      "severity": "low",
+      "status": "open",
+      "impact": "A new lawyer with no verification row is told their listing is under review, which hides the next step.",
+      "fix": "Branch the banner on verification_status: none → 'not submitted', pending → 'under review', rejected → 'changes needed'.",
+      "evidence": [
+        "app/directory/dashboard/page.tsx"
+      ]
+    },
+    {
+      "id": "D24",
+      "title": "Bloomfield firm is published without meeting the publish gate",
+      "severity": "medium",
+      "status": "open",
+      "impact": "The only live firm has no description and no contact, yet published_at is set, so /chamber shows an incomplete listing.",
+      "fix": "Run the publishability check over existing firms and unpublish (or complete) any that fail it.",
+      "evidence": [
+        "lib/directory/publishability.ts",
+        "docs/data/decisions.json"
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { postArticleToSlackWithButtons, postPodcastToSlackWithButtons } from '@/lib/slack';
 import { validateCoupon } from '@/app/actions/validate-coupon';
 import { consumePostAllowance } from '@/app/directory/actions/publishing';
+import { listManagedFirms } from '@/lib/directory/firms';
 
 export async function publishArticle(formData: FormData) {
   const supabase = await createClient();
@@ -19,6 +20,29 @@ export async function publishArticle(formData: FormData) {
   const featured_image = formData.get('featured_image') as string || null;
   const scheduled_date = formData.get('scheduled_date') as string || null;
   const couponCode = formData.get('coupon_code') as string || '';
+  const requestedFirmId = (formData.get('chamber_id') as string || '').trim();
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  // A post written by a firm should stay attached to the firm page, not just
+  // to the account that typed it. The explicit choice wins; otherwise an
+  // owner/admin with exactly one firm gets that firm automatically. Platform
+  // staff are excluded from the automatic path so newsroom articles are never
+  // silently filed under a firm they happen to administer.
+  const managedFirms = await listManagedFirms(supabase, user.id);
+  let chamberId: string | null = null;
+  if (requestedFirmId) {
+    if (!managedFirms.some((firm) => firm.id === requestedFirmId)) {
+      return { error: 'You do not manage that law firm.' };
+    }
+    chamberId = requestedFirmId;
+  } else if (profile?.role !== 'admin' && managedFirms.length === 1) {
+    chamberId = managedFirms[0].id;
+  }
 
   // Post cap (C05): a valid publishing coupon overrides the cap; otherwise the
   // tier allowance applies (free = 1 total, paid = 3/month, then paid extras).
@@ -54,6 +78,7 @@ export async function publishArticle(formData: FormData) {
       category: categories,
       featured_image,
       author_id: user.id,
+      chamber_id: chamberId,
       status: 'pending_review',
       scheduled_date: scheduled_date,
       article_type: 'editorial',
@@ -63,21 +88,17 @@ export async function publishArticle(formData: FormData) {
 
   if (error) throw new Error(error.message);
 
-  // Get author name for Slack message
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name')
-    .eq('id', user.id)
-    .single();
-
   const dateNote = scheduled_date 
     ? `\n📅 Scheduled for: ${new Date(scheduled_date).toLocaleDateString()}` 
     : '';
+  const firmName = chamberId
+    ? managedFirms.find((firm) => firm.id === chamberId)?.name
+    : null;
   await postArticleToSlackWithButtons({
     id: article.id,
     title,
     slug,
-    excerpt: excerpt + dateNote,
+    excerpt: excerpt + dateNote + (firmName ? `\n🏛 ${firmName}` : ''),
     authorName: profile?.full_name || 'Unknown Author',
     categories,
   });
