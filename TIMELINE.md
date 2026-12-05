@@ -733,6 +733,34 @@ The remaining 1,681 are not recoverable from WordPress: 1,435 reference attachme
 
 ---
 
+## 2026-12-05 — The review host could only ever show one half of the product
+
+### Focus
+preview.lawyard.org was meant to be the stakeholder link, but it had never resolved in DNS, and the proxy had been rewritten to treat it as a directory host. Fixing the DNS exposed the routing: even a working preview would have shown the directory and nothing else.
+
+### What Changed
+- **preview.* left the directory branch**: The proxy no longer treats a preview host as a directory host. It falls through to the main-site branch, so / serves the news front end, /shop works, and /directory redirects to the public directory host — the same contract as lawyard-v2.vercel.app.
+- **Still never indexed**: isReviewHost already covered preview.*, so the host keeps x-robots-tag: noindex, nofollow. The review copy cannot compete with the live site in search.
+- **The hostname finally resolves**: preview.lawyard.org was a Vercel project domain with no record at Bluehost, which is where lawyard.org DNS lives. A CNAME to cname.vercel-dns.com was added at Bluehost; Vercel verified the domain and issued a 90-day certificate.
+- **The apex was left alone**: Vercel suggests pointing lawyard.org at 76.76.21.21. That record serves the WordPress site, so only the preview subdomain was touched.
+
+### Next Steps
+1. Decide whether the directory should also be reviewable on a branded host; today the public directory is indexable and preview shows the main site.
+
+### Verification
+- Locally, a request with Host preview.lawyard.org returned the news homepage with x-robots-tag: noindex, nofollow, byte-identical to the same request on lawyard-v2.vercel.app apart from the stream nonce; /directory issued the same 307 to directory.lawyard.org; /shop returned 200. A directory-host request still rendered the directory.
+- Live, the CNAME resolves at Bluehost, Cloudflare and Google DNS, the certificate is valid, and https://preview.lawyard.org/ returns 200 with the noindex header.
+
+### Rationale
+- A review link that shows the wrong surface is worse than no link: it invites a stakeholder to judge the product on a page they were not meant to see.
+- The noindex protection is the point of the host, not the hostname — it survives the routing change.
+- DNS is the root cause of the dead link; the routing was a second defect hidden behind it.
+
+### Related Files
+- `middleware.ts` · `docs/data/timeline.json`
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

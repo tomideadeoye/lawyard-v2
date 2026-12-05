@@ -1020,6 +1020,17 @@
         "app/directory/lawyer/[id]/page.tsx",
         "supabase/migrations/20261125000003_lawyer_specialties_public_read.sql"
       ]
+    },
+    {
+      "id": "CH-084",
+      "date": "2026-12-05",
+      "type": "changed",
+      "title": "preview.lawyard.org serves the main site, not only the directory",
+      "detail": "The proxy folded any preview.* host into the directory branch, so every path was rewritten to /directory and the branded review host could never show the news front end. It now falls through to the main-site branch exactly like lawyard-v2.vercel.app: news at /, shop at /shop, and /directory redirecting to the public directory host. The review host stays out of search through x-robots-tag. Separately, the hostname had never resolved: preview.lawyard.org was a project domain at Vercel with no DNS record at Bluehost, so no certificate could be issued. A CNAME to cname.vercel-dns.com was added; Vercel verified the domain and issued the certificate.",
+      "evidence": [
+        "middleware.ts",
+        "docs/data/timeline.json"
+      ]
     }
   ]
 }

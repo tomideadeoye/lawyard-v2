@@ -9,6 +9,10 @@
 
 ## 2026-12-05
 
+### Changed
+
+- **preview.lawyard.org serves the main site, not only the directory**: The proxy folded any preview.* host into the directory branch, so every path was rewritten to /directory and the branded review host could never show the news front end. It now falls through to the main-site branch exactly like lawyard-v2.vercel.app: news at /, shop at /shop, and /directory redirecting to the public directory host. The review host stays out of search through x-robots-tag. Separately, the hostname had never resolved: preview.lawyard.org was a project domain at Vercel with no DNS record at Bluehost, so no certificate could be issued. A CNAME to cname.vercel-dns.com was added; Vercel verified the domain and issued the certificate.
+
 ### Fixed
 
 - **Restore 71 article covers the WordPress import dropped**: 1,752 published articles had `featured_image` NULL, so every cover fell back to the grey placeholder — the news homepage looked image-less because its newest batch (2026-11) was entirely in that set. Root cause: the WordPress importer cached media URLs in batches and wrote NULL for a whole batch when its media prefetch came back short, which is why the holes are whole months (2020-04..2021-02, 2026-11). `scripts/backfill-featured-images.mjs` resolves slug → `featured_media` → `source_url` on WordPress and patches only the NULL rows; 71 recovered, 1,681 remain (1,435 point at WordPress attachments that no longer exist, and WordPress itself renders no cover for those posts; 246 have no featured image at all).

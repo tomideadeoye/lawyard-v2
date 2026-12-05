@@ -12,14 +12,13 @@ export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
   const host = request.headers.get('host') || ''
   const forwardedHost = request.headers.get('x-forwarded-host') || ''
-  // preview.lawyard.org serves the same directory for stakeholder review, but is
-  // never indexed: a demo appearing in search results is a support problem.
+  // preview.lawyard.org is a review copy of the main site: the same routes as
+  // lawyard-v2.vercel.app, never indexed, so a demo cannot surface in search.
   const isPreviewHost = host.startsWith('preview.') || forwardedHost.startsWith('preview.')
   const isDirectoryHost =
     host === 'directory.lawyard.org' ||
     host.endsWith('.directory.lawyard.org') ||
-    forwardedHost.includes('directory.lawyard.org') ||
-    isPreviewHost
+    forwardedHost.includes('directory.lawyard.org')
   const isLocalDev = host.startsWith('localhost')
 
   // Any host that is not a canonical public address must stay out of the index:
@@ -29,14 +28,6 @@ export async function middleware(request: NextRequest) {
   const noIndex = (response: NextResponse) => {
     if (isReviewHost) response.headers.set('x-robots-tag', 'noindex, nofollow')
     return response
-  }
-
-  if (isPreviewHost && pathname.startsWith('/directory/')) {
-    // Keep the unprefixed path as the public address on the review host.
-    const url = request.nextUrl.clone()
-    url.pathname = pathname.replace(/^\/directory/, '') || '/'
-    url.search = search
-    return noIndex(NextResponse.rewrite(url))
   }
 
   if (STATIC_EXT.test(pathname)) return NextResponse.next()
