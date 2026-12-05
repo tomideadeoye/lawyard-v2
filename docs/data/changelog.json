@@ -4,6 +4,19 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-086",
+      "date": "2026-12-05",
+      "type": "fixed",
+      "title": "My Account pointed at /signin, a route that never existed",
+      "detail": "The news header shipped `href=\"/signin\"`, which 404s on every host. The account lives on the directory origin, and cookies are per-origin, so rewriting `/login` locally on the news host would have created a session the directory cannot see. `lib/account-links.ts` builds account URLs from `NEXT_PUBLIC_SITE_URL`, the dashboard menus use it (login, dashboard, orders, account, sign-out now does a full navigation), and the middleware normalises `/signin` to `/login` and redirects both from any non-directory host to the directory origin. If the cutover merges the news site and directory onto one host, only that variable changes.",
+      "evidence": [
+        "lib/account-links.ts",
+        "components/dashboard/user-menu.tsx",
+        "components/dashboard/mobile-user-menu.tsx",
+        "middleware.ts"
+      ]
+    },
+    {
       "id": "CH-087",
       "date": "2026-12-05",
       "type": "added",

@@ -2,11 +2,10 @@
 
 import { useEffect, useState, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { accountHref } from '@/lib/account-links'
 
 export function UserMenu({ scrolled }: { scrolled: boolean }) {
-  const router = useRouter()
   const supabase = createClient()
   const [user, setUser] = useState<{ email?: string; name?: string; avatar?: string } | null>(null)
   const [open, setOpen] = useState(false)
@@ -38,14 +37,15 @@ export function UserMenu({ scrolled }: { scrolled: boolean }) {
     await supabase.auth.signOut()
     setUser(null)
     setOpen(false)
-    router.push('/signin')
-    router.refresh()
+    // A full navigation, not router.push: the session cookie belongs to another
+    // origin, and the SPA router cannot leave it.
+    window.location.href = accountHref('/login')
   }
 
   if (!user) {
     return (
       <Link
-        href="/signin"
+        href={accountHref('/login')}
         className={`transition-colors no-underline ${scrolled ? 'hover:text-white' : 'hover:text-foreground'}`}
       >
         My Account
@@ -78,21 +78,21 @@ export function UserMenu({ scrolled }: { scrolled: boolean }) {
               <p className={`text-[10px] truncate ${scrolled ? 'text-white/60' : 'text-muted-foreground'}`}>{user.email}</p>
             </div>
             <Link
-              href="/dashboard"
+              href={accountHref('/dashboard')}
               onClick={() => setOpen(false)}
               className={`px-3 py-2 rounded transition-colors no-underline ${scrolled ? 'hover:bg-white/10' : 'hover:bg-muted'}`}
             >
               Dashboard
             </Link>
             <Link
-              href="/dashboard/orders"
+              href={accountHref('/dashboard/orders')}
               onClick={() => setOpen(false)}
               className={`px-3 py-2 rounded transition-colors no-underline ${scrolled ? 'hover:bg-white/10' : 'hover:bg-muted'}`}
             >
               Orders
             </Link>
             <Link
-              href="/dashboard/account"
+              href={accountHref('/dashboard/account')}
               onClick={() => setOpen(false)}
               className={`px-3 py-2 rounded transition-colors no-underline ${scrolled ? 'hover:bg-white/10' : 'hover:bg-muted'}`}
             >

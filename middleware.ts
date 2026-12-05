@@ -9,7 +9,10 @@ const NON_DIRECTORY_PREFIXES = ['/admin', '/_next', '/api', '/ads', '/feed.xml',
 const STATIC_EXT = /\.(?:png|jpg|jpeg|gif|ico|svg|css|js|woff2?|ttf|eot|pdf|webp|avif|mp4|webm|ogg|mp3|wav)$/i
 
 export async function middleware(request: NextRequest) {
-  const { pathname, search } = request.nextUrl
+  const { pathname: requestPath, search } = request.nextUrl
+  // `/signin` was the link the news header shipped; the route has always been
+  // `/login`. Normalise it here so every branch below sees one path.
+  const pathname = requestPath === '/signin' ? '/login' : requestPath
   const host = request.headers.get('host') || ''
   const forwardedHost = request.headers.get('x-forwarded-host') || ''
   // preview.lawyard.org is a review copy of the main site: the same routes as
@@ -41,6 +44,15 @@ export async function middleware(request: NextRequest) {
   }
 
   let supabaseResponse = NextResponse.next({ request })
+
+  // Account surfaces live on the directory host. Reached from the news host they
+  // are a dead end, and rewriting them locally would mint a session with the
+  // wrong cookie jar — so send the browser to the origin that owns the account.
+  // (`/signin` was the link the news header shipped; keep it working.)
+  if (!isLocalDev && ['/login', '/signup'].some(p => pathname === p || pathname.startsWith(`${p}/`))) {
+    const site = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '')
+    if (site) return NextResponse.redirect(`${site}${pathname}${search}`)
+  }
 
   if (pathname.startsWith('/directory')) {
     const url = `https://directory.lawyard.org${pathname.replace(/^\/directory/, '') || '/'}${search}`

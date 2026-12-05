@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { accountHref } from '@/lib/account-links'
 
 export function MobileUserMenu({ onClose }: { onClose: () => void }) {
-  const router = useRouter()
   const supabase = createClient()
   const [user, setUser] = useState<{ name?: string } | null>(null)
 
@@ -23,13 +22,12 @@ export function MobileUserMenu({ onClose }: { onClose: () => void }) {
   async function handleSignOut() {
     await supabase.auth.signOut()
     onClose()
-    router.push('/signin')
-    router.refresh()
+    window.location.href = accountHref('/login')
   }
 
   if (!user) {
     return (
-      <Link href="/signin" onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
+      <Link href={accountHref('/login')} onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
         My Account
       </Link>
     )
@@ -40,13 +38,13 @@ export function MobileUserMenu({ onClose }: { onClose: () => void }) {
       <div className="text-xs text-muted-foreground font-semibold px-1">
         {user.name ? `Signed in as ${user.name}` : 'Signed in'}
       </div>
-      <Link href="/dashboard" onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
+      <Link href={accountHref('/dashboard')} onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
         Dashboard
       </Link>
-      <Link href="/dashboard/orders" onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
+      <Link href={accountHref('/dashboard/orders')} onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
         Orders
       </Link>
-      <Link href="/dashboard/account" onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
+      <Link href={accountHref('/dashboard/account')} onClick={onClose} className="hover:text-primary transition-colors py-1 no-underline">
         Account Details
       </Link>
       <button
