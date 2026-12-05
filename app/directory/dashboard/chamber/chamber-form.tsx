@@ -10,6 +10,7 @@ import GalleryUpload from '@/components/directory/forms/listing/GalleryUpload';
 import WorkingHoursEditor from '@/components/directory/forms/listing/WorkingHoursEditor';
 import IntroVideoField from '@/components/directory/forms/listing/IntroVideoField';
 import MattersEditor, { type MatterDraft } from '@/components/directory/forms/listing/MattersEditor';
+import ImageUpload from '@/components/directory/forms/listing/ImageUpload';
 import CategoryMultiselect from '@/components/directory/forms/CategoryMultiselect';
 
 interface FormState {
@@ -17,6 +18,7 @@ interface FormState {
   location: string;
   focus: string;
   description: string;
+  image_url: string | null;
   email: string;
   phone: string;
   website: string;
@@ -35,6 +37,7 @@ export default function ChamberForm({ initial }: { initial: ChamberData | null }
     location: initial?.location || '',
     focus: initial?.focus || '',
     description: initial?.description || '',
+    image_url: initial?.image_url || null,
     email: initial?.email || '',
     phone: initial?.phone || '',
     website: initial?.website || '',
@@ -85,6 +88,16 @@ export default function ChamberForm({ initial }: { initial: ChamberData | null }
       <Field label={`${TERMS.firm.singular} Name`}>
         <input value={form.name} onChange={e => update('name', e.target.value)} required className={inputClass} />
       </Field>
+
+      <ImageUpload
+        label={`${TERMS.firm.singular} Logo`}
+        value={form.image_url}
+        onChange={v => update('image_url', v)}
+        className="pt-1"
+      />
+      <p className="-mt-2 text-[11px] text-muted-foreground">
+        PNG or JPG, up to 2MB. Square or wide both work — the whole logo is shown, never cropped.
+      </p>
 
       <Field label="Location">
         <input value={form.location} onChange={e => update('location', e.target.value)} className={inputClass} />
@@ -175,7 +188,7 @@ interface ChamberData {
   email?: string;
   phone?: string;
   website?: string;
-  image_url?: string;
+  image_url?: string | null;
   subscription_tier?: string;
   working_hours?: { day: string; hours: string }[];
   faqs?: { question: string; answer: string }[];

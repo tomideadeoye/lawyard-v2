@@ -4,6 +4,30 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-087",
+      "date": "2026-12-05",
+      "type": "added",
+      "title": "Firms can upload a logo",
+      "detail": "The firm dashboard had no way to set a firm image. `chambers.image_url` existed and the public page rendered it, but the firm form had no field for it and the save action hardcoded `image_url: null`, so every firm fell back to the building placeholder. Added a logo field to the firm form, backed by the existing `listings` bucket upload (images only, 2MB, public URL — the same action the gallery and lawyer photos already use), validated server-side so only an uploaded http(s) URL is stored and removal writes null. The legacy add-listing firm form now uploads rather than asking for a raw URL. Firm avatars render logos contained rather than cover-cropped, because a firm logo is usually wide while a portrait is not.",
+      "evidence": [
+        "app/directory/dashboard/chamber/chamber-form.tsx",
+        "app/directory/actions/save-chamber.ts",
+        "components/directory/forms/listing/ImageUpload.tsx",
+        "components/directory/ListingAvatar.tsx"
+      ]
+    },
+    {
+      "id": "CH-086",
+      "date": "2026-12-05",
+      "type": "fixed",
+      "title": "Firm page hero cut the logo in half",
+      "detail": "The firm page hero card carried `overflow-hidden` while pulling its avatar row up by 56/64px, so the card clipped what it was supposed to frame: the top half of the logo tile and the top of the firm name were cut off, reading as a flat edge across the tile. Removed the clip, moved the overlap onto the tile itself, gave the card its own top padding so the name sits inside it, widened the gap under the Back to Directory pill so the tile no longer collides with it, and centred the empty-state placeholder icon in the tile. Directory list rows now give the avatar a fixed tile as well, so a wide logo cannot stretch the row.",
+      "evidence": [
+        "app/directory/chamber/[id]/page.tsx",
+        "app/directory/chamber/page.tsx"
+      ]
+    },
+    {
       "id": "CH-085",
       "date": "2026-12-05",
       "type": "fixed",

@@ -66,11 +66,11 @@ export default function ImageUpload({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <span className="text-xs uppercase tracking-wider text-accent font-bold">{label}</span>
+      <span className="text-xs uppercase tracking-wider text-brand font-bold">{label}</span>
 
       {value ? (
-        <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-border/40">
-          <img src={value} alt="Preview" className="w-full h-full object-cover" />
+        <div className="relative w-32 h-32 rounded-lg overflow-hidden border border-border/40 bg-muted/20">
+          <img src={value} alt="Preview" className="w-full h-full object-contain" />
           <button
             type="button"
             onClick={handleRemove}

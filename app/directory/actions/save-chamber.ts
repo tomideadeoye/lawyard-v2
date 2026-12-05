@@ -39,6 +39,7 @@ export interface ChamberFormInput {
   email?: string
   phone?: string
   website?: string
+  image_url?: string | null
   working_hours?: { day: string; hours: string }[]
   faqs?: { question: string; answer: string }[]
   gallery_images?: string[]
@@ -225,6 +226,18 @@ export async function saveChamber(input: ChamberFormInput): Promise<SaveChamberR
     ? (input.intro_video_url || null)
     : null
 
+  // The logo is uploaded to the `listings` bucket first, so only a URL ever
+  // reaches this point. `undefined` means the field was not part of the save
+  // (keep whatever is stored); null or '' means the firm removed it.
+  let imageUrl: string | null | undefined
+  if (input.image_url !== undefined) {
+    const raw = (input.image_url ?? '').trim()
+    if (!raw) imageUrl = null
+    else if (!raw.startsWith('http')) return { error: 'The logo must be an uploaded image' }
+    else if (raw.length > 500) return { error: 'Logo URL is too long' }
+    else imageUrl = raw
+  }
+
   const draft = {
     name,
     description: input.description || null,
@@ -233,7 +246,7 @@ export async function saveChamber(input: ChamberFormInput): Promise<SaveChamberR
     email: input.email || null,
     phone: input.phone || null,
     website: input.website || null,
-    image_url: null as string | null,
+    image_url: imageUrl ?? null,
     gallery_images: gallery.slice(0, galleryCap),
     matters: matterResult.rows?.length ?? 0,
     practiceAreas: areas?.length ?? 0,
@@ -258,6 +271,7 @@ export async function saveChamber(input: ChamberFormInput): Promise<SaveChamberR
     gallery_images: gallery.slice(0, galleryCap),
     intro_video_url: introVideo,
     published_at: publishedAt,
+    ...(imageUrl !== undefined ? { image_url: imageUrl } : {}),
   }
 
   if (input.chamber_id) {

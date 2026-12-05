@@ -192,6 +192,22 @@
       "detail": "The review host could only ever show one half of the product"
     },
     {
+      "id": "CH-087",
+      "type": "change",
+      "label": "Firms can upload a logo",
+      "date": "2026-12-05",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-086",
+      "type": "change",
+      "label": "Firm page hero cut the logo in half",
+      "date": "2026-12-05",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-085",
       "type": "change",
       "label": "Homepage TV section: the playlist that was never there",
@@ -1534,6 +1550,26 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-087",
+      "to": "S-2026-12-05-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-087",
+      "to": "S-2026-12-05-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-086",
+      "to": "S-2026-12-05-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-086",
+      "to": "S-2026-12-05-02",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-085",
       "to": "S-2026-12-05-01",

@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import FormStep from './FormStep';
+import ImageUpload from './listing/ImageUpload';
 
 const STEPS = [
   { label: 'Identity', description: 'Name & focus' },
@@ -17,6 +18,7 @@ export default function ChamberForm() {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -27,7 +29,6 @@ export default function ChamberForm() {
     const name = formData.get('name') as string;
     const location = formData.get('location') as string;
     const focus = formData.get('focus') as string;
-    const imageUrl = formData.get('imageUrl') as string || null;
 
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
@@ -142,10 +143,13 @@ export default function ChamberForm() {
                   <FieldLabel htmlFor="location" className="text-xs uppercase tracking-wider text-accent font-bold">Headquarters Location</FieldLabel>
                   <Input name="location" id="location" placeholder="e.g. Lagos, Nigeria" required />
                 </Field>
-                <Field>
-                  <FieldLabel htmlFor="imageUrl" className="text-xs uppercase tracking-wider text-accent font-bold">Logo / Banner URL</FieldLabel>
-                  <Input type="url" name="imageUrl" id="imageUrl" placeholder="https://lawyard.org/images/logo.png" />
-                </Field>
+                <div>
+                  <ImageUpload
+                    label={`${TERMS.firm.singular} Logo`}
+                    value={imageUrl}
+                    onChange={setImageUrl}
+                  />
+                </div>
               </div>
             )}
 

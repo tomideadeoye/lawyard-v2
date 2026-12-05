@@ -176,7 +176,7 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
         {/* Back link */}
         <Link
           href="/search"
-          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors font-semibold uppercase tracking-wider mb-6 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-border/30"
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors font-semibold uppercase tracking-wider mb-14 bg-background/80 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-border/30"
         >
           &larr; Back to Directory
         </Link>
@@ -209,14 +209,16 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
           </div>
         )}
 
-        {/* Hero Card */}
-        <div className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-md overflow-hidden">
-          <div className="px-6 md:px-8 pb-6 md:pb-8">
-            <div className="flex flex-col md:flex-row gap-6 md:items-end -mt-14 md:-mt-16 mb-6">
-              <div className="w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden bg-muted border-4 border-card shadow-lg shrink-0">
+        {/* Hero Card — the logo tile deliberately overlaps the top edge, so the
+            card must not clip (overflow-hidden cut the tile in half) and the
+            text column keeps its own padding instead of sharing the pull-up. */}
+        <div className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-md">
+          <div className="px-6 md:px-8 pt-4 md:pt-6 pb-6 md:pb-8">
+            <div className="flex flex-col md:flex-row gap-6 md:items-end mb-6">
+              <div className="-mt-14 md:-mt-16 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden bg-muted border-4 border-card shadow-lg shrink-0 flex items-center justify-center">
                 <ListingAvatar src={chamber.image_url || ''} name={chamber.name} type="chamber" />
               </div>
-              <div className="flex-1 min-w-0 pt-2 md:pt-0 md:pb-1">
+              <div className="flex-1 min-w-0">
                 <h1 className="text-2xl md:text-4xl font-black tracking-tight">{chamber.name}</h1>
                 <p className="text-sm md:text-base text-muted-foreground mt-1">{chamber.focus || 'Legal Practice'}</p>
               </div>
@@ -355,7 +357,7 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
                         href={`/lawyer/${l.id}`}
                         className="flex items-start gap-4 p-4 rounded-xl bg-muted/10 border border-border/30 hover:border-[#a77c5c]/30 hover:bg-[#a77c5c]/5 transition-all no-underline group"
                       >
-                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted shrink-0 border border-border/30">
+                        <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted shrink-0 border border-border/30 flex items-center justify-center">
                           <ListingAvatar src={l.image_url || ''} name={l.name} type="lawyer" />
                         </div>
                         <div className="min-w-0 flex-1">

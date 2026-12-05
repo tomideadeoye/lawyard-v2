@@ -32,7 +32,13 @@ export function ListingAvatar({ src, name, type }: ListingAvatarProps) {
       alt={name}
       width={80}
       height={80}
-      className="w-full h-full object-cover"
+      // Firm logos are usually wide, so they are contained rather than cropped;
+      // a person's photo fills the frame.
+      className={
+        type === 'chamber'
+          ? 'w-full h-full object-contain p-1.5'
+          : 'w-full h-full object-cover'
+      }
       onError={() => setError(true)}
     />
   );

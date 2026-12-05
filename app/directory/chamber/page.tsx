@@ -53,7 +53,9 @@ export default async function ChamberIndexPage() {
               href={`/chamber/${chamber.id}`}
               className="flex items-start gap-4 rounded-xl border border-border/60 bg-card p-5 no-underline transition-colors hover:border-accent/50"
             >
-              <ListingAvatar name={chamber.name} type="chamber" src={(chamber as { image_url?: string | null }).image_url ?? undefined} />
+              <div className="w-14 h-14 rounded-xl overflow-hidden bg-muted shrink-0 border border-border/40 flex items-center justify-center">
+                <ListingAvatar name={chamber.name} type="chamber" src={(chamber as { image_url?: string | null }).image_url ?? undefined} />
+              </div>
               <div className="min-w-0">
                 <h2 className="truncate font-bold text-foreground">{chamber.name}</h2>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">{chamber.focus || chamber.location || "—"}</p>
