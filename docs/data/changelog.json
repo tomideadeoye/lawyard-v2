@@ -4,6 +4,17 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-087",
+      "date": "2026-12-05",
+      "type": "fixed",
+      "title": "NEXT_PUBLIC_SITE_URL carried a newline in production",
+      "detail": "The production environment variable was stored as `https://directory.lawyard.org\\n`, so every URL built from it was malformed: the sitemap emitted `<loc>` values broken across lines, Slack review links, payment callbacks and inquiry emails carried the newline, and the new My Account link rendered `href=\"https://directory.lawyard.org\\n/login\"`. Browsers strip the character when parsing, which is why it survived unnoticed. Re-set the variable in Vercel without the newline, and made the two new consumers trim and strip trailing slashes defensively.",
+      "evidence": [
+        "lib/account-links.ts",
+        "middleware.ts"
+      ]
+    },
+    {
       "id": "CH-086",
       "date": "2026-12-05",
       "type": "fixed",

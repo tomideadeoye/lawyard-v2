@@ -192,20 +192,20 @@
       "detail": "The review host could only ever show one half of the product"
     },
     {
+      "id": "CH-087",
+      "type": "change",
+      "label": "NEXT_PUBLIC_SITE_URL carried a newline in production",
+      "date": "2026-12-05",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-086",
       "type": "change",
       "label": "My Account pointed at /signin, a route that never existed",
       "date": "2026-12-05",
       "detail": "fixed",
       "status": "fixed"
-    },
-    {
-      "id": "CH-087",
-      "type": "change",
-      "label": "Firms can upload a logo",
-      "date": "2026-12-05",
-      "detail": "added",
-      "status": "added"
     },
     {
       "id": "CH-085",
@@ -1550,6 +1550,16 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-087",
+      "to": "S-2026-12-05-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-087",
+      "to": "S-2026-12-05-02",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-086",
       "to": "S-2026-12-05-01",

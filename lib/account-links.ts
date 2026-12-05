@@ -10,7 +10,7 @@
  * (https://directory.lawyard.org). If the cutover ever merges the news site and
  * the directory onto one host, change that variable and these links follow.
  */
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/+$/, "");
 
 export function accountHref(path: string): string {
   return SITE ? `${SITE}${path}` : path;

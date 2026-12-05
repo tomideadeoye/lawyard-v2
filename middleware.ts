@@ -50,7 +50,7 @@ export async function middleware(request: NextRequest) {
   // wrong cookie jar — so send the browser to the origin that owns the account.
   // (`/signin` was the link the news header shipped; keep it working.)
   if (!isLocalDev && ['/login', '/signup'].some(p => pathname === p || pathname.startsWith(`${p}/`))) {
-    const site = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '')
+    const site = (process.env.NEXT_PUBLIC_SITE_URL ?? '').trim().replace(/\/+$/, '')
     if (site) return NextResponse.redirect(`${site}${pathname}${search}`)
   }
 
