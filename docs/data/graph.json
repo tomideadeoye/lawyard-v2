@@ -185,6 +185,21 @@
       "detail": "The homepage was not broken, it was empty"
     },
     {
+      "id": "S-2026-12-05-02",
+      "type": "session",
+      "label": "preview.lawyard.org was meant to be the stakeholder link, but it had never resolved in …",
+      "date": "2026-12-05",
+      "detail": "The review host could only ever show one half of the product"
+    },
+    {
+      "id": "CH-085",
+      "type": "change",
+      "label": "Homepage TV section: the playlist that was never there",
+      "date": "2026-12-05",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-084",
       "type": "change",
       "label": "Restore 71 article covers the WordPress import dropped",
@@ -1520,8 +1535,23 @@
   ],
   "edges": [
     {
+      "from": "CH-085",
+      "to": "S-2026-12-05-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-085",
+      "to": "S-2026-12-05-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-084",
       "to": "S-2026-12-05-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-084",
+      "to": "S-2026-12-05-02",
       "kind": "logged-in"
     },
     {
@@ -2415,6 +2445,16 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-084",
+      "to": "S-2026-12-05-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-084",
+      "to": "S-2026-12-05-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "S-2026-10-18-10",
       "to": "C01",
       "kind": "delivers"
@@ -3092,6 +3132,11 @@
     {
       "from": "S-2026-11-25-03",
       "to": "F-43",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-05-02",
+      "to": "F-36",
       "kind": "touches"
     }
   ]

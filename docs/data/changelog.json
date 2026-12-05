@@ -4,6 +4,17 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-085",
+      "date": "2026-12-05",
+      "type": "fixed",
+      "title": "Homepage TV section: the playlist that was never there",
+      "detail": "The Lawyard TV player sat in an 8-of-12 column with a dead 4-of-12 column beside it, which read as a left-aligned video on a wide page. Cause: the podcasts query selected `featured_image`, a column that does not exist, so PostgREST returned 400, the error was swallowed, and the playlist rendered empty. Fixed the query (real columns, `media_type` filtered in SQL, error logged), derived YouTube posters from `media_url` because podcasts has no image column, made the player link to its first video, and made the player span the full row when there is no playlist. The WordPress import stored every video twice (slug and `podcast-` slug), so the list is deduped by title preferring the row with a YouTube source.",
+      "evidence": [
+        "app/(main)/page.tsx",
+        "lib/images.ts"
+      ]
+    },
+    {
       "id": "CH-084",
       "date": "2026-12-05",
       "type": "fixed",

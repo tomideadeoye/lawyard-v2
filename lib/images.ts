@@ -22,3 +22,30 @@ export const COVER_PLACEHOLDER =
 export function coverSrc(value: unknown): string {
   return coverUrl(value) ?? COVER_PLACEHOLDER;
 }
+
+/**
+ * Video rows store their source in `media_url`, sometimes twice separated by a
+ * pipe ("url|url") because the WordPress import kept both the audio and the
+ * video reference. There is no image column, so a thumbnail has to be derived
+ * from the provider — YouTube is the only one in the archive.
+ */
+export function videoSourceUrl(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const first = value.split("|")[0]?.trim();
+  return first && /^https?:\/\//i.test(first) ? first : null;
+}
+
+export function youtubeId(value: unknown): string | null {
+  const source = videoSourceUrl(value);
+  if (!source) return null;
+  const match =
+    source.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i) ??
+    null;
+  return match ? match[1] : null;
+}
+
+/** Cover for a video row: YouTube poster when derivable, designed placeholder otherwise. */
+export function videoThumb(value: unknown): string {
+  const id = youtubeId(value);
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : COVER_PLACEHOLDER;
+}

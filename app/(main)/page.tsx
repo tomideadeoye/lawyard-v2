@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
 import { categoryCandidates, getPublishedArticles } from "@/lib/api/articles"
-import { coverSrc } from "@/lib/images"
+import { coverSrc, videoThumb, youtubeId } from "@/lib/images"
 import NewsletterBanner from "@/components/NewsletterBanner"
 import LegislationsCarousel from "@/components/LegislationsCarousel"
 
@@ -37,11 +37,17 @@ export default async function HomePage() {
     getPublishedArticles(supabase, { limit: 60, excludeType: ["corporate_post", "press_release"] }),
     supabase
       .from("podcasts")
-      .select("id, title, slug, media_type, featured_image, duration, created_at")
+      .select("id, title, slug, media_type, media_url, duration, created_at")
       .eq("status", "published")
+      .eq("media_type", "video")
       .order("created_at", { ascending: false })
-      .limit(8)
-      .then(({ data }) => data ?? []),
+      .limit(12)
+      .then(({ data, error }) => {
+        // A bad column name used to return [] here and the TV section silently
+        // lost its playlist, leaving an empty column beside the player.
+        if (error) console.error("[home] podcasts:", error.message)
+        return data ?? []
+      }),
   ])
 
   // articles.category is a label array ("Sports Law", "sports-law"), so match on
@@ -68,9 +74,22 @@ export default async function HomePage() {
   )
   const trending = published.filter((a) => !usedIds.has(a.id)).slice(0, 3)
 
-  const videos = podcastRows
-    .filter((p: { media_type?: string }) => p.media_type === "video")
+  // The WordPress import stored each video twice — once with its own slug and
+  // once prefixed `podcast-` — so the raw list repeats itself. Prefer the row
+  // that carries a YouTube source (it has a poster) and drop the duplicate.
+  const seenVideos = new Set<string>()
+  const videos = [...podcastRows]
+    .sort((a: any, b: any) => Number(Boolean(youtubeId(b.media_url))) - Number(Boolean(youtubeId(a.media_url))))
+    .filter((video: any) => {
+      const key = String(video.title ?? "").trim().toLowerCase().replace(/\s+/g, " ")
+      if (seenVideos.has(key)) return false
+      seenVideos.add(key)
+      return true
+    })
     .slice(0, 6)
+
+  // Poster for the mock player: a black rectangle reads as a failed embed.
+  const posterId = videos.map((v: any) => youtubeId(v.media_url)).find(Boolean)
 
   // Placeholder reading time until the article body is measured.
   const readMeta = (_article: { created_at: string }) => "4 MINS READ"
@@ -376,17 +395,38 @@ export default async function HomePage() {
           </span>
         </div>
 
-        {/* TV Video player + list grid */}
+        {/* TV Video player + list grid. Without a playlist the player used to sit
+            in an 8-of-12 column with a dead column beside it, which read as a
+            misaligned block — it now takes the full row and centres. */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16">
           {/* Left Block: Video Player */}
-          <div className="lg:col-span-8">
+          <div
+            className={
+              videos.length
+                ? "lg:col-span-8"
+                : "lg:col-span-12 w-full max-w-4xl mx-auto"
+            }
+          >
             <div className="relative w-full aspect-[16/9] rounded-lg overflow-hidden bg-black border border-border/40 shadow-sm flex flex-col justify-end">
+              {/* Poster: the first video's own frame, dimmed — a black box with a
+                  play triangle looks like a failed embed. */}
+              {posterId && (
+                <div
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{ backgroundImage: `url(https://img.youtube.com/vi/${posterId}/hqdefault.jpg)` }}
+                  aria-hidden="true"
+                />
+              )}
               {/* Play button overlay */}
-              <div className="absolute inset-0 bg-zinc-950/95 flex items-center justify-center group cursor-pointer z-10">
+              <Link
+                href={videos.length > 0 ? `/tv/${videos[0].slug}` : "/tv"}
+                aria-label="Watch Lawyard TV"
+                className="absolute inset-0 bg-zinc-950/70 flex items-center justify-center group cursor-pointer z-10 no-underline"
+              >
                 <div className="w-16 h-16 rounded-full bg-white/20 hover:bg-white/35 text-white flex items-center justify-center transition-all border border-white/30 transform group-hover:scale-105">
                   <div className="w-0 h-0 border-t-[8px] border-t-transparent border-l-[14px] border-l-white border-b-[8px] border-b-transparent ml-1.5" />
                 </div>
-              </div>
+              </Link>
 
               {/* Player control bar mock (matching design) */}
               <div className="relative z-20 bg-black/80 px-4 py-2.5 flex items-center justify-between text-white/95 text-[10px] font-semibold">
@@ -412,37 +452,39 @@ export default async function HomePage() {
           </div>
 
           {/* Right Block: Video List */}
-          <div className="lg:col-span-4 flex flex-col gap-4 max-h-[380px] overflow-y-auto pr-2">
-            {videos.map((video: any, idx: number) => (
-              <Link 
-                key={video.id} 
-                href={`/tv/${video.slug}`}
-                className="group flex gap-3.5 items-center hover:bg-muted/30 p-2 rounded-md transition-colors no-underline cursor-pointer border border-border/10"
-              >
-                {/* Left Thumbnail with small play badge */}
-                <div className="w-20 h-14 sm:w-24 sm:h-16 rounded bg-zinc-900 shrink-0 relative overflow-hidden flex items-center justify-center">
-                  <img src={coverSrc(video.featured_image)} alt={video.title} className="absolute inset-0 w-full h-full object-cover opacity-75" />
-                  {idx === 0 ? (
-                    <div className="absolute inset-0 bg-[#12102b]/80 flex flex-col items-center justify-center text-[7px] font-extrabold uppercase tracking-widest text-white text-center p-0.5">
-                      <span>NOW</span>
-                      <span>PLAYING</span>
-                    </div>
-                  ) : (
-                    <div className="relative z-10 w-6 h-6 rounded-full bg-black/45 border border-white/20 flex items-center justify-center text-white/95 text-[7px]">
-                      ▶
-                    </div>
-                  )}
-                </div>
+          {videos.length > 0 && (
+            <div className="lg:col-span-4 flex flex-col gap-4 max-h-[380px] lg:max-h-[456px] overflow-y-auto pr-2">
+              {videos.map((video: any, idx: number) => (
+                <Link
+                  key={video.id}
+                  href={`/tv/${video.slug}`}
+                  className="group flex gap-3.5 items-center hover:bg-muted/30 p-2 rounded-md transition-colors no-underline cursor-pointer border border-border/10"
+                >
+                  {/* Left Thumbnail with small play badge */}
+                  <div className="w-20 h-14 sm:w-24 sm:h-16 rounded bg-zinc-900 shrink-0 relative overflow-hidden flex items-center justify-center">
+                    <img src={videoThumb(video.media_url)} alt={video.title} className="absolute inset-0 w-full h-full object-cover opacity-75" />
+                    {idx === 0 ? (
+                      <div className="absolute inset-0 bg-[#12102b]/80 flex flex-col items-center justify-center text-[7px] font-extrabold uppercase tracking-widest text-white text-center p-0.5">
+                        <span>NOW</span>
+                        <span>PLAYING</span>
+                      </div>
+                    ) : (
+                      <div className="relative z-10 w-6 h-6 rounded-full bg-black/45 border border-white/20 flex items-center justify-center text-white/95 text-[7px]">
+                        ▶
+                      </div>
+                    )}
+                  </div>
 
-                {/* Right Details */}
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-xs font-bold text-foreground font-serif leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-                    {video.title}
-                  </h4>
-                </div>
-              </Link>
-            ))}
-          </div>
+                  {/* Right Details */}
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-xs font-bold text-foreground font-serif leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+                      {video.title}
+                    </h4>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Second Ad Banner block */}
