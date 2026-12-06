@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (27)
+## Active (28)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -33,19 +33,19 @@ constraint from an accident.
 | `PD-022` | Corporate legal teams can post a request for proposals — matter type, firm size, brief, document upload — and law firms respond with fee proposals. A user fee is charged to the company posting. | Tobi | 2026-12-05 |
 | `PD-023` | Podcasts are audio-first and separate from Lawyard TV; TV mirrors the YouTube channel, and podcast items are audio versions of those interviews plus audio-only interviews. | Tobi | 2026-12-05 |
 | `PD-024` | The jobs board is populated by scraping legal job postings across the target jurisdictions, from sources Daniel identifies. | Tobi | 2026-12-05 |
+| `PD-025` | Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets. | Tomide | 2026-12-06 |
 | `PD-026` | Basic includes practice areas, an introductory video, images and a claimable badge, but no direct contact through the site. Premium adds direct contact, links to the lawyer's own website and social profiles, and featured placement. | Tobi | 2026-12-05 |
 | `PD-027` | Clients browse free but see at most two lawyer profiles; a paid client subscription unlocks every profile. The client price is not yet set. | Tobi | 2026-12-05 |
 | `PD-028` | Lawyers list three practice areas, each with years of experience and an overview of work done in that area. Ranking for a client's search is by years in the practice area searched, not total experience. | Tobi | 2026-12-05 |
 | `PD-029` | The platform is for discovery only. It does not hold client money, take a share of legal fees, or sit between a lawyer and a client. Revenue is listings and subscriptions. | Tobi | 2026-12-05 |
 | `PD-030` | Stars and badges will come from Lawyard courses and certifications, but the pilot ships without them; the free/paid profile gate must work on its own. | Tobi | 2026-12-05 |
 
-## Proposed — awaiting a decision (3)
+## Proposed — awaiting a decision (2)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
 | `PD-008` | The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts. | Engineering recommendation | 2026-11-24 |
 | `PD-009` | An owner may preview their own draft firm page; the public sees a 404. | Engineering recommendation | 2026-11-21 |
-| `PD-025` | Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets. | Tomide | 2026-12-06 |
 
 
 ## Detail
@@ -204,6 +204,13 @@ constraint from an accident.
 - **Why:** Manual aggregation does not scale across six countries. The source list is the dependency, not the scraper.
 - **Applies to:** `new jobs pipeline`
 
+### PD-025 — Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** Public media is read-heavy, cacheable and has no per-user permission: the only variable cost is egress, and R2 charges none ($0.015/GB-month storage, $0 egress). Supabase Storage is priced per GB with a 250 GB egress allowance on Pro and $0.09/GB beyond it, plus $5 per 1,000 origin-image transformations — the wrong shape for 10k covers served to crawlers. Supabase still wins where RLS and signed URLs are the feature: paid downloads already gate through it, and re-implementing that on R2 would mean hand-rolling authorization. The split costs one extra SDK and one extra backup path. R2 is S3-compatible, so the exit is cheap if the split ever stops being worth it. Volume is unmeasured until M0.1, which is why this was proposed, not settled. Settled 2026-12-06: Tomide agreed to the split.
+- **Applies to:** `docs/plans/media-storage.jsonl M0.3, M1.1, M2.x` · `supabase storage buckets` · `app/directory/legislations download route`
+
 ### PD-026 — Basic includes practice areas, an introductory video, images and a claimable badge, but no direct contact through the site. Premium adds direct contact, links to the lawyer's own website and social profiles, and featured placement.
 
 - **Status:** active
@@ -252,10 +259,3 @@ constraint from an accident.
 - **Decided by:** Engineering recommendation
 - **Why:** Owners need to see what they are publishing. Leaving drafts publicly addressable would expose thin pages to crawlers and reviewers.
 - **Applies to:** `app/directory/chamber/[id]/page.tsx` · `lib/directory/api.ts`
-
-### PD-025 — Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets.
-
-- **Status:** proposed
-- **Decided by:** Tomide
-- **Why:** Public media is read-heavy, cacheable and has no per-user permission: the only variable cost is egress, and R2 charges none ($0.015/GB-month storage, $0 egress). Supabase Storage is priced per GB with a 250 GB egress allowance on Pro and $0.09/GB beyond it, plus $5 per 1,000 origin-image transformations — the wrong shape for 10k covers served to crawlers. Supabase still wins where RLS and signed URLs are the feature: paid downloads already gate through it, and re-implementing that on R2 would mean hand-rolling authorization. The split costs one extra SDK and one extra backup path. R2 is S3-compatible, so the exit is cheap if the split ever stops being worth it. Volume is unmeasured until M0.1, which is why this is proposed rather than settled.
-- **Applies to:** `docs/plans/media-storage.jsonl M0.3, M1.1, M2.x` · `supabase storage buckets` · `app/directory/legislations download route`
