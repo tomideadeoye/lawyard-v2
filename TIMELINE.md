@@ -793,6 +793,8 @@ Published firms were absent from /search, firm posts had no dependable home, and
 - `app/directory/chamber/[id]/page.tsx` · `app/directory/dashboard/chamber/page.tsx`
 - `app/globals.css` · `components/directory/Header.tsx` · `lib/sanitize.ts`
 
+> defects D28 D29
+
 ---
 
 ## Maintenance

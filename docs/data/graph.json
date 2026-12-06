@@ -1536,6 +1536,20 @@
       "detail": "medium"
     },
     {
+      "id": "D28",
+      "type": "defect",
+      "label": "About 410 published article slugs were mangled by a past import",
+      "status": "open",
+      "detail": "high"
+    },
+    {
+      "id": "D29",
+      "type": "defect",
+      "label": "Seven WordPress posts have no matching article row",
+      "status": "open",
+      "detail": "medium"
+    },
+    {
       "id": "C01",
       "type": "changeset",
       "label": "Chambers subscribe — separate pricing",
@@ -2765,6 +2779,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-085",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
       "from": "S-2026-10-18-10",
       "to": "C01",
       "kind": "delivers"
@@ -2927,6 +2946,16 @@
     {
       "from": "S-2026-11-21-17",
       "to": "D14",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "D28",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "D29",
       "kind": "found"
     },
     {

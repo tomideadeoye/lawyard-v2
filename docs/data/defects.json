@@ -382,6 +382,30 @@
         "lib/directory/api.ts",
         "supabase/migrations/20261122000004_align_specialties.sql"
       ]
+    },
+    {
+      "id": "D28",
+      "title": "About 410 published article slugs were mangled by a past import",
+      "severity": "high",
+      "status": "open",
+      "impact": "Their public URLs will not match the WordPress originals at cutover, so those 410 permalinks would 404 or redirect to the wrong article — the exact SEO loss the cutover exists to prevent.",
+      "fix": "Re-derive each slug from its WordPress permalink (post_name), verify against wp-json/wp/v2/posts, and add the old/new pair to the 301 map before DNS moves.",
+      "evidence": [
+        "docs/plans/wordpress-cutover.jsonl",
+        "docs/data/timeline.json"
+      ]
+    },
+    {
+      "id": "D29",
+      "title": "Seven WordPress posts have no matching article row",
+      "severity": "medium",
+      "status": "open",
+      "impact": "Publishing those posts to the new site would quietly drop seven pieces of the archive, and their URLs would 404 after cutover.",
+      "fix": "Import the seven by id from the WordPress API, or record each as deliberately dropped with a reason, before the cutover gate.",
+      "evidence": [
+        "docs/plans/wordpress-cutover.jsonl",
+        "docs/data/timeline.json"
+      ]
     }
   ]
 }

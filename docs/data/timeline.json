@@ -1219,7 +1219,10 @@
         "The firm card title and View firm action were read back from computed styles in light and dark mode after the accent change; both resolve to a visible gold/foreground pair.",
         "`tsc`, targeted ESLint, `next build`, unit tests and the docs gate pass."
       ],
-      "defects": [],
+      "defects": [
+        "D28",
+        "D29"
+      ],
       "nextSteps": [
         "Reconcile the approximately 410 mangled Naira slugs and the seven unmatched WordPress posts as part of the URL phase.",
         "Decide media destination and canonical article URL before the read-layer work."

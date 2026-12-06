@@ -118,7 +118,7 @@ Agreed with Tobi on 2026-09-12. Full context: `HANDOFF.md` §6. Item-by-item wal
 | C20 | Currency — Naira for Nigeria | 🟡 | Q2 — Premium Single (Lawyer, 365d) — NGN price?<br>Q3 — Premium Package (Lawyer, 365d) — NGN price?<br>Q4 — Premium Single (Client, 90d) — NGN price?<br>Q5 — Premium Package (Client, 90d) — NGN price?<br>Q6 — Premium (Chamber / Law Firm, 365d) — NGN price? |
 | C21 | Silver category (which items stay/add) | 💬 | Q8 — Silver category — which items stay vs get added? |
 
-## 6. Known defects (10 open)
+## 6. Known defects (12 open)
 
 Found by the 2026-12-06 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
 
@@ -151,6 +151,8 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 | D25 | Service requests charge a booking fee, which is client intermediation | high | The booking flow takes money from a client to connect them to a lawyer. Tobi ruled the platform discovery-only; Nigerian ethics forbid an intermediary between lawyer and client. | `app/directory/actions/service-requests.ts` · `lib/utils/payment.ts` |
 | D26 | Plans table cannot express the agreed $50/$100 yearly tiers | high | Plans are seeded from the dollar-era list and rendered as naira without conversion (D1). There is no Basic/Premium pair, no yearly term and no naira equivalent shown. | `supabase/migrations/20260629000002_update_plans_data_exact.sql` · `lib/currency.ts` · `docs/data/decisions.json` |
 | D27 | Practice areas carry no years of experience or work overview | medium | Ranking by years in the practice area searched is impossible: lawyer_specialties stores only a specialty id, and the form captures no per-area years or overview. | `components/directory/forms/LawyerForm.tsx` · `lib/directory/api.ts` · `supabase/migrations/20261122000004_align_specialties.sql` |
+| D28 | About 410 published article slugs were mangled by a past import | high | Their public URLs will not match the WordPress originals at cutover, so those 410 permalinks would 404 or redirect to the wrong article — the exact SEO loss the cutover exists to prevent. | `docs/plans/wordpress-cutover.jsonl` · `docs/data/timeline.json` |
+| D29 | Seven WordPress posts have no matching article row | medium | Publishing those posts to the new site would quietly drop seven pieces of the archive, and their URLs would 404 after cutover. | `docs/plans/wordpress-cutover.jsonl` · `docs/data/timeline.json` |
 
 **Fix notes**
 
@@ -181,6 +183,8 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 - **D25** — Remove the fee and the checkout from service requests (keep the request itself), or retire the flow in favour of a plain inquiry.
 - **D26** — Reseed plans with Basic $50 and Premium $100 yearly, a naira price column and an explicit term; show both figures and charge in the selected currency.
 - **D27** — Add years and overview to lawyer_specialties, capture them in the listing form, and rank search results on the matched area.
+- **D28** — Re-derive each slug from its WordPress permalink (post_name), verify against wp-json/wp/v2/posts, and add the old/new pair to the 301 map before DNS moves.
+- **D29** — Import the seven by id from the WordPress API, or record each as deliberately dropped with a reason, before the cutover gate.
 
 ## 7. Must-do before public launch
 
