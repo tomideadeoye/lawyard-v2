@@ -1194,6 +1194,17 @@
         "app/directory/knowledge/[slug]/page.tsx",
         "lib/sanitize.ts"
       ]
+    },
+    {
+      "id": "CH-085",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "The WordPress corpus is level again, and the sync can see past page one",
+      "detail": "The WordPress-to-articles sync was removed on 21 November when the news site was split from the directory. Fifteen days later the corpus was 102 posts behind: Supabase stopped at 20 November while WordPress had published through 4 December. The sync is restored and now pages through WordPress instead of reading only page 1, which had silently capped every run at a hundred posts. A reconciliation run imported 99 missing articles with no failures. A slug comparison also surfaced two defects: roughly 410 articles carry a mangled Naira slug from an earlier import (percent-encoded characters stripped), and seven WordPress posts still have no matching row.",
+      "evidence": [
+        "lib/wordpress-sync.ts",
+        "scripts/import-wordpress.mjs"
+      ]
     }
   ]
 }
