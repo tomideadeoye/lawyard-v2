@@ -1,15 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { submitChamberInquiry } from '@/app/directory/actions/chamber-inquiries';
-import {
-  ATTACHMENT_ACCEPT,
-  ATTACHMENT_LIMITS,
-  checkAttachments,
-  megabytes,
-} from '@/lib/directory/attachments';
 import { uploadInquiryFiles } from '@/lib/directory/upload-client';
+import AttachmentField from './AttachmentField';
 
 // Guest-open on purpose: a firm page can be live with no email, phone or
 // website, and this form is then the only way to reach the firm. Requiring an
@@ -35,7 +30,6 @@ export default function ChamberInquiryForm({
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [progress, setProgress] = useState<string | null>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -57,21 +51,6 @@ export default function ChamberInquiryForm({
     onSettled: () => setProgress(null),
   });
 
-  const addFiles = (incoming: FileList | null) => {
-    if (!incoming || incoming.length === 0) return;
-    const next = [...files, ...Array.from(incoming)].slice(0, ATTACHMENT_LIMITS.maxFiles);
-    const check = checkAttachments(next.map((file) => ({ name: file.name, size: file.size, type: file.type })));
-    setFileError(check.ok ? null : check.error);
-    setFiles(next);
-    if (inputRef.current) inputRef.current.value = '';
-  };
-
-  const removeFile = (index: number) => {
-    const next = files.filter((_, i) => i !== index);
-    setFiles(next);
-    setFileError(null);
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
@@ -88,8 +67,6 @@ export default function ChamberInquiryForm({
       </div>
     );
   }
-
-  const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
@@ -129,59 +106,12 @@ export default function ChamberInquiryForm({
         className={`${inputClass} resize-none`}
       />
 
-      <div>
-        {files.length > 0 && (
-          <ul className="mb-2 space-y-1.5">
-            {files.map((file, index) => (
-              <li
-                key={`${file.name}-${index}`}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border/40 bg-muted/20 px-2.5 py-1.5"
-              >
-                <span className="min-w-0 truncate text-[11px] text-foreground/80">{file.name}</span>
-                <span className="flex shrink-0 items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground">{megabytes(file.size)}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeFile(index)}
-                    aria-label={`Remove ${file.name}`}
-                    className="text-[11px] text-muted-foreground hover:text-destructive"
-                  >
-                    ✕
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept={ATTACHMENT_ACCEPT}
-          className="hidden"
-          onChange={(e) => addFiles(e.target.files)}
-        />
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            disabled={files.length >= ATTACHMENT_LIMITS.maxFiles}
-            className="text-[11px] font-semibold text-[#a77c5c] hover:underline disabled:opacity-50"
-          >
-            + Attach a document
-          </button>
-          <span className="text-[10px] text-muted-foreground">
-            {files.length}/{ATTACHMENT_LIMITS.maxFiles}
-            {totalBytes > 0 && ` · ${megabytes(totalBytes)}`}
-          </span>
-        </div>
-        <p className="mt-1 text-[10px] text-muted-foreground/70">
-          PDF, Word, Excel, text or an image. Up to {ATTACHMENT_LIMITS.maxFiles} files,{' '}
-          {megabytes(ATTACHMENT_LIMITS.maxFileBytes)} each.
-        </p>
-        {fileError && <p className="mt-1 text-[11px] font-medium text-destructive">{fileError}</p>}
-      </div>
+      <AttachmentField
+        files={files}
+        onChange={setFiles}
+        error={fileError}
+        onError={setFileError}
+      />
 
       {/* Honeypot: visually hidden and not focusable, so only bots fill it. */}
       <div className="hidden" aria-hidden="true">

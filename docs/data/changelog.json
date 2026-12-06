@@ -4,6 +4,18 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-104",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "Attachments stay hidden until the schema exists",
+      "detail": "Code and schema ship separately: production, a branch preview, or a fresh project can have the composers without the attachment table or bucket. The attach control is now rendered only after /api/inquiry-attachments/status confirms both exist, and the upload endpoint answers 503 with plain words instead of failing at the last step. One shared AttachmentField now backs all three composers — first message, firm reply, client reply — so the caps, wording and file list cannot drift.",
+      "evidence": [
+        "app/api/inquiry-attachments/status/route.ts",
+        "components/directory/AttachmentField.tsx",
+        "app/api/inquiry-attachments/upload-url/route.ts"
+      ]
+    },
+    {
       "id": "CH-103",
       "date": "2026-12-06",
       "type": "docs",

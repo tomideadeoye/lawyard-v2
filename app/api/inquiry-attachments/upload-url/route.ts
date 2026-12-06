@@ -88,6 +88,14 @@ export async function POST(request: Request) {
   }
 
   const admin = createServiceRoleClient()
+
+  // The bucket is created by a migration, which may land after this deploy.
+  // Say so plainly instead of failing at the last step with a generic error.
+  const bucket = await admin.storage.getBucket(BUCKET)
+  if (bucket.error) {
+    return NextResponse.json({ error: 'Attachments are not available yet.' }, { status: 503 })
+  }
+
   const batchId = crypto.randomUUID()
   const uploads: { path: string; token: string }[] = []
 

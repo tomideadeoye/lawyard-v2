@@ -199,6 +199,14 @@
       "detail": "Firms could publish, but not be found"
     },
     {
+      "id": "CH-104",
+      "type": "change",
+      "label": "Attachments stay hidden until the schema exists",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-103",
       "type": "change",
       "label": "Host merge planned as 24 machine-readable tasks",
@@ -1809,6 +1817,11 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-104",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-103",
       "to": "S-2026-12-06-01",
