@@ -370,6 +370,44 @@
         "lawyers",
         "courses"
       ]
+    },
+    {
+      "id": "PD-031",
+      "date": "2026-12-05",
+      "decision": "The new application is the system of record for articles; publishing happens through an ingest endpoint on it, and WordPress goes read-only during the transition and is then retired.",
+      "rationale": "Approving in Slack currently publishes to WordPress first, so WordPress is still in the write path and the new app is a mirror. One publish path removes the round trip and lets the old site be retired without breaking the editorial workflow.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "app/api/slack/interactions/route.ts",
+        "lib/wordpress.ts",
+        "lib/wordpress-sync.ts"
+      ]
+    },
+    {
+      "id": "PD-032",
+      "date": "2026-12-05",
+      "decision": "External integrations authenticate with scoped, revocable tokens; the service-role key and shared WordPress application passwords are never handed to a third party.",
+      "rationale": "An integration token that can post articles must not also be able to read every table. Scope limits the damage of a leak and makes revocation a single action.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "app/api",
+        "docs/OPERATIONS.md"
+      ]
+    },
+    {
+      "id": "PD-033",
+      "date": "2026-12-05",
+      "decision": "Lawyer accounts are paid from the first day: there is no free account. Basic is $50 a year, Premium is $100 a year, billed yearly, with a naira equivalent shown and payable for Nigerian users.",
+      "rationale": "Tobi, 2026-12-05: \"no registration for free — let's get them to pay from the first day\". The directory earns from listings, not from legal fees.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "plans",
+        "transactions",
+        "app/directory/pricing"
+      ]
     }
   ]
 }

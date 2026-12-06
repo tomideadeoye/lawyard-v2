@@ -406,6 +406,19 @@
         "docs/plans/wordpress-cutover.jsonl",
         "docs/data/timeline.json"
       ]
+    },
+    {
+      "id": "D30",
+      "title": "Slack approval publishes to WordPress before the database",
+      "severity": "high",
+      "status": "open",
+      "impact": "Approving an article sends it to WordPress first and only then marks the row published, so WordPress stays in the write path and cutover breaks approval.",
+      "fix": "Publish through an ingest endpoint on this app; the Slack handler uses the same path and WordPress becomes optional.",
+      "evidence": [
+        "app/api/slack/interactions/route.ts",
+        "lib/wordpress.ts",
+        "lib/wordpress-sync.ts"
+      ]
     }
   ]
 }

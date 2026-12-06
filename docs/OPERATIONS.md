@@ -293,3 +293,26 @@ point-in-time recovery (`pitr_enabled: false`). Until that changes:
 A snapshot is data only: it does not capture functions, policies or triggers, and
 it cannot restore to an arbitrary second. Enable the paid plan's PITR before the
 directory holds data the business cannot afford to lose.
+
+## Editorial pipeline access (Shefiu)
+
+The AI workflow, the scrapers and the Slack approval live outside this
+application. Access is granted per integration, never by sharing the
+service-role key or a personal account password.
+
+| What | Who holds it | What they need | Blast radius if leaked |
+|---|---|---|---|
+| Brevo | Shefiu | A dedicated API key scoped to contacts and transactional mail, the newsletter and transactional list IDs, and ownership of the sending domain's SPF/DKIM | Sends mail as Lawyard; cannot read the database |
+| Slack app | Shefiu | App ID, signing secret, bot token, channel IDs; the interactions URL must point at this app so approval buttons reach it | Posts to the workspace; cannot publish without the ingest token |
+| Publish ingest | Us | A scoped token per integration, hashed at rest and revocable; one token for Shefiu's automation, one for our Slack handler | Creates articles only — no read access to any other table |
+| Scrapers | Shefiu | Where they run, their schedule, output schema, image handling | Content quality, not system access |
+| WordPress (legacy) | Us | Application password — retired at cutover | Full editorial control of the old site |
+
+Rules:
+
+- Rotate any key that appears in a transcript, screenshot or chat.
+- The ingest token is scoped to article creation; it cannot read profiles or
+  payments.
+- If Shefiu's automation cannot be repointed cheaply, add a WordPress-compatible
+  shim in front of the same handler. Do not keep WordPress in the write path for
+  convenience — that is what makes cutover break approval.

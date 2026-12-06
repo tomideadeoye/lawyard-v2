@@ -40,17 +40,70 @@ plan prices (D26), which have to be rebuilt before any of it can be sold.
 
 ## Workstreams
 
-### 1. Migration and data plumbing (blocking everything else)
+### 1. Migration, publishing endpoint and access (blocking everything else)
 
-The new site currently reads the old WordPress content through the public site.
-That is not a migration, it is a mirror. Before cutover we need:
+The site currently reads WordPress and publishes back to it: approving an article
+in Slack calls `publishArticleToWordPress`, then marks the row published. WordPress
+is still in the write path, so the new app is not yet the system of record.
 
-- **Sheffield:** how the AI workflow and the scrapers publish, so they write to
-  this application instead of WordPress.
-- **Damola:** the legacy WordPress database, the book database, and how staff
-  writers publish directly.
-- **Us:** an import path for both posting routes (direct backend, Slack approval)
-  and a redirect map for indexed URLs.
+**The endpoint decision.** Give Shefiu's automation a first-class write endpoint on
+this app and WordPress falls out of the path entirely. It is the right fix, and it
+is needed anyway for our own Slack approval, which today goes to WordPress first.
+
+Two shapes, in order of preference:
+
+1. **Native ingest — `POST /api/ingest/articles`.** Bearer token, JSON body:
+   `title`, `slug`, `content`, `excerpt`, `category`, `status` (draft, publish,
+   scheduled), `scheduled_at`, `featured_image` (URL), `author`, `tags`, plus an
+   idempotency key (`source_id` or source URL) so a re-run cannot duplicate a post.
+   Same handler backs the Slack approval buttons, so there is one publish path.
+2. **WordPress-compatible shim — `POST /api/wp/v2/posts`.** Accepts the WP REST
+   payload and Basic auth, so Shefiu's workflow changes only its base URL and
+   password. Thin adapter over the same handler. Keep it only if repointing his
+   automation is expensive; otherwise it is a compatibility layer we carry forever.
+
+Caveats that decide the work:
+
+- **Categories change.** WP category IDs do not map to News / Opinions /
+  Spotlights / Judgments / Regulatory Updates / Corporate Posts; the ingest body
+  should take a slug, and unknown slugs must fail loudly rather than silently
+  filing a post under News.
+- **Media.** If the automation uploads to the WordPress media library, images
+  must move to Supabase Storage or be mirrored from their URL; the WP
+  `wp-content/uploads` path dies at cutover.
+- **Scheduled posts and drafts.** WordPress' scheduler does not exist here; a cron
+  must publish scheduled rows, and drafts must never be publicly readable.
+- **Idempotency.** The existing one-way sync is additive and slug-based. An ingest
+  endpoint needs the same guarantee or a re-run duplicates the archive.
+- **Auth.** A scoped, revocable integration token hashed at rest. Never the
+  service-role key, never a shared WordPress application password. Log failures to
+  `app_errors` and rate-limit the endpoint.
+
+**What we need from Shefiu**
+
+- **Brevo:** a dedicated API key for this app rather than his master key, the
+  newsletter and transactional list IDs, template IDs if he uses them, who owns
+  the sending domain and its DKIM/SPF records, and the consent basis for every
+  list (double opt-in or imported consent). The app already sends transactional
+  mail through Brevo and adds signups to a list, so both sides must agree which
+  list is which.
+- **The AI workflow:** where it runs, what feeds it, its output schema, and
+  whether it posts to WordPress REST directly or only through Slack approval.
+- **The scrapers:** host, schedule, output format, and how images are attached.
+- **Slack:** app ID, signing secret, bot token, channel IDs, and the interactions
+  URL — it must point at the new domain, or every approval button 404s on cutover.
+- **Media:** whether images are uploaded to WordPress or passed as URLs.
+
+**What we need from Damola**
+
+- The legacy WordPress database export, the book database, and how staff writers
+  publish directly, so those routes are reproduced rather than lost.
+
+**What we do**
+
+- Build the ingest endpoint and point the Slack approval at it.
+- Import existing content once, keep the read-only sync as a fallback until
+  cutover, and build the redirect map for indexed URLs.
 
 Until these land, the WordPress install stays live and read-only during the
 transition.
@@ -125,7 +178,9 @@ that actually appear, not a general-purpose CMS.
 | 4 | Global copy sweep — "Your trusted legal directory", no geography | Us | — | not started |
 | 5 | Ad slots built, dimensions documented, list sent to Tobi | Us | — | not started |
 | 6 | Advertiser self-serve submission and payment | Us | 5, Tobi's prices | blocked on pricing |
-| 7 | Connect scrapers and Slack workflow to this app | Us + Sheffield | Sheffield's access | blocked on access |
+| 7 | Build `POST /api/ingest/articles` and point Slack approval at it (D30) | Us | — | not started |
+| 7a | Brevo: dedicated API key, list IDs, sending domain, consent basis | Shefiu + us | Shefiu's cooperation | blocked on access |
+| 7b | Repoint the Slack app's interactions URL at the new domain | Us + Shefiu | 7 | blocked on access |
 | 8 | Import legacy content, books and staff-writer posts; redirect map | Us + Damola | Damola's export | blocked on access |
 | 9 | Firm recruitment mode | Us | — | not started |
 | 10 | Corporate request-for-proposal workflow | Us | — | not started |
@@ -151,7 +206,7 @@ that actually appear, not a general-purpose CMS.
    at all, or only in-app messages that the client can send.
 4. **Naira pricing.** Confirm whether the naira figure is fixed or recalculated,
    and how it is displayed at checkout.
-5. **Access.** Sheffield's workflow documentation and Damola's database export.
+5. **Access.** Shefiu's workflow documentation and Damola's database export.
 6. **Job sources.** Daniel's top-ten list per jurisdiction.
 7. **RFP revenue.** Agreed in principle in the first session, but a user fee on
    corporate posts sits close to the intermediation line that PD-029 draws.
@@ -162,7 +217,7 @@ that actually appear, not a general-purpose CMS.
 Tobi asked for every outstanding text, number and decision in one Google Doc and
 will edit it directly between Sunday evening and Monday afternoon. It is the
 blocking deliverable: pricing, tier features, copy and the open questions above
-all go in it, separated by who answers — Tobi, Sheffield or Damola.
+all go in it, separated by who answers — Tobi, Shefiu or Damola.
 
 ## Suggested order
 
@@ -179,7 +234,7 @@ all go in it, separated by who answers — Tobi, Sheffield or Damola.
 5. **Per-area years and overview, and ranking by the searched area** (D27).
 6. **Ad slots, dimensions and the list to Tobi**; advertiser flow once prices
    come back.
-7. **Migration plumbing** with Sheffield and Damola, then cutover.
+7. **Migration plumbing** with Shefiu and Damola, then cutover.
 8. **Recruitment mode, RFP (after the intermediation question), jobs board,
    copy editor.**
 9. **Seed the five firms** once their pages can be completed without our help.

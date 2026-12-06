@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (28)
+## Active (31)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -39,6 +39,9 @@ constraint from an accident.
 | `PD-028` | Lawyers list three practice areas, each with years of experience and an overview of work done in that area. Ranking for a client's search is by years in the practice area searched, not total experience. | Tobi | 2026-12-05 |
 | `PD-029` | The platform is for discovery only. It does not hold client money, take a share of legal fees, or sit between a lawyer and a client. Revenue is listings and subscriptions. | Tobi | 2026-12-05 |
 | `PD-030` | Stars and badges will come from Lawyard courses and certifications, but the pilot ships without them; the free/paid profile gate must work on its own. | Tobi | 2026-12-05 |
+| `PD-031` | The new application is the system of record for articles; publishing happens through an ingest endpoint on it, and WordPress goes read-only during the transition and is then retired. | Tomide | 2026-12-05 |
+| `PD-032` | External integrations authenticate with scoped, revocable tokens; the service-role key and shared WordPress application passwords are never handed to a third party. | Tomide | 2026-12-05 |
+| `PD-033` | Lawyer accounts are paid from the first day: there is no free account. Basic is $50 a year, Premium is $100 a year, billed yearly, with a naira equivalent shown and payable for Nigerian users. | Tobi | 2026-12-05 |
 
 ## Proposed — awaiting a decision (2)
 
@@ -245,6 +248,27 @@ constraint from an accident.
 - **Decided by:** Tobi
 - **Why:** Courses and partnerships are not ready. Ranking and the client paywall cannot wait for them.
 - **Applies to:** `lawyers` · `courses`
+
+### PD-031 — The new application is the system of record for articles; publishing happens through an ingest endpoint on it, and WordPress goes read-only during the transition and is then retired.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** Approving in Slack currently publishes to WordPress first, so WordPress is still in the write path and the new app is a mirror. One publish path removes the round trip and lets the old site be retired without breaking the editorial workflow.
+- **Applies to:** `app/api/slack/interactions/route.ts` · `lib/wordpress.ts` · `lib/wordpress-sync.ts`
+
+### PD-032 — External integrations authenticate with scoped, revocable tokens; the service-role key and shared WordPress application passwords are never handed to a third party.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** An integration token that can post articles must not also be able to read every table. Scope limits the damage of a leak and makes revocation a single action.
+- **Applies to:** `app/api` · `docs/OPERATIONS.md`
+
+### PD-033 — Lawyer accounts are paid from the first day: there is no free account. Basic is $50 a year, Premium is $100 a year, billed yearly, with a naira equivalent shown and payable for Nigerian users.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Tobi, 2026-12-05: "no registration for free — let's get them to pay from the first day". The directory earns from listings, not from legal fees.
+- **Applies to:** `plans` · `transactions` · `app/directory/pricing`
 
 ### PD-008 — The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts.
 

@@ -1195,7 +1195,7 @@
         },
         {
           "title": "A firm's posts reach its page",
-          "detail": "Articles recorded `chamber_id` but podcasts had no firm column, and a firm-authored article was not reliably attached. Podcasts now carry `chamber_id`; both Publish forms offer Publish as, validated server-side; firm pages render published articles and podcasts; the firm dashboard lists Content Studio posts beside press releases."
+          "detail": "Articles recorded `chamber_id` but podcasts had no firm column, and a firm-authored article was not reliably attached. Podcasts now carry `chamber_id`; both Publish forms offer Publish as, validated server-side; firm pages render published articles and podcasts; the firm dashboard lists Content Studio posts beside press releases. Applied to production: the column and four partial indexes are live. The backfill matched no rows because the only firm is owned by the platform admin account, which is deliberately excluded."
         },
         {
           "title": "The accent is gold, not white",
@@ -1217,15 +1217,13 @@
       "verification": [
         "Locally, `/search` listed Bloomfield Law Practice and matching on corporate-law, energy-law and dispute-resolution-law succeeded while banking-finance did not. URL apply/reset was exercised in a browser.",
         "The firm card title and View firm action were read back from computed styles in light and dark mode after the accent change; both resolve to a visible gold/foreground pair.",
+        "Both migrations were applied to production through the Supabase SQL editor: `podcasts.chamber_id` exists, all four indexes exist, both versions are recorded, and `chamber_id` is readable over the API.",
         "`tsc`, targeted ESLint, `next build`, unit tests and the docs gate pass."
       ],
-      "defects": [
-        "D28",
-        "D29"
-      ],
+      "defects": [],
       "nextSteps": [
-        "Reconcile the approximately 410 mangled Naira slugs and the seven unmatched WordPress posts as part of the URL phase.",
-        "Decide media destination and canonical article URL before the read-layer work."
+        "Deploy the accent and search changes to directory.lawyard.org.",
+        "Publish future firm posts from the firm's own owner/admin account; historical posts by the shared platform account stay unattached unless attached deliberately."
       ]
     }
   ]
