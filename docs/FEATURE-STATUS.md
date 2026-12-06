@@ -158,6 +158,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 | D28 | About 410 published article slugs were mangled by a past import | high | Their public URLs will not match the WordPress originals at cutover, so those 410 permalinks would 404 or redirect to the wrong article — the exact SEO loss the cutover exists to prevent. | `docs/plans/wordpress-cutover.jsonl` · `docs/data/timeline.json` |
 | D29 | Seven WordPress posts have no matching article row | medium | Publishing those posts to the new site would quietly drop seven pieces of the archive, and their URLs would 404 after cutover. | `docs/plans/wordpress-cutover.jsonl` · `docs/data/timeline.json` |
 | D30 | Slack approval publishes to WordPress before the database | high | Approving an article sends it to WordPress first and only then marks the row published, so WordPress stays in the write path and cutover breaks approval. | `app/api/slack/interactions/route.ts` · `app/api/ingest/articles/route.ts` · `lib/articles/ingest.ts` · `supabase/migrations/20261206000005_article_ingest.sql` |
+| D31 | Pricing CTA sent directory visitors to a 404 | medium | On the directory host, 'Contact sales' and the help/search contact links pointed at /contact, which the middleware rewrites to /directory/contact — a route that did not exist. | `app/directory/contact/page.tsx` · `app/(main)/contact/page.tsx` |
 
 **Fix notes**
 
@@ -191,6 +192,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 - **D28** — Re-derive each slug from its WordPress permalink (post_name), verify against wp-json/wp/v2/posts, and add the old/new pair to the 301 map before DNS moves.
 - **D29** — Import the seven by id from the WordPress API, or record each as deliberately dropped with a reason, before the cutover gate.
 - **D30** — Publish in the app first and mirror to WordPress only when PUBLISH_TO_WORDPRESS is set; approval stores a future post as 'scheduled' and the hourly function publishes it when due.
+- **D31** — Added a directory contact page that reuses the existing form and inbox, so the link resolves on the directory host and the news host.
 
 ## 7. Must-do before public launch
 

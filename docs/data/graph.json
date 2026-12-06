@@ -1123,6 +1123,14 @@
       "status": "changed"
     },
     {
+      "id": "CH-113",
+      "type": "change",
+      "label": "Contact links work on the directory host",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1703,6 +1711,13 @@
       "label": "Slack approval publishes to WordPress before the database",
       "status": "fixed",
       "detail": "high"
+    },
+    {
+      "id": "D31",
+      "type": "defect",
+      "label": "Pricing CTA sent directory visitors to a 404",
+      "status": "fixed",
+      "detail": "medium"
     },
     {
       "id": "C01",
@@ -3436,6 +3451,36 @@
     {
       "from": "CH-112",
       "to": "D26",
+      "kind": "fixes"
+    },
+    {
+      "from": "CH-113",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-113",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-113",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-113",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-113",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-113",
+      "to": "D31",
       "kind": "fixes"
     },
     {

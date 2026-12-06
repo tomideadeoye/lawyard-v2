@@ -1375,6 +1375,19 @@
       "defects": [
         "D26"
       ]
+    },
+    {
+      "id": "CH-113",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "Contact links work on the directory host",
+      "detail": "The pricing 'Contact sales' action, the help footer and the empty search state all pointed at `/contact`. On `directory.lawyard.org` the middleware rewrites that to `/directory/contact`, which did not exist, so the primary CTA landed on a 404. A directory contact page now reuses the existing form and inbox.",
+      "evidence": [
+        "app/directory/contact/page.tsx"
+      ],
+      "defects": [
+        "D31"
+      ]
     }
   ]
 }

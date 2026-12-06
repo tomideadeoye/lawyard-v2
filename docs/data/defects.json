@@ -420,6 +420,18 @@
         "lib/articles/ingest.ts",
         "supabase/migrations/20261206000005_article_ingest.sql"
       ]
+    },
+    {
+      "id": "D31",
+      "title": "Pricing CTA sent directory visitors to a 404",
+      "severity": "medium",
+      "status": "fixed",
+      "impact": "On the directory host, 'Contact sales' and the help/search contact links pointed at /contact, which the middleware rewrites to /directory/contact — a route that did not exist.",
+      "fix": "Added a directory contact page that reuses the existing form and inbox, so the link resolves on the directory host and the news host.",
+      "evidence": [
+        "app/directory/contact/page.tsx",
+        "app/(main)/contact/page.tsx"
+      ]
     }
   ]
 }
