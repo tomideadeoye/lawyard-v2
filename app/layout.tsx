@@ -24,18 +24,17 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://lawyard.org"),
   title: "Lawyard | Legal News, Opinions & Media Platform",
   description:
-    "Nigeria's premier legal media platform. Legal news, opinions, analysis, Lawyard Spotlight, Lawyard TV, Podcasts, and comprehensive coverage of the legal landscape in Africa.",
+    "A premium legal media and services platform. Legal news, opinions, analysis, Lawyard Spotlight, Lawyard TV, podcasts, and a trusted legal directory.",
   keywords: [
-    "Legal news Nigeria",
-    "Nigerian legal opinions",
+    "Legal news",
+    "Legal opinions",
     "Lawyard Spotlight",
-    "Legal media Africa",
-    "Sports law Nigeria",
+    "Legal media",
     "Lawyard TV",
     "Lawyard Podcasts",
-    "Nigerian judiciary",
-    "Legal analysis Nigeria",
-    "Nigerian Bar Association",
+    "Legal analysis",
+    "Legal directory",
+    "Verified lawyers",
   ],
   authors: [{ name: "Lawyard", url: "https://www.lawyard.org" }],
   icons: {
@@ -51,7 +50,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Lawyard | Legal News, Opinions & Media Platform",
     description:
-      "Nigeria's premier legal media platform. Legal news, opinions, analysis, and comprehensive coverage of the legal landscape in Africa.",
+      "A premium legal media and services platform: legal news, opinions, analysis, and a trusted directory of verified lawyers and firms.",
     type: "website",
     url: "https://lawyard.org",
     siteName: "Lawyard",

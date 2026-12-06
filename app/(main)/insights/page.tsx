@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 export const metadata = {
   title: 'Insights – Lawyard',
-  description: 'Legal news, opinions, features, and analysis from Nigeria\'s leading legal media platform.',
+  description: 'Legal news, opinions, features, and analysis from a premium legal media platform.',
 }
 
 const CATEGORIES = [

@@ -6,7 +6,7 @@ import config from '@/lib/corporate-posts.json'
 
 export const metadata = {
   title: 'Corporate Posts – Lawyard',
-  description: 'Paid press releases and brand announcements on Lawyard — Nigeria\'s leading legal media platform.',
+  description: 'Paid press releases and brand announcements on Lawyard — a premium legal media platform.',
 }
 
 export default async function CorporatePostsPage() {

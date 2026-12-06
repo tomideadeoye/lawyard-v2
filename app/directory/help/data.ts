@@ -67,7 +67,7 @@ export const ARTICLES: Record<string, ArticleContent> = {
     title: "How to Use This Site",
     category: "Documentation",
     content: [
-      "Lawyard Directory is Nigeria's premier legal marketplace, connecting individuals and businesses with legal professionals across the country.",
+      "Lawyard Directory is a trusted legal marketplace, connecting individuals and businesses with legal professionals worldwide.",
       `Browse ${TERMS.lawyer.lower} and ${TERMS.firm.lower} listings by specialty, location, or search directly. Each profile includes practice areas, experience, ratings, and direct contact information.`,
       `To get started, use the search bar or browse specialties to find the right legal professional for your needs. You can compare listings, read reviews, and contact ${TERMS.lawyer.lowerPlural} directly through the platform.`,
     ],
@@ -76,7 +76,7 @@ export const ARTICLES: Record<string, ArticleContent> = {
     title: "How to Use This Site",
     category: `For ${TERMS.client.plural}`,
     content: [
-      `Welcome to Lawyard Directory! As a ${TERMS.client.lower}, you can find and connect with the best legal professionals in Nigeria.`,
+      `Welcome to Lawyard Directory! As a ${TERMS.client.lower}, you can find and connect with the best legal professionals.`,
       `Start by creating your free ${TERMS.client.lower} profile. Once registered, you can search for ${TERMS.lawyer.lowerPlural} and ${TERMS.firm.lowerPlural} by specialty, location, or name. Each listing provides detailed information including practice areas, years of experience, education, ratings, and ${TERMS.client.lower} reviews.`,
       `Use the comparison feature to evaluate multiple ${TERMS.lawyer.lowerPlural} side by side. When you find the right fit, you can initiate a chat, book an appointment, or contact them directly through the platform.`,
     ],
@@ -148,7 +148,7 @@ export const ARTICLES: Record<string, ArticleContent> = {
     title: "How to Use This Site",
     category: `For ${TERMS.lawyer.plural}`,
     content: [
-      `Lawyard Directory helps ${TERMS.lawyer.lowerPlural} build their online presence and connect with potential ${TERMS.client.lowerPlural} across Nigeria.`,
+      `Lawyard Directory helps ${TERMS.lawyer.lowerPlural} build their online presence and connect with potential ${TERMS.client.lowerPlural} worldwide.`,
       `Create a compelling ${TERMS.lawyer.lower} listing that showcases your expertise, experience, and practice areas. Use your dashboard to manage your profile, respond to ${TERMS.client.lower} inquiries, and track your listing's performance.`,
       `Stand out with a featured listing, collect ${TERMS.client.lower} reviews, and use the platform's tools to manage appointments and live chats efficiently.`,
     ],

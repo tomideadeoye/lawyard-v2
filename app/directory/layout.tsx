@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://directory.lawyard.org"
   ),
   title: "Lawyard Directory | Legal Marketplace",
-  description: `Nigeria's legal marketplace — find ${TERMS.lawyer.lowerPlural}, ${TERMS.firm.lowerPlural}, and legal services by specialty, location, and budget.`,
+  description: `Your trusted legal directory — find ${TERMS.lawyer.lowerPlural}, ${TERMS.firm.lowerPlural}, and legal services by specialty, location, and budget.`,
 }
 
 import Header from "@/components/directory/Header";

@@ -140,7 +140,7 @@ export default function NewsletterPopup({ onSubscribe }: NewsletterPopupProps) {
                 Stay Ahead of the Curve
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Join thousands of legal practitioners and professionals. Get our curated weekly briefs on news, opinions, and analysis of Africa's legal landscape.
+                Join thousands of legal practitioners and professionals. Get our curated weekly briefs on news, opinions, and analysis of the legal landscape.
               </p>
             </div>
 

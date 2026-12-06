@@ -4,7 +4,7 @@ import { PodcastCard } from '@/components/ui/podcast-card'
 
 export const metadata = {
   title: 'Podcasts – Lawyard',
-  description: 'Legal podcasts covering news, opinions, and analysis from Nigeria\'s leading legal media platform.',
+  description: 'Legal podcasts covering news, opinions, and analysis from a premium legal media platform.',
 }
 
 export default async function PodcastsPage() {

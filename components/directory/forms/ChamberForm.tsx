@@ -88,7 +88,7 @@ export default function ChamberForm() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <Field>
                   <FieldLabel htmlFor="location" className="text-xs uppercase tracking-wider text-accent font-bold">Headquarters Location</FieldLabel>
-                  <Input name="location" id="location" placeholder="e.g. Lagos, Nigeria" required />
+                  <Input name="location" id="location" placeholder="e.g. Lagos" required />
                 </Field>
                 <div>
                   <ImageUpload

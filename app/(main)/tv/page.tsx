@@ -4,7 +4,7 @@ import TVPageClient from './TVPageClient'
 
 export const metadata = {
   title: 'Lawyard TV – Lawyard',
-  description: 'Legal video content covering news, opinions, and analysis from Nigeria\'s leading legal media platform.',
+  description: 'Legal video content covering news, opinions, and analysis from a premium legal media platform.',
 }
 
 export default async function TVPage() {

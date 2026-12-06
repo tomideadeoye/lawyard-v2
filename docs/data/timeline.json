@@ -1315,6 +1315,49 @@
         "Brief the Slack publisher to select Regulatory Updates on every regulatory post",
         "Publish the first regulatory article"
       ]
+    },
+    {
+      "id": "S-2026-12-06-04",
+      "date": "2026-12-06",
+      "label": "A Nigerian platform, positioned globally",
+      "labelStyle": "dash",
+      "focus": "The December review moved Lawyard from a Nigerian legal site to a global one, but every metadata tag, hero and help page still said Nigeria or Africa. The wording now describes a premium legal media and services platform with a trusted directory.",
+      "whatChanged": [
+        {
+          "title": "Metadata and feed",
+          "detail": "Titles, descriptions and keywords no longer carry Nigeria or Africa; the retired Sports Law keyword is gone and the directory is named."
+        },
+        {
+          "title": "Directory copy",
+          "detail": "The hero, featured section and call to action use \"Your trusted legal directory\" without a country. Help, privacy and about copy follow."
+        },
+        {
+          "title": "Content surfaces",
+          "detail": "Corporate posts, insights, podcasts and TV descriptions, the auth email footer and the newsletter popup no longer restrict the audience."
+        }
+      ],
+      "rationale": [
+        "A global platform that describes itself as Nigerian in every metadata tag tells the wrong visitor they are in the wrong place. Legal terms and the Nigerian legislation catalogue keep their wording because jurisdiction is the fact being described."
+      ],
+      "files": [
+        "app/layout.tsx",
+        "app/feed.xml/route.ts",
+        "app/directory/page.tsx",
+        "app/directory/layout.tsx",
+        "app/directory/help/data.ts",
+        "app/directory/help/page.tsx",
+        "app/directory/about/page.tsx",
+        "app/directory/privacy/page.tsx",
+        "app/directory/corporate-posts/page.tsx",
+        "app/(main)/insights/page.tsx",
+        "app/(main)/tv/page.tsx",
+        "app/(main)/podcasts/page.tsx",
+        "components/ui/newsletter-popup.tsx",
+        "app/api/auth/hook/route.ts"
+      ],
+      "verification": [
+        "`tsc --noEmit` clean; no user-facing marketing copy still names Nigeria or Africa except legal terms, the legislation catalogue, form examples and timezones"
+      ]
     }
   ]
 }

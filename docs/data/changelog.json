@@ -1310,6 +1310,21 @@
         "components/Footer.tsx",
         "next.config.js"
       ]
+    },
+    {
+      "id": "CH-109",
+      "date": "2026-12-06",
+      "type": "changed",
+      "title": "The platform is positioned globally",
+      "detail": "Site metadata, feed copy, the directory hero and call to action, help text, privacy wording, corporate-post descriptions, auth email footer and newsletter copy no longer describe Lawyard as a Nigerian or African platform. The directory tagline is \"Your trusted legal directory\"; the platform describes itself as \"a premium legal media and services platform\". Legal terms and the Nigerian legislation catalogue keep their jurisdictional wording because that is a fact about the entity and the product, not a restriction.",
+      "evidence": [
+        "app/layout.tsx",
+        "app/feed.xml/route.ts",
+        "app/directory/page.tsx",
+        "app/directory/layout.tsx",
+        "app/directory/help/data.ts",
+        "app/api/auth/hook/route.ts"
+      ]
     }
   ]
 }

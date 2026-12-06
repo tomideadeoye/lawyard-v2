@@ -5,7 +5,7 @@ export const metadata: Metadata = {
     default: 'Corporate Posts – Lawyard',
     template: '%s – Corporate Posts – Lawyard',
   },
-  description: 'Paid press releases and brand announcements on Lawyard — Nigeria\'s leading legal media platform.',
+  description: 'Paid press releases and brand announcements on Lawyard — a premium legal media platform.',
 }
 
 // The Paystack inline script lives on the submit page, the only place that

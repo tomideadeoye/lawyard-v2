@@ -167,7 +167,7 @@ function WelcomeView() {
             the Lawyard Directory platform.
           </p>
           <div className="space-y-4 text-base text-muted-foreground leading-relaxed border-l-2 border-[#a77c5c]/30 pl-5 py-2">
-            <p>Lawyard Directory is Nigeria&apos;s premier legal marketplace, connecting individuals and businesses with legal professionals across the country.</p>
+            <p>Lawyard Directory is a trusted legal marketplace, connecting individuals and businesses with legal professionals worldwide.</p>
             <p>Browse {TERMS.lawyer.lower} and {TERMS.firm.lower} listings by specialty, location, or search directly. Each profile includes practice areas, experience, ratings, and direct contact information.</p>
             <p>To get started, use the search bar or browse specialties to find the right legal professional for your needs. You can compare listings, read reviews, and contact {TERMS.lawyer.lowerPlural} directly through the platform.</p>
           </div>

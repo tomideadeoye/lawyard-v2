@@ -31,9 +31,9 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Lawyard — Nigeria's Legal Media Platform</title>
+    <title>Lawyard — Legal News, Analysis and a Trusted Directory</title>
     <link>https://lawyard.org</link>
-    <description>Legal news, opinions, analysis, and podcasts from Nigeria's premier legal media platform.</description>
+    <description>Legal news, opinions, analysis, and podcasts from a premium legal media and services platform.</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="https://lawyard.org/feed.xml" rel="self" type="application/rss+xml"/>

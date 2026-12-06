@@ -213,6 +213,13 @@
       "detail": "A category with no home"
     },
     {
+      "id": "S-2026-12-06-04",
+      "type": "session",
+      "label": "The December review moved Lawyard from a Nigerian legal site to a global one, but every…",
+      "date": "2026-12-06",
+      "detail": "A Nigerian platform, positioned globally"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1077,6 +1084,14 @@
       "status": "changed"
     },
     {
+      "id": "CH-109",
+      "type": "change",
+      "label": "The platform is positioned globally",
+      "date": "2026-12-06",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1891,6 +1906,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-106",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-105",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1903,6 +1923,11 @@
     {
       "from": "CH-105",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-105",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -1921,6 +1946,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-104",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-103",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1933,6 +1963,11 @@
     {
       "from": "CH-103",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-103",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -1951,6 +1986,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-102",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-101",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1963,6 +2003,11 @@
     {
       "from": "CH-101",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-101",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -1981,6 +2026,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-092",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-090",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1993,6 +2043,11 @@
     {
       "from": "CH-090",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-090",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -2011,6 +2066,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-089",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-088",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2023,6 +2083,11 @@
     {
       "from": "CH-088",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-088",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -3001,6 +3066,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-098",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-099",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3013,6 +3083,11 @@
     {
       "from": "CH-099",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-099",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -3031,6 +3106,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-100",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-091",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3043,6 +3123,11 @@
     {
       "from": "CH-091",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-091",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -3061,6 +3146,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-085",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-107",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3073,6 +3163,11 @@
     {
       "from": "CH-107",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-107",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {
@@ -3093,6 +3188,31 @@
     {
       "from": "CH-108",
       "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-108",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-109",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-109",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-109",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-109",
+      "to": "S-2026-12-06-04",
       "kind": "logged-in"
     },
     {

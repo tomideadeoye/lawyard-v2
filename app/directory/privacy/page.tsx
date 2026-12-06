@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-2xl font-bold text-primary">Overview</h2>
           <p className="opacity-80 leading-relaxed">
             Our website address is: <span className="text-brand font-mono">https://www.directory.lawyard.org</span>. 
-            This platform exists to provide access to legal professionals across Africa. Privacy and data integrity are core to the Lawyard Protocol.
+            This platform exists to provide access to legal professionals worldwide. Privacy and data integrity are core to the Lawyard Protocol.
           </p>
         </section>
 

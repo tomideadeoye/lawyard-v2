@@ -77,7 +77,7 @@ export default async function Home() {
           </h1>
 
           <p className="text-base md:text-lg text-white/80 max-w-2xl leading-relaxed">
-            Nigeria's premier legal directory. Find verified {TERMS.lawyer.lowerPlural}, distinguished {TERMS.firm.lowerPlural}, and trusted counsel across every practice area.
+            Your trusted legal directory. Find verified {TERMS.lawyer.lowerPlural}, distinguished {TERMS.firm.lowerPlural}, and trusted counsel across every practice area.
           </p>
 
           {/* Search Tabs */}
@@ -195,7 +195,7 @@ export default async function Home() {
               Featured {TERMS.lawyer.singular} Listings
             </h2>
             <p className="text-sm text-muted-foreground mt-3 max-w-xl mx-auto">
-              Hand-picked practitioners with proven track records across Nigeria.
+              Hand-picked practitioners with proven track records.
             </p>
           </div>
 
@@ -332,7 +332,7 @@ export default async function Home() {
         <div className="absolute inset-0 bg-gradient-to-r from-primary-foreground/5 via-transparent to-primary-foreground/5 pointer-events-none" />
         <div className="max-w-4xl mx-auto px-6 text-center relative space-y-6">
           <h2 className="text-4xl md:text-5xl font-serif italic font-bold">
-            Ready to Join Nigeria's Premier Legal Network?
+            Ready to Join the Legal Network?
           </h2>
           <p className="text-lg md:text-xl font-medium leading-relaxed max-w-2xl mx-auto">
             Whether you're seeking counsel or building your practice, Lawyard connects you to the right people.

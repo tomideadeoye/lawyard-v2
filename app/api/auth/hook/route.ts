@@ -71,7 +71,7 @@ function buildEmail(actionType: string, confirmationUrl: string, _siteUrl: strin
 </td></tr>
 </table></td></tr>
 <tr><td style="padding:24px 16px 0;text-align:center;">
-<p style="font-size:12px;color:#94a3b8;margin:16px 0 0;">Lawyard &mdash; Legal news, insights, and directory for Africa.<br/><a href="${SITE_URL}" style="color:#a77c5c;text-decoration:none;font-weight:600;">lawyard.org</a></p>
+<p style="font-size:12px;color:#94a3b8;margin:16px 0 0;">Lawyard &mdash; Legal news, insights, and a trusted legal directory.<br/><a href="${SITE_URL}" style="color:#a77c5c;text-decoration:none;font-weight:600;">lawyard.org</a></p>
 </td></tr>
 </table></td></tr></table></body></html>`
 

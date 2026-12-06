@@ -110,7 +110,7 @@ export default function ClientNeedForm() {
                     <FieldLabel htmlFor="location" className="text-xs uppercase tracking-wider text-accent font-bold">
                       Location
                     </FieldLabel>
-                    <Input name="location" id="location" placeholder="e.g. Lagos, Nigeria" />
+                    <Input name="location" id="location" placeholder="e.g. Lagos" />
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="budget" className="text-xs uppercase tracking-wider text-accent font-bold">
