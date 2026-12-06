@@ -390,6 +390,7 @@ should point at whichever host currently serves the news site.
 ## Lawyer plans and contact
 
 - **Basic — $50/year, Premium — $100/year.** `plans.price_usd` is the display price; `plans.price` is the naira charge and is **0 until Tobi sets it**. The pricing page shows the dollar figure and "Naira price pending", and `createPayment` refuses rather than converting at a guessed rate. Do not fill it with an assumed exchange rate.
+- **Paystack cannot take dollars on this account** — tested 2026-12-06: `currency: USD` returns *"Currency not supported by merchant"*, and `/balance` holds NGN only. USD settlement is a Paystack pilot needing a dollar domiciliary account and approval. Every price is therefore charged in naira, including the dollar figures on the lawyer tiers; do not quote a dollar price a firm abroad can actually pay until the account is enabled or a second processor is added.
 - **`plans.tier_key`** is what `/api/webhooks/paystack` writes to `profiles.subscription_tier` (`basic`, `premium`). Legacy paid tiers still map.
 - **Contact is Premium-only.** `lib/directory/publishing.ts` → `canBeContacted`. A Basic profile stays discoverable, but the profile withholds the inquiry and service-request forms and both server actions refuse a submission. Do not rely on hiding the form alone.
 - **Firm plan — ₦1,000,000 a year, per firm.** The fee covers up to 15 lawyer profiles and is never multiplied by the number of lawyers (PD-005). `seat_limit` is the entitlement, not the price; a payment must never leave a firm with fewer seats than it already uses.
