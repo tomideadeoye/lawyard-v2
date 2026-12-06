@@ -1147,6 +1147,14 @@
       "status": "fixed"
     },
     {
+      "id": "CH-116",
+      "type": "change",
+      "label": "The clients tab renders, and client plans are defined",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1519,6 +1527,12 @@
       "status": "shipped"
     },
     {
+      "id": "F-63",
+      "type": "feature",
+      "label": "First-visit directory tour",
+      "status": "shipped"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",
@@ -1741,6 +1755,13 @@
       "label": "The firm plan charged per seat: ₦15,000,000 for a ₦1,000,000 plan",
       "status": "fixed",
       "detail": "high"
+    },
+    {
+      "id": "D33",
+      "type": "defect",
+      "label": "The Clients tab on pricing was empty",
+      "status": "fixed",
+      "detail": "medium"
     },
     {
       "id": "C01",
@@ -3562,6 +3583,36 @@
       "kind": "fixes"
     },
     {
+      "from": "CH-116",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-116",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-116",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-116",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-116",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-116",
+      "to": "D33",
+      "kind": "fixes"
+    },
+    {
       "from": "S-2026-10-18-10",
       "to": "C01",
       "kind": "delivers"
@@ -4064,6 +4115,11 @@
     {
       "from": "S-2026-06-22-04",
       "to": "F-62",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-06-22-04",
+      "to": "F-63",
       "kind": "touches"
     },
     {

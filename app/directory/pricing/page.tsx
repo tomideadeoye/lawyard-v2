@@ -127,7 +127,11 @@ function Price({ price, usd, pending, period, name, role }: { price: string; usd
       ? amount === 0
         ? 'Owner seat included'
         : 'Per seat / year'
-      : usd
+      : role === 'client'
+        ? amount === 0
+          ? 'Free to browse'
+          : 'Per year'
+        : usd
         ? 'Per year'
         : name.toLowerCase().includes('package')
           ? 'Per package'
@@ -169,7 +173,18 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any
   // the order OpenAI, Stripe and Notion all use. A button at the bottom of a
   // variable-length list can never line up across tiers; one under a fixed-height
   // header always does.
-  const action = priceUnset ? (
+  const action = role === 'client' ? (
+    <Link
+      href="/search"
+      className={
+        tier.recommended
+          ? 'block w-full rounded-lg border border-transparent bg-brand py-3 text-center text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90'
+          : 'block w-full rounded-lg border border-stone-300 py-3 text-center text-sm font-semibold text-stone-700 transition-colors hover:border-brand hover:text-brand-muted dark:border-white/15 dark:text-neutral-300 dark:hover:border-brand-muted dark:hover:text-brand-muted'
+      }
+    >
+      Browse the directory
+    </Link>
+  ) : priceUnset ? (
     <Link
       href="/contact"
       className={
@@ -414,23 +429,40 @@ export default async function PricingPage() {
                 const dbTiers = (pricingData as Record<string, any[]>)[r.value] || [];
                 const fallbackTiers = FALLBACK_PLANS[r.value] || [];
 
-                const tiers = fallbackTiers.map((fallbackPlan) => {
-                  const dbPlan = dbTiers.find(
-                    (p) => p.name.toLowerCase().trim() === fallbackPlan.name.toLowerCase().trim()
-                  );
-                  if (dbPlan) {
-                    return {
-                      ...fallbackPlan,
-                      id: dbPlan.id,
-                      price: dbPlan.price,
-                      priceUsd: dbPlan.priceUsd ?? fallbackPlan.priceUsd,
-                      pricePending: dbPlan.pricePending ?? false,
-                      period: dbPlan.period,
-                      recommended: dbPlan.recommended ?? fallbackPlan.recommended,
-                    };
-                  }
-                  return fallbackPlan;
-                });
+                // The page used to draw only tiers that had hand-written copy here,
+                // so a role with plans in the database but no copy rendered an empty
+                // tab. Database rows are now the source: copy is merged in where it
+                // exists, and a row with none is drawn from its own columns.
+                const tiers =
+                  fallbackTiers.length > 0
+                    ? fallbackTiers.map((fallbackPlan) => {
+                        const dbPlan = dbTiers.find(
+                          (p) => p.name.toLowerCase().trim() === fallbackPlan.name.toLowerCase().trim()
+                        );
+                        if (dbPlan) {
+                          return {
+                            ...fallbackPlan,
+                            id: dbPlan.id,
+                            price: dbPlan.price,
+                            priceUsd: dbPlan.priceUsd ?? fallbackPlan.priceUsd,
+                            pricePending: dbPlan.pricePending ?? false,
+                            period: dbPlan.period,
+                            recommended: dbPlan.recommended ?? fallbackPlan.recommended,
+                          };
+                        }
+                        return fallbackPlan;
+                      })
+                    : dbTiers.map((dbPlan) => ({
+                        id: dbPlan.id,
+                        name: dbPlan.name,
+                        price: dbPlan.price,
+                        priceUsd: dbPlan.priceUsd ?? null,
+                        pricePending: dbPlan.pricePending ?? false,
+                        period: dbPlan.period,
+                        recommended: dbPlan.recommended ?? false,
+                        desc: dbPlan.description ?? '',
+                        features: dbPlan.features ?? [],
+                      }));
 
                 // Coming-soon tiers are a footnote, not a card: a fourth card in a
                 // three-column grid orphans itself on the next row and reads as a bug.

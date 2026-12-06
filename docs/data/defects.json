@@ -446,6 +446,19 @@
         "app/api/webhooks/paystack/route.ts",
         "lib/directory/seats.ts"
       ]
+    },
+    {
+      "id": "D33",
+      "title": "The Clients tab on pricing was empty",
+      "severity": "medium",
+      "status": "fixed",
+      "impact": "The page drew only tiers that had hand-written copy in the file, so the client role - which had database rows but no copy - rendered no cards at all. A visitor switching to Clients saw a blank panel.",
+      "fix": "Plans come from the database; hand-written copy is merged in where it exists. Client plans are now Free and Premium, with the premium amount flagged pending because Tobi has not set it.",
+      "evidence": [
+        "app/directory/pricing/page.tsx",
+        "app/directory/actions/plans.ts",
+        "supabase/migrations/20261206000008_client_plans.sql"
+      ]
     }
   ]
 }

@@ -1418,6 +1418,21 @@
       "defects": [
         "D32"
       ]
+    },
+    {
+      "id": "CH-116",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "The clients tab renders, and client plans are defined",
+      "detail": "The pricing page built its cards from hand-written copy in the file, matching database rows onto them by name. The client role had rows but no copy, so the tab rendered nothing. Database rows are now the source and copy is merged where present. The client offers were also junk - naira columns holding the old dollar values, N1 and N3 - so they are replaced by Free (browse, two profiles) and Premium (unlimited profiles) with the amount flagged pending until Tobi sets it.",
+      "evidence": [
+        "app/directory/pricing/page.tsx",
+        "app/directory/actions/plans.ts",
+        "supabase/migrations/20261206000008_client_plans.sql"
+      ],
+      "defects": [
+        "D33"
+      ]
     }
   ]
 }

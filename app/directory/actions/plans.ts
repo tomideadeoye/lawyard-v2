@@ -66,7 +66,11 @@ export const getPlans = unstable_cache(
         priceUsd,
         tierKey: plan.tier_key ?? null,
         // A dollar price without a naira figure is visible but not sellable.
-        pricePending: Boolean(priceUsd && priceUsd > 0 && Number(plan.price) <= 0),
+        // A plan can be flagged pending outright (the client price is undecided),
+        // or priced in dollars with no naira figure yet (the lawyer tiers).
+        pricePending:
+          Boolean(plan.price_pending) ||
+          Boolean(priceUsd && priceUsd > 0 && Number(plan.price) <= 0),
         period: plan.period,
         subtitle: plan.subtitle || '',
         description: plan.description || '',

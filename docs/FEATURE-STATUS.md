@@ -160,6 +160,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 | D30 | Slack approval publishes to WordPress before the database | high | Approving an article sends it to WordPress first and only then marks the row published, so WordPress stays in the write path and cutover breaks approval. | `app/api/slack/interactions/route.ts` · `app/api/ingest/articles/route.ts` · `lib/articles/ingest.ts` · `supabase/migrations/20261206000005_article_ingest.sql` |
 | D31 | Pricing CTA sent directory visitors to a 404 | medium | On the directory host, 'Contact sales' and the help/search contact links pointed at /contact, which the middleware rewrites to /directory/contact — a route that did not exist. | `app/directory/contact/page.tsx` · `app/(main)/contact/page.tsx` |
 | D32 | The firm plan charged per seat: ₦15,000,000 for a ₦1,000,000 plan | high | The pricing card showed one annual fee of ₦1,000,000 for the firm, but checkout sent the included seat count (15) and the server multiplied the plan price by it. A firm clicking 'Subscribe the firm' would have been charged ₦15,000,000. | `app/directory/actions/payments.ts` · `app/directory/api/webhooks/paystack/route.ts` · `app/api/webhooks/paystack/route.ts` · `lib/directory/seats.ts` |
+| D33 | The Clients tab on pricing was empty | medium | The page drew only tiers that had hand-written copy in the file, so the client role - which had database rows but no copy - rendered no cards at all. A visitor switching to Clients saw a blank panel. | `app/directory/pricing/page.tsx` · `app/directory/actions/plans.ts` · `supabase/migrations/20261206000008_client_plans.sql` |
 
 **Fix notes**
 
@@ -195,6 +196,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 - **D30** — Publish in the app first and mirror to WordPress only when PUBLISH_TO_WORDPRESS is set; approval stores a future post as 'scheduled' and the hourly function publishes it when due.
 - **D31** — Added a directory contact page that reuses the existing form and inbox, so the link resolves on the directory host and the news host.
 - **D32** — Amount is the plan price; the seat count only sets the entitlement (15 profiles, PD-005). Verification and both webhooks now agree on the firm tier and the seat grant.
+- **D33** — Plans come from the database; hand-written copy is merged in where it exists. Client plans are now Free and Premium, with the premium amount flagged pending because Tobi has not set it.
 
 ## 7. Must-do before public launch
 
