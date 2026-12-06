@@ -4,6 +4,16 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getAdminClient } from '@/lib/supabase/admin-auth';
 import { verifyLawyerAction, rejectLawyerAction, updateLawyerAction, updateArticleAction, deleteArticleAction, updatePodcastAction, deletePodcastAction } from '@/lib/admin/api';
+import { IngestError, ingestImage } from '@/lib/media/ingest';
+import { publishObjects } from '@/lib/media/publish';
+import { headObject, putObject, isConfigured } from '@/lib/media/r2';
+
+/**
+ * Ad creatives are the one image an advertiser might legitimately host elsewhere,
+ * but a `wp-content` URL is always a leftover: it dies with WordPress and takes
+ * a paid banner with it. Refuse it at the door rather than discover it on cutover.
+ */
+const WORDPRESS_UPLOAD = /^https?:\/\/(www\.)?lawyard\.org\/wp-content\//i;
 
 export async function verifyLawyer(formData: FormData) {
   const id = formData.get('id') as string;
@@ -342,26 +352,74 @@ function optionalInt(value: FormDataEntryValue | null): number | null {
 export async function createAdSlot(formData: FormData) {
   const { supabase } = await getAdminClient();
   const placement = String(formData.get('placement') ?? '');
-  const image_url = String(formData.get('image_url') ?? '').trim();
   const href = String(formData.get('href') ?? '').trim();
+  const file = formData.get('image');
 
-  if (!placement || !image_url || !href) {
-    console.error('Ad slot needs a placement, an image and a destination');
+  if (!placement || !href) {
+    console.error('Ad slot needs a placement and a destination');
     return;
   }
 
-  const { error } = await supabase.from('ad_slots').insert({
+  const common = {
     placement,
     label: String(formData.get('label') ?? '').trim() || 'Advertisement',
-    image_url,
     href,
-    alt: String(formData.get('alt') ?? '').trim() || null,
-    image_width: optionalInt(formData.get('image_width')),
-    image_height: optionalInt(formData.get('image_height')),
     weight: optionalInt(formData.get('weight')) ?? 0,
     is_active: formData.get('is_active') !== 'false',
     starts_at: optionalDate(formData.get('starts_at')),
     ends_at: optionalDate(formData.get('ends_at')),
+  };
+
+  // Upload first, then insert: the row never exists without a usable creative,
+  // and the id is generated here so the object can be keyed by it.
+  if (file instanceof File && file.size > 0) {
+    if (!isConfigured()) redirect('/admin/ads?blocked=nostorage');
+
+    const id = crypto.randomUUID();
+    try {
+      const { manifest, objects } = await ingestImage({
+        bytes: Buffer.from(await file.arrayBuffer()),
+        declaredType: file.type,
+        alt: String(formData.get('alt') ?? ''),
+        target: { kind: 'ad-creative', adId: id },
+      });
+      await publishObjects(objects, { head: headObject, put: putObject });
+      const primary = manifest.variants[0];
+
+      const { error } = await supabase.from('ad_slots').insert({
+        ...common,
+        id,
+        image_url: primary.url,
+        image_width: primary.width,
+        image_height: primary.height,
+        alt: manifest.alt,
+      });
+      if (error) console.error('Failed to create ad slot:', error);
+    } catch (error) {
+      if (!(error instanceof IngestError)) console.error('Failed to upload ad creative:', error);
+      redirect('/admin/ads?blocked=upload');
+    }
+
+    revalidatePath('/admin/ads', 'layout');
+    revalidatePath('/', 'layout');
+    return;
+  }
+
+  const image_url = String(formData.get('image_url') ?? '').trim();
+  if (!image_url) {
+    console.error('Ad slot needs an image: upload one, or supply a URL');
+    redirect('/admin/ads?blocked=noimage');
+  }
+  if (WORDPRESS_UPLOAD.test(image_url)) {
+    redirect('/admin/ads?blocked=hotlink');
+  }
+
+  const { error } = await supabase.from('ad_slots').insert({
+    ...common,
+    image_url,
+    alt: String(formData.get('alt') ?? '').trim() || null,
+    image_width: optionalInt(formData.get('image_width')),
+    image_height: optionalInt(formData.get('image_height')),
   });
 
   if (error) console.error('Failed to create ad slot:', error);
@@ -374,11 +432,16 @@ export async function updateAdSlot(formData: FormData) {
   if (!id) return;
   const { supabase } = await getAdminClient();
 
+  const nextImage = String(formData.get('image_url') ?? '').trim();
+  if (WORDPRESS_UPLOAD.test(nextImage)) {
+    redirect('/admin/ads?blocked=hotlink');
+  }
+
   const { error } = await supabase
     .from('ad_slots')
     .update({
       label: String(formData.get('label') ?? '').trim() || 'Advertisement',
-      image_url: String(formData.get('image_url') ?? '').trim(),
+      image_url: nextImage,
       href: String(formData.get('href') ?? '').trim(),
       alt: String(formData.get('alt') ?? '').trim() || null,
       image_width: optionalInt(formData.get('image_width')),
@@ -393,6 +456,61 @@ export async function updateAdSlot(formData: FormData) {
   if (error) console.error('Failed to update ad slot:', error);
   revalidatePath('/admin/ads', 'layout');
   revalidatePath('/', 'layout');
+}
+
+/**
+ * Replace a slot's creative with an uploaded file.
+ *
+ * This is the write path that keeps a hotlink out of `ad_slots`: the bytes are
+ * validated, stripped, converted to WebP and stored under
+ * `ads/<ad-id>/creative-<sha1>.webp`, then the row's URL, dimensions and alt are
+ * set from the manifest. Returns its errors so the form can show them — a silent
+ * failure here is a banner that quietly stops changing.
+ */
+export async function uploadAdCreative(formData: FormData): Promise<{ ok: boolean; error?: string }> {
+  const id = String(formData.get('id') ?? '').trim();
+  const file = formData.get('image');
+
+  if (!id) return { ok: false, error: 'Missing ad id' };
+  if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'Choose an image first' };
+  if (!isConfigured()) return { ok: false, error: 'Media storage is not configured on this environment' };
+
+  const { supabase, user } = await getAdminClient();
+  if (!user) return { ok: false, error: 'Not signed in' };
+
+  try {
+    const { manifest, objects } = await ingestImage({
+      bytes: Buffer.from(await file.arrayBuffer()),
+      declaredType: file.type,
+      alt: String(formData.get('alt') ?? ''),
+      target: { kind: 'ad-creative', adId: id },
+    });
+
+    await publishObjects(objects, { head: headObject, put: putObject });
+    const primary = manifest.variants[0];
+
+    const { error } = await supabase
+      .from('ad_slots')
+      .update({
+        image_url: primary.url,
+        image_width: primary.width,
+        image_height: primary.height,
+        alt: manifest.alt,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', id);
+
+    if (error) return { ok: false, error: error.message };
+
+    revalidatePath('/admin/ads', 'layout');
+    revalidatePath('/', 'layout');
+
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof IngestError) return { ok: false, error: error.message };
+    console.error('Failed to upload ad creative:', error);
+    return { ok: false, error: 'Could not store the creative' };
+  }
 }
 
 export async function toggleAdSlot(formData: FormData) {

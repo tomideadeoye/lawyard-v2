@@ -2,6 +2,7 @@ import type React from 'react'
 import { getAdminClient } from '@/lib/supabase/admin-auth'
 import { createAdSlot, updateAdSlot, toggleAdSlot, deleteAdSlot } from '../actions'
 import { AD_PLACEMENTS, summariseAdEvents, ctr, type Ad, type AdEventTotals } from '@/lib/ads'
+import { AdCreativeUpload } from '@/components/admin/ad-creative-upload'
 
 export const dynamic = 'force-dynamic'
 
@@ -69,7 +70,8 @@ function isLive(ad: Ad) {
 const input = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm'
 const label = 'block text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1'
 
-export default async function AdsPage() {
+export default async function AdsPage({ searchParams }: { searchParams: Promise<{ blocked?: string }> }) {
+  const { blocked } = await searchParams
   const { ads, error } = await getAdSlots()
   const delivery = error ? { week: new Map(), month: new Map() } : await getAdDelivery()
 
@@ -98,6 +100,32 @@ export default async function AdsPage() {
         you enter keeps the slot from shifting the page while it loads.
       </p>
 
+      {blocked ? (
+        <div className="mb-6 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {blocked === 'hotlink' ? (
+            <>
+              <strong>That image is on WordPress.</strong> Assets under <code>wp-content</code> die with the
+              old site and take the banner with them. Upload the file instead — it is converted to WebP and
+              stored on the media origin.
+            </>
+          ) : blocked === 'nostorage' ? (
+            <>
+              <strong>Media storage is not configured here.</strong> <code>R2_*</code> variables are missing
+              on this environment, so an upload cannot be stored.
+            </>
+          ) : blocked === 'noimage' ? (
+            <>
+              <strong>No creative.</strong> Upload a file or supply an image URL.
+            </>
+          ) : (
+            <>
+              <strong>The creative was not stored.</strong> Check the file is a JPEG, PNG, WebP or AVIF image
+              under 10MB and that alt text was entered.
+            </>
+          )}
+        </div>
+      ) : null}
+
       <section className="mb-12 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600 mb-4">New creative</h2>
         <form action={createAdSlot} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -114,8 +142,24 @@ export default async function AdsPage() {
             <input id="label" name="label" className={input} placeholder="Advertisement" defaultValue="Advertisement" />
           </div>
           <div className="md:col-span-2">
-            <label className={label} htmlFor="image_url">Image URL</label>
-            <input id="image_url" name="image_url" className={input} placeholder="https://…/banner.jpg" required />
+            <label className={label} htmlFor="image">
+              Creative — upload a file (converted to WebP, size detected)
+            </label>
+            <input
+              id="image"
+              name="image"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/avif"
+              className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-900 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white"
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Or, for a creative the advertiser hosts themselves, supply a URL instead — WordPress
+              <code className="mx-1">wp-content</code> links are refused.
+            </p>
+          </div>
+          <div className="md:col-span-2">
+            <label className={label} htmlFor="image_url">Image URL (only if not uploading)</label>
+            <input id="image_url" name="image_url" className={input} placeholder="https://…/banner.jpg" />
           </div>
           <div className="md:col-span-2">
             <label className={label} htmlFor="href">Destination</label>
@@ -246,6 +290,8 @@ export default async function AdsPage() {
                         </button>
                       </div>
                     </form>
+
+                    <AdCreativeUpload adId={ad.id} defaultAlt={ad.alt} />
                   </div>
 
                   <div className="flex md:flex-col gap-2">

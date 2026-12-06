@@ -132,8 +132,12 @@ hash, so the duplicate is visible in the path:
   bac8d88b-5be6-4cec-b250-95abd5afb8f4  https://www.lawyard.org/wp-content/uploads/2021/03/IMG-20250910-WA0025.jpg
   70777982-8641-4435-b3d2-83b6abbfbbff  https://www.lawyard.org/wp-content/uploads/2021/03/End-Advertisement-1024x127.jpg
   ```
-- Not done: `/admin/ads` still accepts a pasted URL, so the next creative can
-  still arrive as a hotlink. That is the remaining half of `M2.1`.
+- **The hotlink door is closed** (remaining half of `M2.1`): `/admin/ads` now
+  takes a file, ingests it as `ads/<ad-id>/creative-<sha1>.webp` and sets the
+  row's URL, dimensions and alt from the manifest. A pasted
+  `lawyard.org/wp-content` URL is refused on both create and update with a
+  visible banner. Creating a slot by upload generates the row id first, then
+  keys the object by it, so a slot never exists without a usable creative.
 
 A migration script should be idempotent and report counts before/after; treat any
 remaining `www.lawyard.org` image reference as a release blocker:
