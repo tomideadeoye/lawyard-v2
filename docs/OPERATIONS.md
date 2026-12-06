@@ -316,3 +316,73 @@ Rules:
 - If Shefiu's automation cannot be repointed cheaply, add a WordPress-compatible
   shim in front of the same handler. Do not keep WordPress in the write path for
   convenience — that is what makes cutover break approval.
+
+## Article ingest
+
+`POST /api/ingest/articles` is the application's own publishing endpoint. It
+exists so an external editorial automation can publish here directly instead of
+writing to WordPress and letting the sync read it back.
+
+**Authentication.** `Authorization: Bearer <token>`. Tokens are scoped to
+`articles:write`, stored only as a SHA-256 hash, and revocable:
+
+```bash
+node scripts/ingest-token.mjs create "Editorial automation"   # prints once
+node scripts/ingest-token.mjs list
+node scripts/ingest-token.mjs revoke <id>
+```
+
+Never use the service-role key or the WordPress application password here.
+
+**Body** — one article, `application/json`, at most 1 MB:
+
+| Field | Required | Notes |
+|---|---|---|
+| `title` | yes | Up to 300 characters |
+| `content` | yes | HTML, up to 200,000 characters |
+| `category` | yes | Slug or label: `news`, `opinions`, `spotlights`, `judgements`, `corporate-posts`, `regulatory-updates`. Unknown values are rejected; `sports-law` is retired |
+| `status` | no | `draft` (default), `review`, `publish`, `scheduled` |
+| `slug` | no | Derived from the title when absent |
+| `excerpt` | no | Up to 1,000 characters |
+| `featured_image` | no | An http(s) URL |
+| `scheduled_at` | required for `scheduled` | ISO 8601, in the future |
+| `source_id` or `source_url` | recommended | Idempotency key; otherwise the slug is used |
+| `author_id` | no | A profile UUID; defaults to the Lawyard Team profile |
+
+Unknown fields are rejected rather than ignored, so a typo cannot silently drop
+a cover image.
+
+**Idempotency.** Re-sending the same `source_id` updates that article instead of
+creating a second one. A slug already used by a different source returns `409`
+with the existing id.
+
+**Scheduling.** A `scheduled` article is stored with `status = 'scheduled'` and
+`articles_scheduled_due_idx` keeps the scan cheap. The hourly Supabase function
+`publish-scheduled` flips due rows to `published`; it must be deployed for
+scheduling to work. Until then, send `status: 'publish'`.
+
+**Response.** `201` on create, `200` on update, `422` with per-field errors,
+`401` for a bad or revoked token, `429` above 120 requests a minute.
+
+```bash
+curl -X POST https://preview.lawyard.org/api/ingest/articles \
+  -H "Authorization: Bearer $LAWYARD_INGEST_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "CBN issues new circular on bank capital",
+    "content": "<p>The Central Bank has issued...</p>",
+    "category": "regulatory-updates",
+    "status": "publish",
+    "source_id": "wp-102938",
+    "featured_image": "https://media.lawyard.org/covers/cbn.jpg"
+  }'
+```
+
+**WordPress mirror.** Publishing is local by default. Set
+`PUBLISH_TO_WORDPRESS=true` only while the old site is still public: Slack
+approval then mirrors the post after the app row is published, and a mirror
+failure no longer blocks publication. Remove the flag at cutover.
+
+**Host.** The endpoint is reached through the same middleware as every other
+route. `NEWS_SITE_URL` controls the article URL returned in the response; it
+should point at whichever host currently serves the news site.

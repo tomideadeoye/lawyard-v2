@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/features.schema.json",
   "schema": 1,
-  "verified": "2026-11-21",
+  "verified": "2026-12-06",
   "note": "Source of truth for 'is it built?'. Rendered to docs/FEATURE-STATUS.md. Evidence paths are checked against the filesystem by scripts/docs.mjs.",
   "features": [
     {
@@ -696,6 +696,22 @@
         "supabase/migrations/20261206000004_backfill_firm_authored_posts.sql"
       ],
       "note": "Publish-as is validated server-side; a non-staff user who manages one firm defaults to it, while platform staff are never auto-filed. Firm pages show published articles and podcasts, and the firm dashboard lists Content Studio posts beside press releases. Existing posts by a single-firm author were backfilled; multi-firm owners stay unattached rather than guessed."
+    },
+    {
+      "id": "F-59",
+      "name": "Native article ingest endpoint",
+      "status": "shipped",
+      "area": "publishing",
+      "evidence": [
+        "app/api/ingest/articles/route.ts",
+        "lib/articles/ingest.ts",
+        "scripts/ingest-token.mjs",
+        "supabase/migrations/20261206000005_article_ingest.sql"
+      ],
+      "note": "Scoped, hashed, revocable tokens; idempotent by source id or URL; per-field validation; scheduled rows publish through the hourly function. WordPress mirroring is opt-in via PUBLISH_TO_WORDPRESS.",
+      "defects": [
+        "D30"
+      ]
     }
   ],
   "launch_checklist": [

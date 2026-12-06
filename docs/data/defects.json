@@ -411,13 +411,14 @@
       "id": "D30",
       "title": "Slack approval publishes to WordPress before the database",
       "severity": "high",
-      "status": "open",
+      "status": "fixed",
       "impact": "Approving an article sends it to WordPress first and only then marks the row published, so WordPress stays in the write path and cutover breaks approval.",
-      "fix": "Publish through an ingest endpoint on this app; the Slack handler uses the same path and WordPress becomes optional.",
+      "fix": "Publish in the app first and mirror to WordPress only when PUBLISH_TO_WORDPRESS is set; approval stores a future post as 'scheduled' and the hourly function publishes it when due.",
       "evidence": [
         "app/api/slack/interactions/route.ts",
-        "lib/wordpress.ts",
-        "lib/wordpress-sync.ts"
+        "app/api/ingest/articles/route.ts",
+        "lib/articles/ingest.ts",
+        "supabase/migrations/20261206000005_article_ingest.sql"
       ]
     }
   ]

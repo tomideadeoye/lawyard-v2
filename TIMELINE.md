@@ -796,6 +796,44 @@ Published firms were absent from /search, firm posts had no dependable home, and
 
 ---
 
+## 2026-12-06 — Publish without the old site
+
+### Focus
+Approving an article in Slack sent it to WordPress first, so the new app was a mirror and cutover would break publishing. The app now owns the write path, and an external editorial automation can post to the same endpoint.
+
+### What Changed
+- **Approval is local-first**: `approve_article` sets the status in the database before touching WordPress, keeps a future post as `scheduled`, and reports a mirror failure without blocking publication. Rescind moves the app row back to `pending_review` first.
+- **Ingest endpoint**: `POST /api/ingest/articles` accepts one article with a scoped bearer token, validates category, status, schedule and media URL, and rejects unknown fields rather than dropping them. `source_id` or `source_url` makes a re-run update the same row.
+- **Tokens and scheduling**: Tokens are SHA-256 hashes in `article_ingest_tokens`, scoped to `articles:write` and revocable. `scheduled` became a real status; the hourly Supabase function publishes due rows.
+
+### Next Steps
+1. Repoint Shefiu's automation and issue its token
+2. Deploy publish-scheduled for scheduled articles
+3. Run the redirect map and media migration before cutover
+
+### Verification
+- 17 unit tests for category, status, validation and idempotency keys
+- Token issuance, 401 without a token, 201 create, 200 idempotent update, 409 slug conflict, 422 retired category and unknown field
+- Slack approval moved a test article to published and a scheduled one to scheduled
+- A published test article rendered at /insights/<slug>; scheduled rows returned 404
+
+### Rationale
+One publish path is the condition for retiring WordPress. Building it before the cutover means the Slack workflow keeps working when the old site goes read-only.
+
+### Related Files
+- app/api/ingest/articles/route.ts
+- lib/articles/ingest.ts
+- lib/articles/ingest.test.ts
+- app/api/slack/interactions/route.ts
+- supabase/functions/publish-scheduled/index.ts
+- supabase/migrations/20261206000005_article_ingest.sql
+- scripts/ingest-token.mjs
+- docs/OPERATIONS.md
+
+> defects D30
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

@@ -199,6 +199,13 @@
       "detail": "Firms could publish, but not be found"
     },
     {
+      "id": "S-2026-12-06-02",
+      "type": "session",
+      "label": "Approving an article in Slack sent it to WordPress first, so the new app was a mirror a…",
+      "date": "2026-12-06",
+      "detail": "Publish without the old site"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1047,6 +1054,14 @@
       "status": "added"
     },
     {
+      "id": "CH-107",
+      "type": "change",
+      "label": "The app publishes without WordPress",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1395,6 +1410,12 @@
       "status": "shipped"
     },
     {
+      "id": "F-59",
+      "type": "feature",
+      "label": "Native article ingest endpoint",
+      "status": "shipped"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",
@@ -1601,7 +1622,7 @@
       "id": "D30",
       "type": "defect",
       "label": "Slack approval publishes to WordPress before the database",
-      "status": "open",
+      "status": "fixed",
       "detail": "high"
     },
     {
@@ -1839,8 +1860,18 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-106",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-105",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-105",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
@@ -1849,8 +1880,18 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-104",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-103",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-103",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
@@ -1859,8 +1900,18 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-102",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-101",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-101",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
@@ -1869,8 +1920,18 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-092",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-090",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-090",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
@@ -1879,8 +1940,18 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-089",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-088",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-088",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
@@ -2849,8 +2920,18 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-098",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-099",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-099",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
@@ -2859,14 +2940,44 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-100",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-091",
       "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-091",
+      "to": "S-2026-12-06-02",
       "kind": "logged-in"
     },
     {
       "from": "CH-085",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
+    },
+    {
+      "from": "CH-085",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-107",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-107",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-107",
+      "to": "D30",
+      "kind": "fixes"
     },
     {
       "from": "S-2026-10-18-10",
@@ -3031,6 +3142,11 @@
     {
       "from": "S-2026-11-21-17",
       "to": "D14",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-06-02",
+      "to": "D30",
       "kind": "found"
     },
     {

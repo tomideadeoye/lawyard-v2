@@ -178,7 +178,7 @@ that actually appear, not a general-purpose CMS.
 | 4 | Global copy sweep — "Your trusted legal directory", no geography | Us | — | not started |
 | 5 | Ad slots built, dimensions documented, list sent to Tobi | Us | — | not started |
 | 6 | Advertiser self-serve submission and payment | Us | 5, Tobi's prices | blocked on pricing |
-| 7 | Build `POST /api/ingest/articles` and point Slack approval at it (D30) | Us | — | not started |
+| 7 | Build `POST /api/ingest/articles` and point Slack approval at it (D30) | Us | — | built and tested; Shefiu repoint pending |
 | 7a | Brevo: dedicated API key, list IDs, sending domain, consent basis | Shefiu + us | Shefiu's cooperation | blocked on access |
 | 7b | Repoint the Slack app's interactions URL at the new domain | Us + Shefiu | 7 | blocked on access |
 | 8 | Import legacy content, books and staff-writer posts; redirect map | Us + Damola | Damola's export | blocked on access |

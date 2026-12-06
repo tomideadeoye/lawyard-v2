@@ -1278,6 +1278,23 @@
         "lib/wordpress-sync.ts",
         "scripts/import-wordpress.mjs"
       ]
+    },
+    {
+      "id": "CH-107",
+      "date": "2026-12-06",
+      "type": "added",
+      "title": "The app publishes without WordPress",
+      "detail": "Slack approval marked an article published only after WordPress accepted it, so the old site owned the write path. Approval now publishes locally first; WordPress is an opt-in mirror. `POST /api/ingest/articles` gives an external automation the same path, with scoped tokens stored as hashes, idempotent source keys, strict category and status validation, and scheduled rows published by the hourly function. The article status check gained `scheduled`.",
+      "evidence": [
+        "app/api/ingest/articles/route.ts",
+        "lib/articles/ingest.ts",
+        "app/api/slack/interactions/route.ts",
+        "supabase/migrations/20261206000005_article_ingest.sql",
+        "scripts/ingest-token.mjs"
+      ],
+      "defects": [
+        "D30"
+      ]
     }
   ]
 }

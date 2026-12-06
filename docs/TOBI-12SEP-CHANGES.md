@@ -329,7 +329,6 @@ Re-verified every shipped item against the code after the changeset deployed (`1
 | D27 | — | Practice areas carry no years of experience or work overview |
 | D28 | — | About 410 published article slugs were mangled by a past import |
 | D29 | — | Seven WordPress posts have no matching article row |
-| D30 | — | Slack approval publishes to WordPress before the database |
 
 Full detail, severity and fix notes: [`docs/FEATURE-STATUS.md`](FEATURE-STATUS.md) §6.
 

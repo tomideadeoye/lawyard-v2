@@ -5,7 +5,7 @@
 > Regenerate: `pnpm run docs:render` · Gate: `pnpm run docs:check`.
 >
 > Reconciled from README §Status, `CHANGELOG.md`, `docs/features.md`, `HANDOFF.md` §6 (12 Sep decisions).
-> **Re-verified against the codebase: 2026-11-21** — after the 12 Sep changeset shipped (`164510d`).
+> **Re-verified against the codebase: 2026-12-06** — after the 12 Sep changeset shipped (`164510d`).
 > Replaces the README status table and `docs/features.md` as the source of truth for "is it built?".
 
 ## Legend
@@ -66,6 +66,7 @@
 | Ad delivery counters — impressions, clicks, CTR | `supabase/migrations/20261121000002_ad_events.sql` · `app/ads/click/[id]/route.ts` · `app/api/ads/impression/route.ts` · `components/ads/ad-beacon.tsx` · `app/admin/ads/page.tsx` — Impressions on viewport intersection (once per creative per session), clicks in a redirect route, daily rollup in `ad_events` via a SECURITY DEFINER function. 7/28-day figures on /admin/ads. First-party and unfiltered — directional, not audited. |
 | Law-firm results in search — All / Lawyers / Law Firms | `app/directory/search/page.tsx` · `components/directory/FirmCard.tsx` · `components/directory/search/SearchFilters.tsx` · `lib/directory/api.ts` — Firms match on keyword, location and canonical `chamber_specialties`, so a tagline cannot hide a practice area. The sidebar was rebuilt on theme tokens with visible inputs, a mobile disclosure and an active-filter count; the dead Experience Level filter is gone and Price Range sends the real `cheap|economy|moderate|ultra_high` values. |
 | Firm publishing — articles and podcasts attach to a firm page | `app/directory/actions/content.ts` · `lib/directory/firms.ts` · `components/directory/forms/PublishArticleForm.tsx` · `components/directory/forms/PublishPodcastForm.tsx` · `app/directory/chamber/[id]/page.tsx` · `app/directory/dashboard/chamber/page.tsx` · `supabase/migrations/20261206000003_firm_posts_and_podcasts.sql` · `supabase/migrations/20261206000004_backfill_firm_authored_posts.sql` — Publish-as is validated server-side; a non-staff user who manages one firm defaults to it, while platform staff are never auto-filed. Firm pages show published articles and podcasts, and the firm dashboard lists Content Studio posts beside press releases. Existing posts by a single-firm author were backfilled; multi-firm owners stay unattached rather than guessed. |
+| Native article ingest endpoint | `app/api/ingest/articles/route.ts` · `lib/articles/ingest.ts` · `scripts/ingest-token.mjs` · `supabase/migrations/20261206000005_article_ingest.sql` — Scoped, hashed, revocable tokens; idempotent by source id or URL; per-field validation; scheduled rows publish through the hourly function. WordPress mirroring is opt-in via PUBLISH_TO_WORDPRESS. |
 
 ## 2. Partial 🟡
 
@@ -81,7 +82,7 @@
 
 ## 3. Scaffolded but empty 🟦
 
-Route directories exist but contain **no `page.tsx`**. Confirmed 2026-11-21 that no nav link points at them.
+Route directories exist but contain **no `page.tsx`**. Confirmed 2026-12-06 that no nav link points at them.
 
 | Feature | Path | Note |
 |---|---|---|
@@ -118,7 +119,7 @@ Agreed with Tobi on 2026-09-12. Full context: `HANDOFF.md` §6. Item-by-item wal
 | C20 | Currency — Naira for Nigeria | 🟡 | Q2 — Premium Single (Lawyer, 365d) — NGN price?<br>Q3 — Premium Package (Lawyer, 365d) — NGN price?<br>Q4 — Premium Single (Client, 90d) — NGN price?<br>Q5 — Premium Package (Client, 90d) — NGN price?<br>Q6 — Premium (Chamber / Law Firm, 365d) — NGN price? |
 | C21 | Silver category (which items stay/add) | 💬 | Q8 — Silver category — which items stay vs get added? |
 
-## 6. Known defects (13 open)
+## 6. Known defects (12 open)
 
 Found by the 2026-12-06 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
 
@@ -153,7 +154,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 | D27 | Practice areas carry no years of experience or work overview | medium | Ranking by years in the practice area searched is impossible: lawyer_specialties stores only a specialty id, and the form captures no per-area years or overview. | `components/directory/forms/LawyerForm.tsx` · `lib/directory/api.ts` · `supabase/migrations/20261122000004_align_specialties.sql` |
 | D28 | About 410 published article slugs were mangled by a past import | high | Their public URLs will not match the WordPress originals at cutover, so those 410 permalinks would 404 or redirect to the wrong article — the exact SEO loss the cutover exists to prevent. | `docs/plans/wordpress-cutover.jsonl` · `docs/data/timeline.json` |
 | D29 | Seven WordPress posts have no matching article row | medium | Publishing those posts to the new site would quietly drop seven pieces of the archive, and their URLs would 404 after cutover. | `docs/plans/wordpress-cutover.jsonl` · `docs/data/timeline.json` |
-| D30 | Slack approval publishes to WordPress before the database | high | Approving an article sends it to WordPress first and only then marks the row published, so WordPress stays in the write path and cutover breaks approval. | `app/api/slack/interactions/route.ts` · `lib/wordpress.ts` · `lib/wordpress-sync.ts` |
+| D30 | Slack approval publishes to WordPress before the database | high | Approving an article sends it to WordPress first and only then marks the row published, so WordPress stays in the write path and cutover breaks approval. | `app/api/slack/interactions/route.ts` · `app/api/ingest/articles/route.ts` · `lib/articles/ingest.ts` · `supabase/migrations/20261206000005_article_ingest.sql` |
 
 **Fix notes**
 
@@ -186,7 +187,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 - **D27** — Add years and overview to lawyer_specialties, capture them in the listing form, and rank search results on the matched area.
 - **D28** — Re-derive each slug from its WordPress permalink (post_name), verify against wp-json/wp/v2/posts, and add the old/new pair to the 301 map before DNS moves.
 - **D29** — Import the seven by id from the WordPress API, or record each as deliberately dropped with a reason, before the cutover gate.
-- **D30** — Publish through an ingest endpoint on this app; the Slack handler uses the same path and WordPress becomes optional.
+- **D30** — Publish in the app first and mirror to WordPress only when PUBLISH_TO_WORDPRESS is set; approval stores a future post as 'scheduled' and the hourly function publishes it when due.
 
 ## 7. Must-do before public launch
 

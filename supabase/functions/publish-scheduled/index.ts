@@ -208,6 +208,35 @@ serve(async (_req) => {
     }
   }
 
+  // ── 3. Publish scheduled editorial articles whose time has come ──
+  // Native ingest stores future posts as `scheduled`; the app is the system of
+  // record, so this needs no WordPress call.
+  const { data: dueArticles, error: dueError } = await supabase
+    .from('articles')
+    .select('id')
+    .eq('status', 'scheduled')
+    .lte('scheduled_date', now)
+    .limit(100)
+
+  if (dueError) {
+    console.error('Scheduled editorial query failed:', dueError)
+  }
+
+  if (dueArticles && dueArticles.length > 0) {
+    const ids = dueArticles.map((a: { id: string }) => a.id)
+    const { error: dueUpdateError } = await supabase
+      .from('articles')
+      .update({ status: 'published', updated_at: new Date().toISOString() })
+      .in('id', ids)
+
+    if (dueUpdateError) {
+      console.error('Scheduled editorial update failed:', dueUpdateError)
+    } else {
+      publishedIds.push(...ids)
+      console.log(`Published ${ids.length} scheduled editorial articles`)
+    }
+  }
+
   if (publishedIds.length === 0) {
     return new Response(JSON.stringify({ published: 0 }), { status: 200 })
   }

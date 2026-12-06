@@ -4,6 +4,8 @@ import { createServiceRoleClient } from '@/lib/supabase/server'
 import { publishArticleToWordPress, publishCorporatePostToWordPress, publishPodcastToWordPress, updateWordPressPostStatus } from '@/lib/wordpress'
 
 const SIGNING_SECRET = process.env.DIRECTORY_SLACK_SIGNING_SECRET || ''
+const NEWS_SITE_URL = (process.env.NEWS_SITE_URL || 'https://preview.lawyard.org').replace(/\/$/, '')
+const MIRROR_TO_WORDPRESS = process.env.PUBLISH_TO_WORDPRESS === 'true'
 
 function verifySignature(
   body: string,
@@ -83,24 +85,14 @@ export async function POST(request: NextRequest) {
       return new Response('Article not found', { status: 404 })
     }
 
-    let wpPostId: number | null = null
-    try {
-      const wpResult = await publishArticleToWordPress({
-        title: article.title,
-        content: article.content,
-        excerpt: article.excerpt || '',
-        featured_image: article.featured_image,
-        status: 'publish',
-      })
-      wpPostId = wpResult?.id ?? null
-    } catch (wpError) {
-      console.error('Failed to publish to WordPress:', wpError)
-      return new Response('WordPress publish failed', { status: 500 })
-    }
+    const isScheduled = !!article.scheduled_date && new Date(article.scheduled_date) > new Date()
+    const nextStatus = isScheduled ? 'scheduled' : 'published'
 
+    // The app is the system of record. Mark it there first; WordPress is a
+    // mirror at most, enabled only while the old site is still public.
     const { error: updateError } = await sbAdmin
       .from('articles')
-      .update({ status: 'published', updated_at: new Date().toISOString() })
+      .update({ status: nextStatus, updated_at: new Date().toISOString() })
       .eq('id', articleId)
 
     if (updateError) {
@@ -108,8 +100,31 @@ export async function POST(request: NextRequest) {
       return new Response('Database error', { status: 500 })
     }
 
-    const viewUrl = wpPostId ? `https://www.lawyard.org/wp-admin/post.php?post=${wpPostId}&action=edit` : null
+    let wpPostId: number | null = null
+    let mirrorError: string | null = null
+    if (MIRROR_TO_WORDPRESS) {
+      try {
+        const wpResult = await publishArticleToWordPress({
+          title: article.title,
+          content: article.content,
+          excerpt: article.excerpt || '',
+          featured_image: article.featured_image,
+          status: isScheduled ? 'future' : 'publish',
+          ...(isScheduled ? { date_gmt: new Date(article.scheduled_date).toISOString() } : {}),
+        })
+        wpPostId = wpResult?.id ?? null
+      } catch (wpError) {
+        mirrorError = wpError instanceof Error ? wpError.message : 'WordPress mirror failed'
+        console.error('Failed to mirror article to WordPress:', mirrorError)
+      }
+    }
+
+    const viewUrl = `${NEWS_SITE_URL}/insights/${article.slug}`
     const buttonValue = wpPostId ? JSON.stringify({ a: articleId, w: wpPostId }) : articleId
+    const outcome = isScheduled
+      ? `Scheduled for ${new Date(article.scheduled_date).toLocaleString()}`
+      : 'Published'
+    const mirrorNote = mirrorError ? `\nWordPress mirror failed: ${mirrorError}` : ''
 
     if (responseUrl) {
       await fetch(responseUrl, {
@@ -122,13 +137,14 @@ export async function POST(request: NextRequest) {
               type: 'section',
               text: {
                 type: 'mrkdwn',
-                text: `✅ *Article Approved*\nApproved by ${userName}\nPublished to lawyard.org\nID: \`${articleId}\``,
+                text: `✅ *Article Approved*\nApproved by ${userName}\n${outcome}${mirrorNote}\nID: \`${articleId}\``,
               },
             },
             {
               type: 'actions',
               elements: [
-                ...(viewUrl ? [{ type: 'button', text: { type: 'plain_text', text: '👁 View on WordPress', emoji: true }, url: viewUrl, action_id: 'view_wp_post' }] : []),
+                { type: 'button', text: { type: 'plain_text', text: '👁 View article', emoji: true }, url: viewUrl, action_id: 'view_article' },
+                ...(wpPostId ? [{ type: 'button' as const, text: { type: 'plain_text' as const, text: 'View on WordPress', emoji: true }, url: `https://www.lawyard.org/wp-admin/post.php?post=${wpPostId}&action=edit`, action_id: 'view_wp_post' }] : []),
                 { type: 'button', text: { type: 'plain_text', text: '↩ Rescind', emoji: true }, style: 'danger', value: buttonValue, action_id: 'rescind_article' },
               ],
             },
@@ -137,7 +153,7 @@ export async function POST(request: NextRequest) {
       }).catch((e) => console.error('Failed to update Slack message:', e))
     }
 
-    return Response.json({ ok: true })
+    return Response.json({ ok: true, status: nextStatus, mirror: MIRROR_TO_WORDPRESS ? (wpPostId ? 'ok' : 'failed') : 'off' })
   }
 
   if (action_id === 'deny_article') {
@@ -346,12 +362,6 @@ export async function POST(request: NextRequest) {
       rescindId = parsed.a ?? articleId
     } catch {}
 
-    try {
-      if (wpPostId) await updateWordPressPostStatus(wpPostId, 'draft')
-    } catch (wpError) {
-      console.error('Failed to rescind WordPress post:', wpError)
-    }
-
     const { error: updateError } = await sbAdmin
       .from('articles')
       .update({ status: 'pending_review', updated_at: new Date().toISOString() })
@@ -362,12 +372,22 @@ export async function POST(request: NextRequest) {
       return new Response('Database error', { status: 500 })
     }
 
+    // The app is rescinded first; the mirror is best-effort and only while it
+    // is still switched on.
+    if (wpPostId && MIRROR_TO_WORDPRESS) {
+      try {
+        await updateWordPressPostStatus(wpPostId, 'draft')
+      } catch (wpError) {
+        console.error('Failed to rescind WordPress post:', wpError)
+      }
+    }
+
     if (responseUrl) {
       await fetch(responseUrl, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           replace_original: true,
-          blocks: [{ type: 'section', text: { type: 'mrkdwn', text: `↩ *Article Rescinded*\nRescinded by ${userName}\nPost moved back to pending_review.${wpPostId ? '\nWordPress post reverted to draft.' : ''}\nID: \`${rescindId}\`` } }],
+          blocks: [{ type: 'section', text: { type: 'mrkdwn', text: `↩ *Article Rescinded*\nRescinded by ${userName}\nPost moved back to pending_review.${wpPostId && MIRROR_TO_WORDPRESS ? '\nWordPress post reverted to draft.' : ''}\nID: \`${rescindId}\`` } }],
         }),
       }).catch((e) => console.error('Failed to update Slack message:', e))
     }
