@@ -23,6 +23,7 @@
 ### Changed
 
 - **Silent Supabase failures now fail loudly**: A broken query returns `{ data: null, error }`, and code that destructures only `data` renders it as empty content. Three shipped bugs were that shape: the TV playlist vanished, 1,752 covers disappeared, the sitemap emitted broken URLs. Added `lib/supabase/report.ts` (`reportQuery`) and an ESLint `no-restricted-syntax` guard that flags `const { data } = await …` and `.then(({ data }) => …)` with a single destructured property — 409 existing sites are now visible as warnings to fix as they are touched. Converted `lib/api/articles.ts` (article, related, podcast reads) and `app/sitemap.ts` (all four paged queries, which previously broke out of their loop on any error without saying why).
+- **Regulatory Updates leads the front page, and Sports Law retires**: The homepage now prefers a Regulatory Updates article as its lead and carries a Regulatory Updates strip beneath it; the general feed is the fallback. The category appears first in the Insights tabs, in the header and footer, and replaces the retired Sports Law section. `/category/sports-law` permanently redirects to `/insights`, and the empty Regulatory Updates page says so rather than returning 404 under a live navigation link.
 
 ### Fixed
 

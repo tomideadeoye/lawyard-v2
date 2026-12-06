@@ -1295,6 +1295,21 @@
       "defects": [
         "D30"
       ]
+    },
+    {
+      "id": "CH-108",
+      "date": "2026-12-06",
+      "type": "changed",
+      "title": "Regulatory Updates leads the front page, and Sports Law retires",
+      "detail": "The homepage now prefers a Regulatory Updates article as its lead and carries a Regulatory Updates strip beneath it; the general feed is the fallback. The category appears first in the Insights tabs, in the header and footer, and replaces the retired Sports Law section. `/category/sports-law` permanently redirects to `/insights`, and the empty Regulatory Updates page says so rather than returning 404 under a live navigation link.",
+      "evidence": [
+        "app/(main)/page.tsx",
+        "app/(main)/insights/page.tsx",
+        "app/(main)/category/[slug]/page.tsx",
+        "components/Header.tsx",
+        "components/Footer.tsx",
+        "next.config.js"
+      ]
     }
   ]
 }

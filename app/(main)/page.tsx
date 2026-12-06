@@ -50,8 +50,8 @@ export default async function HomePage() {
       }),
   ])
 
-  // articles.category is a label array ("Sports Law", "sports-law"), so match on
-  // the same candidate spellings the query layer uses.
+  // articles.category is a label array ("Regulatory Updates", "regulatory-updates"),
+  // so match on the same candidate spellings the query layer uses.
   const inCategory = (article: { category?: string | null }, slug: string) => {
     const raw = article.category
     const labels: string[] = Array.isArray(raw) ? raw : raw ? [raw] : []
@@ -59,15 +59,20 @@ export default async function HomePage() {
     return labels.some((label) => candidates.includes(label))
   }
 
-  const featured = published[0]
-  const gridItems = published.slice(1, 5)
+  // Regulatory Updates leads the front page when it has copy. The general feed
+  // is the fallback, not the default.
+  const regulatoryRows = published.filter((a) => inCategory(a, "regulatory-updates"))
+  const featured = regulatoryRows[0] ?? published[0]
+  const gridItems = published.filter((a) => a.id !== featured?.id).slice(0, 4)
 
   const spotlightRows = published.filter((a) => inCategory(a, "lawyard-spotlight"))
   const spotlight = (spotlightRows.length >= 4 ? spotlightRows : published.slice(5, 9)).slice(0, 4)
 
-  const sportsRows = published.filter((a) => inCategory(a, "sports-law"))
-  const sportsFeatured = sportsRows[0]
-  const sportsList = sportsRows.slice(1, 4)
+  // The lead is already on screen in Section 1, so the strip below carries the
+  // rest of the category rather than repeating it.
+  const regulatoryRest = regulatoryRows.filter((a) => a.id !== featured?.id)
+  const regulatoryFeatured = regulatoryRest[0]
+  const regulatoryList = regulatoryRest.slice(1, 4)
 
   const usedIds = new Set(
     [featured, ...gridItems, ...spotlight].filter(Boolean).map((a) => a?.id)
@@ -308,28 +313,40 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {/* SECTION 5: Features & Sports Law — only when there are rows */}
-        {sportsFeatured && (
+        {/* SECTION 5: Regulatory Updates — only when there are rows */}
+
+        {regulatoryFeatured && (
+        <>
+        <div className="flex items-center justify-center gap-6 mt-16 mb-6 w-full">
+          <div className="h-px bg-border flex-1 hidden sm:block" />
+          <div className="flex items-center gap-3 text-xl sm:text-2xl md:text-3xl font-bold tracking-widest font-serif text-foreground shrink-0">
+            <span className="text-muted-foreground/35 text-4xl sm:text-5xl font-light leading-none">{'{'}</span>
+            <h2 className="leading-none pt-1">REGULATORY UPDATES</h2>
+            <span className="text-muted-foreground/35 text-4xl sm:text-5xl font-light leading-none">{'}'}</span>
+          </div>
+          <div className="h-px bg-border flex-1 hidden sm:block" />
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 my-16">
           {/* Left Column: Featured Card */}
           <div className="lg:col-span-8">
             <Link 
-              href={`/insights/${sportsFeatured.slug}`} 
+              href={`/insights/${regulatoryFeatured.slug}`} 
               className="group relative w-full aspect-[16/10] sm:aspect-[16/9.5] lg:aspect-[16/9.8] rounded-lg overflow-hidden border border-border/40 shadow-sm flex flex-col justify-center items-center text-center p-6 sm:p-10 no-underline hover:shadow-md transition-all duration-300"
             >
               <img 
-                src={coverSrc(sportsFeatured.featured_image)} 
-                alt={sportsFeatured.title} 
+                src={coverSrc(regulatoryFeatured.featured_image)} 
+                alt={regulatoryFeatured.title} 
                 className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-black/60 z-10" />
               
               <div className="relative z-20 space-y-4 max-w-xl">
                 <span className="text-[10px] font-bold text-white/75 uppercase tracking-widest block">
-                  {Array.isArray(sportsFeatured.category) ? sportsFeatured.category[0] : "SPORTS LAW"}
+                  {Array.isArray(regulatoryFeatured.category) ? regulatoryFeatured.category[0] : "REGULATORY UPDATES"}
                 </span>
                 <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white font-serif tracking-tight leading-tight group-hover:text-accent transition-colors">
-                  {sportsFeatured.title}
+                  {regulatoryFeatured.title}
                 </h3>
                 <div className="pt-2">
                   <span className="bg-white hover:bg-white/95 text-zinc-900 font-extrabold text-[10px] uppercase tracking-widest px-6 py-2.5 rounded-full shadow-sm transition-colors inline-block">
@@ -342,7 +359,7 @@ export default async function HomePage() {
 
           {/* Right Column: Stacked list of 3 horizontal items */}
           <div className="lg:col-span-4 flex flex-col gap-6 justify-between">
-            {sportsList.map((item: any) => (
+            {regulatoryList.map((item: any) => (
               <Link 
                 key={item.id} 
                 href={`/insights/${item.slug}`} 
@@ -358,7 +375,7 @@ export default async function HomePage() {
 
                 <div className="flex-1 flex flex-col justify-center gap-1.5 min-w-0">
                   <span className="text-[9px] font-extrabold text-accent uppercase tracking-widest block">
-                    {Array.isArray(item.category) ? item.category[0] : "SPORTS LAW"}
+                    {Array.isArray(item.category) ? item.category[0] : "REGULATORY UPDATES"}
                   </span>
                   <h4 className="text-xs sm:text-sm font-bold text-foreground font-serif leading-snug line-clamp-2 group-hover:text-primary transition-colors">
                     {item.title}
@@ -375,6 +392,7 @@ export default async function HomePage() {
             ))}
           </div>
         </div>
+        </>
         )}
 
         {/* SECTION 6: LAWYARD TV (Brackets header & Video player + list) */}

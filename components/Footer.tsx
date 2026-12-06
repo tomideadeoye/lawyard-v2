@@ -97,7 +97,7 @@ export default function Footer() {
               { name: "Legal articles", href: "/category/legal-articles" },
               { name: "News", href: "/category/news" },
               { name: "Opinions", href: "/category/opinions" },
-              { name: "Sports Law", href: "/category/sports-law" }
+              { name: "Regulatory Updates", href: "/category/regulatory-updates" }
             ].map(link => (
               <Link key={link.name} href={link.href} className="no-underline text-muted-foreground hover:text-primary transition-colors py-0.5">
                 {link.name}

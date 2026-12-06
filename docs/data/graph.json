@@ -206,6 +206,13 @@
       "detail": "Publish without the old site"
     },
     {
+      "id": "S-2026-12-06-03",
+      "type": "session",
+      "label": "Sports Law was retired in the December review, and Regulatory Updates had to become the…",
+      "date": "2026-12-06",
+      "detail": "A category with no home"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1062,6 +1069,14 @@
       "status": "added"
     },
     {
+      "id": "CH-108",
+      "type": "change",
+      "label": "Regulatory Updates leads the front page, and Sports Law retires",
+      "date": "2026-12-06",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1413,6 +1428,12 @@
       "id": "F-59",
       "type": "feature",
       "label": "Native article ingest endpoint",
+      "status": "shipped"
+    },
+    {
+      "id": "F-60",
+      "type": "feature",
+      "label": "Regulatory Updates category",
       "status": "shipped"
     },
     {
@@ -1865,6 +1886,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-106",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-105",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1872,6 +1898,11 @@
     {
       "from": "CH-105",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-105",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -1885,6 +1916,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-104",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-103",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1892,6 +1928,11 @@
     {
       "from": "CH-103",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-103",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -1905,6 +1946,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-102",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-101",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1912,6 +1958,11 @@
     {
       "from": "CH-101",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-101",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -1925,6 +1976,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-092",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-090",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1932,6 +1988,11 @@
     {
       "from": "CH-090",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-090",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -1945,6 +2006,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-089",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-088",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1952,6 +2018,11 @@
     {
       "from": "CH-088",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-088",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -2925,6 +2996,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-098",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-099",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2932,6 +3008,11 @@
     {
       "from": "CH-099",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-099",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -2945,6 +3026,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-100",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-091",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2952,6 +3038,11 @@
     {
       "from": "CH-091",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-091",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
@@ -2965,6 +3056,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-085",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-107",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2972,12 +3068,32 @@
     {
       "from": "CH-107",
       "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-107",
+      "to": "S-2026-12-06-03",
       "kind": "logged-in"
     },
     {
       "from": "CH-107",
       "to": "D30",
       "kind": "fixes"
+    },
+    {
+      "from": "CH-108",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-108",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-108",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
     },
     {
       "from": "S-2026-10-18-10",
@@ -3577,6 +3693,11 @@
     {
       "from": "S-2026-11-09-16",
       "to": "F-31",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-09-16",
+      "to": "F-60",
       "kind": "touches"
     },
     {

@@ -834,6 +834,39 @@ One publish path is the condition for retiring WordPress. Building it before the
 
 ---
 
+## 2026-12-06 — A category with no home
+
+### Focus
+Sports Law was retired in the December review, and Regulatory Updates had to become the lead category — but no surface knew either fact. The homepage still promoted sports, and the new category had no link, no tab and no page.
+
+### What Changed
+- **Regulatory Updates leads**: The homepage takes a Regulatory Updates article as the lead when one exists and shows the rest of the category in a strip below; the general feed remains the fallback. The category is first in the Insights tabs and present in the header and footer.
+- **Sports Law is gone**: The homepage sports block, the navigation links and the insights tab are removed. `/category/sports-law` permanently redirects to `/insights` so indexed traffic does not hit a 404.
+- **The empty category is honest**: Regulatory Updates renders an empty state instead of a 404, because the header links to it before the first post is published.
+
+### Next Steps
+1. Brief the Slack publisher to select Regulatory Updates on every regulatory post
+2. Publish the first regulatory article
+
+### Verification
+- A Regulatory Updates fixture rendered as the homepage lead and disappeared when removed
+- `/category/regulatory-updates` returned 200 with the empty state
+- `/category/sports-law` returned 308 to `/insights`
+- The homepage rendered with no Sports Law block
+
+### Rationale
+Regulatory Updates is the differentiator Tobi named; promoting it is a small change that alters what every visitor sees first. A live navigation link to a 404 would undermine the change.
+
+### Related Files
+- app/(main)/page.tsx
+- app/(main)/insights/page.tsx
+- app/(main)/category/[slug]/page.tsx
+- components/Header.tsx
+- components/Footer.tsx
+- next.config.js
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

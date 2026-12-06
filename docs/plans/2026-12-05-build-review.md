@@ -173,8 +173,8 @@ that actually appear, not a general-purpose CMS.
 | # | Item | Owner | Depends on | Status |
 |---|---|---|---|---|
 | 1 | Finish end-to-end tests: lawyer save → verification → admin approval → search; firm publish gate; client inquiry/booking; admin queue | Us | — | in progress |
-| 2 | Regulatory Updates category, leading the homepage; brief the Slack publisher | Us | — | not started |
-| 3 | Remove Sports Law, redirect the retired category | Us | — | not started |
+| 2 | Regulatory Updates category, leading the homepage; brief the Slack publisher | Us | — | built; Slack brief pending |
+| 3 | Remove Sports Law, redirect the retired category | Us | — | built and redirect verified |
 | 4 | Global copy sweep — "Your trusted legal directory", no geography | Us | — | not started |
 | 5 | Ad slots built, dimensions documented, list sent to Tobi | Us | — | not started |
 | 6 | Advertiser self-serve submission and payment | Us | 5, Tobi's prices | blocked on pricing |

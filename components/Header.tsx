@@ -333,7 +333,7 @@ export default function Header() {
                   <Link href="/category/news" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>News</Link>
                   <Link href="/category/opinions" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>Opinions</Link>
                   <Link href="/category/lawyard-spotlight" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>Spotlight</Link>
-                  <Link href="/category/sports-law" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>Sports Law</Link>
+                  <Link href="/category/regulatory-updates" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>Regulatory Updates</Link>
                   <Link href="/category/judgements" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>Judgements</Link>
                   <Link href="/category/corporate-post" className={`transition-colors no-underline py-1 block ${scrolled ? 'hover:text-[#a77c5c]' : 'hover:text-primary'}`}>Corporate Posts</Link>
                 </div>
@@ -421,7 +421,7 @@ export default function Header() {
                   <Link href="/category/news" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">News</Link>
                   <Link href="/category/opinions" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">Opinions</Link>
                   <Link href="/category/lawyard-spotlight" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">Spotlight</Link>
-                  <Link href="/category/sports-law" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">Sports Law</Link>
+                  <Link href="/category/regulatory-updates" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">Regulatory Updates</Link>
                   <Link href="/category/judgements" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">Judgements</Link>
                   <Link href="/category/corporate-post" onClick={() => setMobileMenuOpen(false)} className="hover:text-foreground transition-colors no-underline">Corporate Posts</Link>
                 </div>

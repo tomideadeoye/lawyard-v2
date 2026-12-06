@@ -3,6 +3,14 @@ const require = createRequire(import.meta.url);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  async redirects() {
+    return [
+      // Sports Law was retired in the December review. Its indexed URL still
+      // receives traffic, so send it to the archive rather than a 404.
+      { source: '/category/sports-law', destination: '/insights', permanent: true },
+      { source: '/category/sports-law/:path*', destination: '/insights', permanent: true },
+    ];
+  },
   images: {
     remotePatterns: [
       {

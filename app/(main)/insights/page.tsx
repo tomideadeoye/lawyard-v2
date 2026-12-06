@@ -10,11 +10,11 @@ export const metadata = {
 
 const CATEGORIES = [
   { name: 'All', slug: null },
+  { name: 'Regulatory Updates', slug: 'regulatory-updates' },
   { name: 'News', slug: 'news' },
   { name: 'Opinions', slug: 'opinions' },
   { name: 'Features', slug: 'features' },
   { name: 'Spotlight', slug: 'lawyard-spotlight' },
-  { name: 'Sports Law', slug: 'sports-law' },
   { name: 'Judgements', slug: 'judgements' },
   { name: 'Corporate Posts', slug: 'corporate-post' },
 ]

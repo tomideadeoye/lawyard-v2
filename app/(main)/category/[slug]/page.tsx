@@ -36,7 +36,9 @@ export default async function CategoryPage({
   const finalArticles = [...dbArticles]
 
   if (finalArticles.length === 0) {
-    notFound()
+    // Regulatory Updates is a live navigation entry from day one; an empty
+    // category should say so rather than 404 under a link the header shows.
+    if (slug !== "regulatory-updates") notFound()
   }
 
   const categoryLabel = slug.replace(/-/g, " ").toUpperCase()
@@ -61,6 +63,18 @@ export default async function CategoryPage({
             {categoryLabel}
           </span>
         </div>
+
+        {finalArticles.length === 0 && (
+          <div className="max-w-xl mx-auto text-center py-24">
+            <h2 className="font-serif text-2xl font-bold mb-3">No regulatory updates yet</h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Published decisions, circulars and rules will appear here as they are issued.
+            </p>
+            <Link href="/insights" className="text-sm font-semibold text-accent no-underline hover:underline">
+              Read the latest legal news
+            </Link>
+          </div>
+        )}
 
         {/* 4-Column Grid Layout */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">

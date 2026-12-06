@@ -712,6 +712,21 @@
       "defects": [
         "D30"
       ]
+    },
+    {
+      "id": "F-60",
+      "name": "Regulatory Updates category",
+      "status": "shipped",
+      "area": "content",
+      "evidence": [
+        "app/(main)/page.tsx",
+        "app/(main)/insights/page.tsx",
+        "app/(main)/category/[slug]/page.tsx",
+        "components/Header.tsx",
+        "components/Footer.tsx",
+        "next.config.js"
+      ],
+      "note": "Leads the homepage when it has copy, appears first in the Insights tabs and in navigation, and has an empty state. The retired Sports Law URL 301s to /insights."
     }
   ],
   "launch_checklist": [
