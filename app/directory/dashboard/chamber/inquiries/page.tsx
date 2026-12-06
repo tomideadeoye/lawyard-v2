@@ -4,6 +4,15 @@ import { createClient } from '@/lib/supabase/server';
 import { TERMS } from '@/lib/constants';
 import InquiryInbox, { type InboxThread } from '@/components/directory/InquiryInbox';
 
+interface InboxMessageRow {
+  id: string;
+  sender: string;
+  sender_name: string | null;
+  body: string;
+  created_at: string;
+  chamber_inquiry_attachments?: { id: string; file_name: string; size_bytes: number }[] | null;
+}
+
 export default async function ChamberInquiriesPage() {
   const supabase = await createClient();
   const {
@@ -47,7 +56,7 @@ export default async function ChamberInquiriesPage() {
   const { data } = await supabase
     .from('chamber_inquiries')
     .select(
-      'id, name, read, created_at, last_activity_at, chamber_inquiry_messages(id, sender, sender_name, body, created_at)'
+      'id, name, read, created_at, last_activity_at, chamber_inquiry_messages(id, sender, sender_name, body, created_at, chamber_inquiry_attachments(id, file_name, size_bytes))'
     )
     .eq('chamber_id', chamber.id)
     .order('last_activity_at', { ascending: false })
@@ -59,7 +68,14 @@ export default async function ChamberInquiriesPage() {
     read: row.read as boolean,
     created_at: row.created_at as string,
     last_activity_at: row.last_activity_at as string,
-    messages: (row.chamber_inquiry_messages ?? []) as InboxThread['messages'],
+    messages: ((row.chamber_inquiry_messages ?? []) as InboxMessageRow[]).map((message) => ({
+      ...message,
+      attachments: (message.chamber_inquiry_attachments ?? []).map((attachment) => ({
+        id: attachment.id,
+        file_name: attachment.file_name,
+        size_bytes: attachment.size_bytes,
+      })),
+    })),
   }));
 
   return (

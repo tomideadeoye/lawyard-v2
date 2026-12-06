@@ -47,8 +47,11 @@
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  /* Warm Lawyard gold. The old shadcn neutral (#f7f7f7) made every
+     `text-accent` link invisible on white; this is 4.9:1 on white and
+     carries white text at the same ratio. */
+  --accent: #a16207;
+  --accent-foreground: #fffdfa;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: hsl(210 40% 98%);
   --border: oklch(0.922 0 0);
@@ -57,7 +60,8 @@
   --radius: 0.625rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
-  /* Brand bronze — the only accent. Fill is dark enough for white text (5.4:1). */
+  /* Brand bronze — Lawyard's secondary brand fill. The interactive accent is
+     the warmer gold above; bronze stays for the masthead and legacy surfaces. */
   --brand: #8a6247;
   --brand-foreground: #fffdfa;
   --brand-muted: #8a6247;
@@ -93,8 +97,9 @@
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
   --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* The gold lifts on dark, so the ink on it stays near-black (9.6:1). */
+  --accent: #e0b84c;
+  --accent-foreground: #1a1505;
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: hsl(210 40% 98%);
   --border: oklch(1 0 0 / 10%);

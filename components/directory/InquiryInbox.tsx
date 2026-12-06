@@ -7,6 +7,7 @@ import {
   replyToChamberInquiry,
 } from '@/app/directory/actions/chamber-inquiries';
 import { markInquiryRead, replyToInquiry } from '@/app/directory/actions/inquiries';
+import AttachmentLinks, { type AttachmentLink } from './AttachmentLinks';
 
 // One inbox for both kinds of provider: a firm and a lawyer see the same
 // thread UI, and only the action behind the buttons changes.
@@ -17,6 +18,7 @@ export interface InboxMessage {
   sender_name: string | null;
   body: string;
   created_at: string;
+  attachments?: AttachmentLink[];
 }
 
 export interface InboxThread {
@@ -179,6 +181,10 @@ export default function InquiryInbox({
                     }`}
                   >
                     <p className="whitespace-pre-wrap leading-relaxed">{message.body}</p>
+                    <AttachmentLinks
+                      attachments={message.attachments ?? []}
+                      tone={message.sender === mine ? 'brand' : 'light'}
+                    />
                     <p
                       className={`mt-1 text-[10px] ${
                         message.sender === mine ? 'text-white/60' : 'text-muted-foreground/60'

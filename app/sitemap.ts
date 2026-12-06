@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
+import { reportQuery } from "@/lib/supabase/report";
 import { MIN_DESCRIPTION, MIN_MATTERS } from "@/lib/directory/publishability";
 
 /**
@@ -14,7 +15,7 @@ import { MIN_DESCRIPTION, MIN_MATTERS } from "@/lib/directory/publishability";
  */
 export const revalidate = 3600;
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://directory.lawyard.org").replace(/\/$/, "");
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://directory.lawyard.org").trim().replace(/\/+$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createClient(
@@ -26,11 +27,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // PostgREST returns at most 1,000 rows per request, so page through.
   const lawyers: { id: string; updated_at: string | null }[] = [];
   for (let from = 0; from < 20_000; from += 1000) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("lawyers")
       .select("id, updated_at")
       .eq("verification_status", "verified")
       .range(from, from + 999);
+    if (reportQuery("sitemap:lawyers", error, { from })) break;
     if (!data?.length) break;
     lawyers.push(...data);
     if (data.length < 1000) break;
@@ -38,11 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const chambers: { id: string; created_at: string | null; description: string | null }[] = [];
   for (let from = 0; from < 5_000; from += 1000) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("chambers")
       .select("id, created_at, description")
       .not("published_at", "is", null)
       .range(from, from + 999);
+    if (reportQuery("sitemap:chambers", error, { from })) break;
     if (!data?.length) break;
     chambers.push(...data);
     if (data.length < 1000) break;
@@ -54,10 +57,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // enough matters to carry it.
   const visibleMatters = new Map<string, number>();
   {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("chamber_matters")
       .select("chamber_id")
       .neq("visibility", "private");
+    reportQuery("sitemap:matters", error);
     for (const row of (data ?? []) as { chamber_id: string }[]) {
       visibleMatters.set(row.chamber_id, (visibleMatters.get(row.chamber_id) ?? 0) + 1);
     }
@@ -65,12 +69,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const corporatePosts: { slug: string; created_at: string | null }[] = [];
   for (let from = 0; from < 5_000; from += 1000) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("articles")
       .select("slug, created_at")
       .eq("status", "published")
       .eq("article_type", "corporate_post")
       .range(from, from + 999);
+    if (reportQuery("sitemap:corporatePosts", error, { from })) break;
     if (!data?.length) break;
     corporatePosts.push(...data);
     if (data.length < 1000) break;

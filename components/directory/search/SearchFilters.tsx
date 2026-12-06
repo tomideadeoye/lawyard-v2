@@ -179,12 +179,12 @@ export default function SearchFilters({ specialties }: SearchFiltersProps) {
                         className={cn(
                           'flex flex-1 items-center justify-center gap-1 rounded-lg border px-2 py-2 text-sm font-semibold transition-colors',
                           active
-                            ? 'border-accent bg-accent/10 text-accent'
+                            ? 'border-accent bg-accent/10 text-foreground'
                             : 'border-border bg-background text-foreground hover:border-accent/40'
                         )}
                       >
                         {value}+
-                        <Star className={cn('h-3.5 w-3.5', active ? 'fill-current' : 'text-muted-foreground/60')} />
+                        <Star className={cn('h-3.5 w-3.5', active ? 'fill-accent text-accent' : 'text-muted-foreground/60')} />
                       </button>
                     );
                   })}
@@ -212,7 +212,7 @@ export default function SearchFilters({ specialties }: SearchFiltersProps) {
                             : 'border-border bg-background hover:border-accent/40'
                         )}
                       >
-                        <span className={cn('text-sm font-bold', active ? 'text-accent' : 'text-foreground')}>
+                        <span className="text-sm font-bold text-foreground">
                           {band.symbol}
                         </span>
                         <span className="text-[10px] font-medium text-muted-foreground">
@@ -230,7 +230,7 @@ export default function SearchFilters({ specialties }: SearchFiltersProps) {
           )}
         </div>
 
-        <Button className="mt-6 w-full" onClick={handleApply}>
+        <Button type="button" className="mt-6 w-full" onClick={handleApply}>
           Show results
         </Button>
 

@@ -7,6 +7,11 @@ import { validateChamberInquiry, type ChamberInquiryInput } from '@/lib/director
 import { createThreadToken, validateThreadBody } from '@/lib/directory/inquiry-thread';
 import { guardContactDetails } from '@/lib/directory/contact-guard';
 import {
+  verifySubmittedAttachments,
+  removeUploadedObjects,
+  type SubmittedAttachment,
+} from '@/lib/directory/attachment-server';
+import {
   appendClientMessageByToken,
   authoriseFirmInquiry,
   getClientContact,
@@ -22,7 +27,9 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://directory.lawyard.org
 const firmInboxUrl = `${SITE}/dashboard/chamber/inquiries`;
 const clientThreadUrl = (token: string) => `${SITE}/inquiry/${token}`;
 
-export async function submitChamberInquiry(input: ChamberInquiryInput) {
+export async function submitChamberInquiry(
+  input: ChamberInquiryInput & { attachments?: SubmittedAttachment[] }
+) {
   const result = validateChamberInquiry(input);
   if (!result.ok) throw new Error(result.error);
   const value = result.value;
@@ -37,6 +44,15 @@ export async function submitChamberInquiry(input: ChamberInquiryInput) {
     .maybeSingle();
 
   if (!chamber) throw new Error('Unknown firm.');
+
+  // Check the files against the bucket before the inquiry exists, so a bad
+  // upload fails the send instead of leaving a thread that promises documents
+  // it does not have.
+  const verified = await verifySubmittedAttachments(value.chamberId, input.attachments);
+  if (!verified.ok) {
+    await removeUploadedObjects((input.attachments ?? []).map((file) => file.path));
+    throw new Error(verified.error);
+  }
 
   // Service role: the browser must not choose the token, and the insert has to
   // return the id without the client acquiring a read grant on the table.
@@ -58,12 +74,29 @@ export async function submitChamberInquiry(input: ChamberInquiryInput) {
 
   if (error || !inquiry) throw new Error('Message could not be sent. Please try again.');
 
-  await admin.from('chamber_inquiry_messages').insert({
-    inquiry_id: inquiry.id,
-    sender: 'client',
-    sender_name: value.name,
-    body: value.message,
-  });
+  const { data: firstMessage } = await admin
+    .from('chamber_inquiry_messages')
+    .insert({
+      inquiry_id: inquiry.id,
+      sender: 'client',
+      sender_name: value.name,
+      body: value.message,
+    })
+    .select('id')
+    .single();
+
+  if (verified.rows.length > 0) {
+    const { error: attachmentError } = await admin.from('chamber_inquiry_attachments').insert(
+      verified.rows.map((row) => ({
+        ...row,
+        inquiry_id: inquiry.id,
+        message_id: firstMessage?.id ?? null,
+      }))
+    );
+    if (attachmentError) {
+      console.error('[inquiry attachments] could not save rows:', attachmentError.message);
+    }
+  }
 
   // Delivery is best-effort and must never fail the client's message: it is
   // already stored and visible to the firm's dashboard.
@@ -81,6 +114,7 @@ export async function submitChamberInquiry(input: ChamberInquiryInput) {
           kind: 'new',
           threadUrl: firmInboxUrl,
           unclaimed,
+          attachmentCount: verified.rows.length,
         })
       ),
       sendThreadNotice({
@@ -91,6 +125,7 @@ export async function submitChamberInquiry(input: ChamberInquiryInput) {
         audience: 'client',
         kind: 'first',
         threadUrl: clientThreadUrl(token),
+        attachmentCount: verified.rows.length,
       }),
     ]);
   } catch (notificationError) {

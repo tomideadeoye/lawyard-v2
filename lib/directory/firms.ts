@@ -46,3 +46,40 @@ export async function listManagedFirms(
 
   return [...firms.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
+
+export interface PublishFirm {
+  chamberId: string | null
+  firmName: string | null
+  error?: string
+}
+
+/**
+ * Resolve the firm a post should be filed under.
+ *
+ * An explicit choice is always checked against the firms the user actually
+ * manages. Otherwise a non-staff user with exactly one firm gets that firm
+ * automatically; platform staff and users with several firms stay unattached
+ * unless they choose.
+ */
+export async function resolvePublishFirm(
+  supabase: SupabaseClient,
+  userId: string,
+  requestedFirmId: string,
+  profileRole: string | null | undefined
+): Promise<PublishFirm> {
+  const firms = await listManagedFirms(supabase, userId)
+
+  if (requestedFirmId) {
+    const firm = firms.find((item) => item.id === requestedFirmId)
+    if (!firm) {
+      return { chamberId: null, firmName: null, error: 'You do not manage that law firm.' }
+    }
+    return { chamberId: firm.id, firmName: firm.name }
+  }
+
+  if (profileRole !== 'admin' && firms.length === 1) {
+    return { chamberId: firms[0].id, firmName: firms[0].name }
+  }
+
+  return { chamberId: null, firmName: null }
+}

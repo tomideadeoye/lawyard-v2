@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { reportQuery } from '@/lib/supabase/report';
 import { getChamberById } from '@/lib/directory/api';
 import { derivePracticeAreas, type PracticeArea } from '@/lib/directory/practice-areas';
 import { chamberPublishCheck, chamberIndexCheck } from '@/lib/directory/publishability';
@@ -93,10 +94,13 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
 
   const matters = (matterRows ?? []) as MatterRow[];
 
+  // Firm pages live on the directory host, where `/insights/[slug]` has no
+  // route. `/knowledge/[slug]` is the directory-side reader and handles both
+  // articles and podcasts; corporate posts keep their own page.
   const postHref = (post: { slug: string; article_type: string | null }) =>
     post.article_type === 'corporate_post'
       ? `/corporate-posts/${post.slug}`
-      : `/insights/${post.slug}`;
+      : `/knowledge/${post.slug}`;
 
   // Every published post the firm is attached to, not only press releases.
   // Content Studio articles carry `chamber_id` when the author publishes as a
@@ -108,6 +112,15 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
     .eq('status', 'published')
     .order('created_at', { ascending: false })
     .limit(6);
+
+  const { data: firmPodcasts, error: firmPodcastsError } = await supabase
+    .from('podcasts')
+    .select('id, title, slug, description, media_type, created_at')
+    .eq('chamber_id', id)
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .limit(6);
+  reportQuery('firm page podcasts', firmPodcastsError, { chamberId: id });
 
   // Join state for the viewer, so the firm page can offer "request to join"
   // without a second round trip on the client.
@@ -411,6 +424,33 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
                         <h3 className="text-base font-semibold mt-1 group-hover:text-primary transition-colors">{post.title}</h3>
                         {post.excerpt && (
                           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{post.excerpt}</p>
+                        )}
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Firm podcasts */}
+            {(firmPodcasts?.length ?? 0) > 0 && (
+              <section className="rounded-2xl border border-border/40 bg-card/40 backdrop-blur-md p-6">
+                <h2 className="text-sm uppercase tracking-wider font-bold text-muted-foreground mb-4">Podcasts</h2>
+                <div className="space-y-4">
+                  {firmPodcasts!.map((podcast) => (
+                    <article key={podcast.id} className="pb-4 border-b border-border/30 last:border-0 last:pb-0">
+                      <Link href={`/knowledge/${podcast.slug}`} className="group block no-underline">
+                        <div className="flex items-center gap-2">
+                          <time className="text-[10px] uppercase tracking-wider font-bold text-muted-foreground">
+                            {new Date(podcast.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                          </time>
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground border border-border rounded px-1.5 py-0.5">
+                            {podcast.media_type === 'video' ? 'Video' : 'Audio'}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-semibold mt-1 group-hover:text-primary transition-colors">{podcast.title}</h3>
+                        {podcast.description && (
+                          <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{podcast.description}</p>
                         )}
                       </Link>
                     </article>

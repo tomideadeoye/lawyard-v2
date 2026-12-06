@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { reportQuery } from '@/lib/supabase/report'
 
 export interface ArticleWithAuthor {
   id: string
@@ -91,11 +92,14 @@ export async function getPublishedArticles(
 }
 
 export async function getArticleBySlug(supabase: SupabaseClient, slug: string) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('articles')
     .select(articleDetailFields)
     .eq('slug', slug)
     .single()
+  // PGRST116 is "no row", which is a legitimate 404. Anything else means the
+  // query is broken and the page would otherwise 404 for the wrong reason.
+  if (error && error.code !== 'PGRST116') reportQuery('getArticleBySlug', error, { slug })
   return data as ArticleWithAuthor | null
 }
 
@@ -117,7 +121,8 @@ export async function getRelatedArticles(
     if (candidates.length > 0) query = query.overlaps('category', candidates)
   }
 
-  const { data } = await query
+  const { data, error } = await query
+  reportQuery('getRelatedArticles', error, { currentId })
   return data || []
 }
 
@@ -133,15 +138,17 @@ export async function getPublishedPodcasts(
 
   if (opts?.limit) query = query.limit(opts.limit)
 
-  const { data } = await query
+  const { data, error } = await query
+  reportQuery('getPublishedPodcasts', error)
   return (data || []) as unknown as PodcastWithAuthor[]
 }
 
 export async function getPodcastBySlug(supabase: SupabaseClient, slug: string) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('podcasts')
     .select('*, author:profiles(full_name)')
     .eq('slug', slug)
     .single()
+  if (error && error.code !== 'PGRST116') reportQuery('getPodcastBySlug', error, { slug })
   return data as PodcastWithAuthor | null
 }

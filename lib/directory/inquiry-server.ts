@@ -14,6 +14,7 @@ export interface ThreadMessage {
   sender_name: string | null;
   body: string;
   created_at: string;
+  attachments?: { id: string; file_name: string; size_bytes: number }[];
 }
 
 export interface Thread {
@@ -45,7 +46,9 @@ export async function loadThreadByToken(token: string): Promise<Thread | null> {
 
   const { data: messages } = await admin
     .from('chamber_inquiry_messages')
-    .select('id, sender, sender_name, body, created_at')
+    .select(
+      'id, sender, sender_name, body, created_at, chamber_inquiry_attachments(id, file_name, size_bytes)'
+    )
     .eq('inquiry_id', inquiry.id)
     .order('created_at', { ascending: true });
 
@@ -58,7 +61,12 @@ export async function loadThreadByToken(token: string): Promise<Thread | null> {
     clientEmail: inquiry.email,
     firmName: (firm as { name?: string } | null)?.name ?? 'the firm',
     createdAt: inquiry.created_at,
-    messages: (messages ?? []) as ThreadMessage[],
+    messages: ((messages ?? []) as unknown as (ThreadMessage & {
+      chamber_inquiry_attachments?: { id: string; file_name: string; size_bytes: number }[] | null;
+    })[]).map(({ chamber_inquiry_attachments, ...message }) => ({
+      ...message,
+      attachments: chamber_inquiry_attachments ?? [],
+    })),
   };
 }
 

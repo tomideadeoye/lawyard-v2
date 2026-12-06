@@ -7,6 +7,24 @@
 > and appear as nodes in `docs/data/graph.json` — nothing is retyped into a second place.
 > **Newest first.** Add an entry to the JSON; it lands under the right date by itself.
 
+## 2026-12-06
+
+### Added
+
+- **docs/SCHEMA.md is generated from the database**: Column lists in prose rot on the first migration: the homepage asked for `podcasts.featured_image`, which never existed, and docs still referenced `articles.published_at`, which was replaced by `scheduled_date`. `scripts/schema-doc.mjs` reads PostgREST's OpenAPI document — the same contract the app queries — and renders all 37 tables with types, nullability, primary keys and foreign-key targets, plus a curated known-drift section. `--check` fails when the file is stale.
+- **SEO surface smoke test — and the bug it found immediately**: `scripts/check-seo.mjs` (`pnpm check:seo`) parses the sitemap the way a crawler does: valid XML, every `<loc>` an absolute https URL on this origin, no whitespace inside a URL, enough entries, robots pointing at the same sitemap and not blocking everything, ads.txt served. First run caught `app/robots.ts` advertising `https://www.lawyard.org/sitemap.xml` — the WordPress sitemap — from the directory host, because the origin was hardcoded. Now derived from `NEXT_PUBLIC_SITE_URL`; host-aware robots is noted as a cutover task.
+- **Published law firms appear in search**: `/search` queried `lawyers` only, so a published firm was invisible even when its practice areas matched. The page now fetches published chambers alongside lawyers and offers All / Lawyers / Law Firms tabs with counts. A firm card shows logo, name, focus, location and a View firm action. Keyword and location work across both result types, and practice-area matching uses the canonical `chamber_specialties` relation rather than the free-text focus line. Empty states now distinguish no lawyers, no firms, and no filter match.
+- **A firm's posts, articles and podcasts live on its own page**: Content Studio recorded `chamber_id` for articles after the fact but podcasts had no firm column, so a firm could publish an article that never reached its page and a podcast never could. Podcasts now carry `chamber_id`; the Publish-as selector applies to both forms and is validated server-side, defaulting a non-staff user who manages one firm and never silently filing platform staff. Firm pages render every published linked article and podcast under their own sections, the firm dashboard lists Content Studio posts beside press releases, and the directory reader now sanitizes stored HTML. Existing posts by an author who manages exactly one firm were backfilled; multi-firm authors stay unattached rather than guessed. Indexes match the chamber/status/created read pattern.
+
+### Changed
+
+- **Silent Supabase failures now fail loudly**: A broken query returns `{ data: null, error }`, and code that destructures only `data` renders it as empty content. Three shipped bugs were that shape: the TV playlist vanished, 1,752 covers disappeared, the sitemap emitted broken URLs. Added `lib/supabase/report.ts` (`reportQuery`) and an ESLint `no-restricted-syntax` guard that flags `const { data } = await …` and `.then(({ data }) => …)` with a single destructured property — 409 existing sites are now visible as warnings to fix as they are touched. Converted `lib/api/articles.ts` (article, related, podcast reads) and `app/sitemap.ts` (all four paged queries, which previously broke out of their loop on any error without saying why).
+
+### Fixed
+
+- **The search sidebar was unreadable and half of it did nothing**: Filter inputs used white text on a near-white background, and the Experience Level control filtered on a column that does not exist. Rebuilt the sidebar on theme tokens with visible borders, focus states, grouped sections, a mobile Filters disclosure and an active-filter count. Removed the dead control and corrected Price Range to send `cheap`, `economy`, `moderate` and `ultra_high` instead of currency glyphs. Reset and apply now round-trip through the URL predictably.
+- **`text-accent` was white on white**: `--accent` was shadcn's neutral `oklch(0.97 0 0)`, so every accent link — including the firm card title and its View firm action on hover — disappeared. The accent is now Lawyard gold: `#a16207` in light mode (4.9:1 on white, and white text on the fill also clears 4.9:1) and `#e0b84c` with near-black ink in dark mode (9.6:1). Filter selections use a gold border and tint with foreground text so state is visible without low-contrast gold copy, and the directory header CTA now uses the same accent instead of the old bronze fill.
+
 ## 2026-12-05
 
 ### Added

@@ -116,7 +116,7 @@ export default function PublishTabs({ articles, podcasts, quota, firms, defaultF
                 <h2 className="text-lg font-bold tracking-tight flex items-center gap-2">🎙️ Publish Podcast</h2>
                 <p className="text-sm text-muted-foreground">Upload audio or video discussion links.</p>
               </div>
-              <PublishPodcastForm />
+              <PublishPodcastForm firms={firms} defaultFirmId={defaultFirmId} />
             </div>
           )}
         </div>

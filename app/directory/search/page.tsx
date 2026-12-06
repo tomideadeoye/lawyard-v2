@@ -131,7 +131,7 @@ export default async function SearchPage(props: SearchPageProps) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
-        <SearchFilters specialties={specialties} />
+        <SearchFilters key={JSON.stringify(searchParams)} specialties={specialties} />
 
         <main className="min-w-0">
           <div className="flex flex-col gap-4 border-b border-border pb-5 sm:flex-row sm:items-end sm:justify-between">
@@ -166,7 +166,7 @@ export default async function SearchPage(props: SearchPageProps) {
                     <span
                       className={cn(
                         'rounded-full px-1.5 py-0.5 text-[10px] font-bold',
-                        active ? 'bg-accent/15 text-accent' : 'bg-muted text-muted-foreground'
+                        active ? 'bg-accent/15 text-foreground' : 'bg-muted text-muted-foreground'
                       )}
                     >
                       {tab.count}
@@ -249,9 +249,9 @@ export default async function SearchPage(props: SearchPageProps) {
                   </h2>
                   <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
                     {resultType === 'lawyers' && firms.length > 0
-                      ? `${firms.length} ${firms.length === 1 ? TERMS.firm.lower : TERMS.firm.lowerPlural} match the directory right now.`
+                      ? `${firms.length} ${firms.length === 1 ? `${TERMS.firm.lower} matches` : `${TERMS.firm.lowerPlural} match`} the directory right now.`
                       : resultType === 'firms' && lawyers.length > 0
-                        ? `${lawyers.length} ${lawyers.length === 1 ? TERMS.lawyer.lower : TERMS.lawyer.lowerPlural} match the directory right now.`
+                        ? `${lawyers.length} ${lawyers.length === 1 ? `${TERMS.lawyer.lower} matches` : `${TERMS.lawyer.lowerPlural} match`} the directory right now.`
                         : 'Try a broader practice area, another location, or clear the filters to see everything in the directory.'}
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-3">

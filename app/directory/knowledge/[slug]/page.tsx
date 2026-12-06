@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
+import { sanitizeRichHtml } from '@/lib/sanitize';
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -21,7 +22,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         </header>
         <div
           className="prose prose-lg dark:prose-invert max-w-none leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: article.content ?? '' }}
+          dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.content) }}
         />
       </article>
     );

@@ -248,8 +248,8 @@ export default function Header() {
           <Link 
             href="/add-listing" 
             className={cn(
-              "no-underline px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-md active:scale-95 cursor-pointer text-white",
-              "bg-[#a77c5c] hover:bg-[#906b4e] hover:shadow-lg",
+              "no-underline px-3 sm:px-5 py-1.5 sm:py-2 rounded-full font-bold text-xs uppercase tracking-wider transition-all duration-300 shadow-md active:scale-95 cursor-pointer text-accent-foreground",
+              "bg-accent hover:bg-accent/90 hover:shadow-lg",
               "max-sm:hidden" // hidden on mobile — available in drawer
             )}
           >
@@ -371,7 +371,7 @@ export default function Header() {
             <Link
               href="/add-listing"
               onClick={() => setMobileMenuOpen(false)}
-              className="text-center no-underline px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider bg-[#a77c5c] hover:bg-[#906b4e] text-white transition-colors shadow-md"
+              className="text-center no-underline px-5 py-2.5 rounded-full font-bold text-xs uppercase tracking-wider bg-accent hover:bg-accent/90 text-accent-foreground transition-colors shadow-md"
             >
               + Add Listing
             </Link>

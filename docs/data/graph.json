@@ -192,6 +192,37 @@
       "detail": "The review host could only ever show one half of the product"
     },
     {
+      "id": "S-2026-12-06-01",
+      "type": "session",
+      "label": "Published firms were absent from /search, firm posts had no dependable home, and the ac…",
+      "date": "2026-12-06",
+      "detail": "Firms could publish, but not be found"
+    },
+    {
+      "id": "CH-090",
+      "type": "change",
+      "label": "docs/SCHEMA.md is generated from the database",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-089",
+      "type": "change",
+      "label": "SEO surface smoke test — and the bug it found immediately",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-088",
+      "type": "change",
+      "label": "Silent Supabase failures now fail loudly",
+      "date": "2026-12-06",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
       "id": "CH-087",
       "type": "change",
       "label": "NEXT_PUBLIC_SITE_URL carried a newline in production",
@@ -888,6 +919,14 @@
       "status": "fixed"
     },
     {
+      "id": "CH-091",
+      "type": "change",
+      "label": "A firm's posts, articles and podcasts live on its own page",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -950,7 +989,7 @@
     {
       "id": "F-11",
       "type": "feature",
-      "label": "Search — specialty, location, rating, price, experience + keyword",
+      "label": "Search — specialty, location, rating, price + keyword",
       "status": "shipped"
     },
     {
@@ -1221,6 +1260,18 @@
       "id": "F-56",
       "type": "feature",
       "label": "Ad delivery counters — impressions, clicks, CTR",
+      "status": "shipped"
+    },
+    {
+      "id": "F-57",
+      "type": "feature",
+      "label": "Law-firm results in search — All / Lawyers / Law Firms",
+      "status": "shipped"
+    },
+    {
+      "id": "F-58",
+      "type": "feature",
+      "label": "Firm publishing — articles and podcasts attach to a firm page",
       "status": "shipped"
     },
     {
@@ -1620,6 +1671,21 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-090",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-089",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-088",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-087",
       "to": "S-2026-12-05-01",
@@ -2581,6 +2647,26 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-088",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-089",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-090",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-091",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
       "from": "S-2026-10-18-10",
       "to": "C01",
       "kind": "delivers"
@@ -2986,6 +3072,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-06-16-01",
+      "to": "F-58",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-06-16-02",
       "to": "F-13",
       "kind": "touches"
@@ -3033,6 +3124,16 @@
     {
       "from": "S-2026-06-22-04",
       "to": "F-39",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-06-22-04",
+      "to": "F-57",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-06-22-04",
+      "to": "F-58",
       "kind": "touches"
     },
     {
@@ -3098,6 +3199,11 @@
     {
       "from": "S-2026-08-12-07",
       "to": "F-44",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-08-12-07",
+      "to": "F-58",
       "kind": "touches"
     },
     {
@@ -3186,6 +3292,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-21-18",
+      "to": "F-58",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-22-01",
       "to": "F-09",
       "kind": "touches"
@@ -3196,8 +3307,23 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-22-01",
+      "to": "F-57",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-22-01",
+      "to": "F-58",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-24-01",
       "to": "F-09",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-24-01",
+      "to": "F-58",
       "kind": "touches"
     },
     {
@@ -3218,6 +3344,11 @@
     {
       "from": "S-2026-11-24-02",
       "to": "F-43",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-24-02",
+      "to": "F-58",
       "kind": "touches"
     },
     {
@@ -3261,8 +3392,43 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-25-03",
+      "to": "F-57",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-12-05-02",
       "to": "F-36",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-09",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-11",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-19",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-26",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-57",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-58",
       "kind": "touches"
     }
   ]

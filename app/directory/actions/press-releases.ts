@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { postArticleToSlackWithButtons } from '@/lib/slack'
+import { sanitizeRichHtml } from '@/lib/sanitize'
 import { revalidatePath } from 'next/cache'
 
 function slugify(text: string) {
@@ -16,7 +17,7 @@ export async function publishPressRelease(formData: FormData) {
 
   const chamberId = formData.get('chamber_id') as string
   const title = formData.get('title') as string
-  const content = formData.get('content') as string
+  const content = sanitizeRichHtml(formData.get('content') as string)
   const excerpt = (formData.get('excerpt') as string) || content.substring(0, 160).replace(/<[^>]*>/g, '') + '...'
 
   if (!chamberId || !title?.trim() || !content?.trim()) {

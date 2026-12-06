@@ -761,6 +761,40 @@ preview.lawyard.org was meant to be the stakeholder link, but it had never resol
 
 ---
 
+## 2026-12-06 — Firms could publish, but not be found
+
+### Focus
+Published firms were absent from /search, firm posts had no dependable home, and the accent variable made accent text invisible. Fixed the search query and sidebar, attached articles and podcasts to the firm that wrote them, and replaced the near-white accent with Lawyard gold.
+
+### What Changed
+- **Search reads firms**: `/search` fetched only `lawyers`, so a published chamber was invisible. It now fetches published firms too, with All / Lawyers / Law Firms tabs, a firm card, and practice-area matching through `chamber_specialties` instead of the free-text focus line.
+- **The filter rail works**: Inputs were white on near-white, Price Range sent currency glyphs to a value column, and Experience Level filtered a column that does not exist. Rebuilt on theme tokens with visible borders, focus states, a mobile disclosure and an active-filter count; removed the dead control and corrected the price values.
+- **A firm's posts reach its page**: Articles recorded `chamber_id` but podcasts had no firm column, and a firm-authored article was not reliably attached. Podcasts now carry `chamber_id`; both Publish forms offer Publish as, validated server-side; firm pages render published articles and podcasts; the firm dashboard lists Content Studio posts beside press releases.
+- **The accent is gold, not white**: `--accent` was shadcn's neutral `oklch(0.97 0 0)`, so every `text-accent` link disappeared on white — most visibly the firm card title and its View firm action on hover. Light mode is `#a16207` (4.9:1); dark mode is `#e0b84c` with near-black ink (9.6:1). The directory header CTA now uses the same accent.
+
+### Next Steps
+1. Deploy the accent and search changes to directory.lawyard.org.
+2. Run the backfill migration against production after review; it skips multi-firm owners.
+
+### Verification
+- Locally, `/search` listed Bloomfield Law Practice and matching on corporate-law, energy-law and dispute-resolution-law succeeded while banking-finance did not. URL apply/reset was exercised in a browser.
+- The firm card title and View firm action were read back from computed styles in light and dark mode after the accent change; both resolve to a visible gold/foreground pair.
+- `tsc`, targeted ESLint, `next build`, unit tests and the docs gate pass.
+
+### Rationale
+- A directory that cannot return the firms in it is the product failing at its one job.
+- Filter controls must be readable and must filter on columns that exist; a control that errors or does nothing is worse than no control.
+- Attribution should be conservative: guess only when the author manages exactly one firm, never for platform staff and never for multi-firm owners.
+- An accent variable is a design token, not a decoration: near-white is not an accent, it is an invisible state.
+
+### Related Files
+- `app/directory/search/page.tsx` · `components/directory/search/SearchFilters.tsx` · `components/directory/FirmCard.tsx`
+- `app/directory/actions/content.ts` · `components/directory/forms/PublishPodcastForm.tsx`
+- `app/directory/chamber/[id]/page.tsx` · `app/directory/dashboard/chamber/page.tsx`
+- `app/globals.css` · `components/directory/Header.tsx` · `lib/sanitize.ts`
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

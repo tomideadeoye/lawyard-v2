@@ -11,7 +11,12 @@ import { Textarea } from '@/components/ui/textarea';
 import CategoryMultiselect from './CategoryMultiselect';
 import { publishPodcast } from '@/app/directory/actions/content';
 
-export default function PublishPodcastForm() {
+interface PublishPodcastFormProps {
+  firms?: { id: string; name: string }[];
+  defaultFirmId?: string;
+}
+
+export default function PublishPodcastForm({ firms = [], defaultFirmId = '' }: PublishPodcastFormProps) {
   const router = useRouter();
   const [title, setTitle] = useState('');
   const [mediaUrl, setMediaUrl] = useState('');
@@ -19,6 +24,7 @@ export default function PublishPodcastForm() {
   const [description, setDescription] = useState('');
   const [categories, setCategories] = useState<string[]>(['general-practice']);
   const [scheduledDate, setScheduledDate] = useState('');
+  const [chamberId, setChamberId] = useState(defaultFirmId);
 
   const mutation = useMutation({
     mutationFn: async () => {
@@ -29,6 +35,7 @@ export default function PublishPodcastForm() {
       formData.set('description', description);
       formData.set('category', JSON.stringify(categories));
       if (scheduledDate) formData.set('scheduled_date', scheduledDate);
+      if (chamberId) formData.set('chamber_id', chamberId);
       const result = await publishPodcast(formData);
       if ('error' in result) throw new Error(result.error as string);
       return result;
@@ -45,6 +52,29 @@ export default function PublishPodcastForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {firms.length > 0 && (
+        <Field>
+          <FieldLabel htmlFor="podcast-chamber_id" className="text-xs uppercase tracking-wider text-[#a77c5c] font-bold">
+            Publish as
+          </FieldLabel>
+          <FormSelect
+            id="podcast-chamber_id"
+            value={chamberId}
+            onChange={(e) => setChamberId(e.target.value)}
+          >
+            <option value="">My own profile</option>
+            {firms.map((firm) => (
+              <option key={firm.id} value={firm.id}>
+                {firm.name}
+              </option>
+            ))}
+          </FormSelect>
+          <p className="text-[10px] text-muted-foreground/60 mt-1">
+            Choosing a firm publishes the podcast on that firm&rsquo;s profile as well as your own.
+          </p>
+        </Field>
+      )}
+
       <Field>
         <FieldLabel htmlFor="podcast-title" className="text-xs uppercase tracking-wider text-[#a77c5c] font-bold">
           Podcast Title

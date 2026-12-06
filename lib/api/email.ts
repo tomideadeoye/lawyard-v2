@@ -68,6 +68,8 @@ export async function sendThreadNotice(params: {
   kind: 'new' | 'reply' | 'first'
   threadUrl: string
   unclaimed?: boolean
+  /** How many files came with the message; the notice never carries them. */
+  attachmentCount?: number
 }) {
   const subject =
     params.audience === 'provider'
@@ -93,6 +95,7 @@ export async function sendThreadNotice(params: {
       providerName: params.providerName,
       threadUrl: params.threadUrl,
       unclaimed: params.unclaimed,
+      attachmentCount: params.attachmentCount,
     }),
   })
 }

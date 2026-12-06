@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (13)
+## Active (22)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -24,13 +24,23 @@ constraint from an accident.
 | `PD-013` | Lawyers who signed up before listings could be saved receive a pending listing record, backfilled from their profile name and email; they appear publicly only after verification. | Tomide | 2026-12-05 |
 | `PD-014` | Deleting an account must not cascade-delete its listing or verification history; both foreign keys are ON DELETE RESTRICT and erasure is an explicit, audited step. | Tomide | 2026-12-05 |
 | `PD-015` | A nightly logical snapshot of every table is written to the private backups bucket while the project is on the free plan. | Tomide | 2026-12-05 |
+| `PD-016` | The site moves off WordPress to the Next.js build, once the direct-posting, Slack and scraper workflows and the legacy database are connected. | Tobi | 2026-12-05 |
+| `PD-017` | Regulatory Updates is the lead category: it occupies the top of the homepage and dominates what a first-time visitor sees, while general legal news is demoted. | Tobi | 2026-12-05 |
+| `PD-018` | Sports Law is removed as a category; the categories are News, Opinions, Spotlights, Judgments and Corporate Posts. | Tobi | 2026-12-05 |
+| `PD-019` | Lawyard is positioned globally, with no Nigeria or Africa restriction in any site or directory copy. The directory tagline is "Your trusted legal directory" and the platform describes itself as "a premium legal media and services platform". | Tobi | 2026-12-05 |
+| `PD-020` | Advertising is sold as fixed, named slots at per-slot prices; an advertiser submits a banner sized to the slot and pays before it appears. | Tobi | 2026-12-05 |
+| `PD-021` | A firm can switch recruitment mode on and off; candidates apply for a practice area and experience band with a cover letter and CV. | Tobi | 2026-12-05 |
+| `PD-022` | Corporate legal teams can post a request for proposals — matter type, firm size, brief, document upload — and law firms respond with fee proposals. A user fee is charged to the company posting. | Tobi | 2026-12-05 |
+| `PD-023` | Podcasts are audio-first and separate from Lawyard TV; TV mirrors the YouTube channel, and podcast items are audio versions of those interviews plus audio-only interviews. | Tobi | 2026-12-05 |
+| `PD-024` | The jobs board is populated by scraping legal job postings across the target jurisdictions, from sources Daniel identifies. | Tobi | 2026-12-05 |
 
-## Proposed — awaiting a decision (2)
+## Proposed — awaiting a decision (3)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
 | `PD-008` | The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts. | Engineering recommendation | 2026-11-24 |
 | `PD-009` | An owner may preview their own draft firm page; the public sees a 404. | Engineering recommendation | 2026-11-21 |
+| `PD-025` | Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets. | Tomide | 2026-12-06 |
 
 
 ## Detail
@@ -126,6 +136,69 @@ constraint from an accident.
 - **Why:** The free plan provides neither daily backups nor PITR, and rows have been lost before. The snapshot is a stopgap until a paid plan is justified.
 - **Applies to:** `scripts/snapshot-data.mjs` · `storage.backups`
 
+### PD-016 — The site moves off WordPress to the Next.js build, once the direct-posting, Slack and scraper workflows and the legacy database are connected.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Tobi approved the move on 2026-12-05. The reason is one user database: WordPress users, directory users and corporate-post authors are currently separate.
+- **Applies to:** `WordPress (legacy)` · `app/(main)` · `docs/WORDPRESS-MIGRATION.md`
+
+### PD-017 — Regulatory Updates is the lead category: it occupies the top of the homepage and dominates what a first-time visitor sees, while general legal news is demoted.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Regulatory and commercial-awareness content is the product's reason to exist; court-reporting news is not. The Slack publisher selects this category on every regulatory post.
+- **Applies to:** `app/(main)/page.tsx` · `supabase articles.category`
+
+### PD-018 — Sports Law is removed as a category; the categories are News, Opinions, Spotlights, Judgments and Corporate Posts.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** The sports-law beat no longer has a dedicated writer. Retired categories keep working links through redirects.
+- **Applies to:** `app/(main)/category` · `navigation`
+
+### PD-019 — Lawyard is positioned globally, with no Nigeria or Africa restriction in any site or directory copy. The directory tagline is "Your trusted legal directory" and the platform describes itself as "a premium legal media and services platform".
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** A visitor from India or Indonesia must not conclude the site is only for Nigeria. Target markets are Nigeria, UK, US and Canada, with UK and Canada first.
+- **Applies to:** `app/directory/page.tsx` · `site copy`
+
+### PD-020 — Advertising is sold as fixed, named slots at per-slot prices; an advertiser submits a banner sized to the slot and pays before it appears.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Tobi wants predictable inventory and pricing he sets himself, without the intrusive ad networks Nigerian news sites use.
+- **Applies to:** `ad_slots` · `ad_events`
+
+### PD-021 — A firm can switch recruitment mode on and off; candidates apply for a practice area and experience band with a cover letter and CV.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Firms recruit continuously and have no way to signal it. The application is structured so it is comparable across candidates.
+- **Applies to:** `chambers` · `new recruitment tables`
+
+### PD-022 — Corporate legal teams can post a request for proposals — matter type, firm size, brief, document upload — and law firms respond with fee proposals. A user fee is charged to the company posting.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** In-house teams currently find counsel through calls and forwarded contacts. A posted brief is the workflow they already run, and the fee is the revenue model.
+- **Applies to:** `corporate profiles` · `new RFP tables`
+
+### PD-023 — Podcasts are audio-first and separate from Lawyard TV; TV mirrors the YouTube channel, and podcast items are audio versions of those interviews plus audio-only interviews.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** The podcast category was created for audio. Episodes that exist only as video belong on TV.
+- **Applies to:** `app/(main)/podcasts` · `podcasts table`
+
+### PD-024 — The jobs board is populated by scraping legal job postings across the target jurisdictions, from sources Daniel identifies.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Manual aggregation does not scale across six countries. The source list is the dependency, not the scraper.
+- **Applies to:** `new jobs pipeline`
+
 ### PD-008 — The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts.
 
 - **Status:** proposed
@@ -139,3 +212,10 @@ constraint from an accident.
 - **Decided by:** Engineering recommendation
 - **Why:** Owners need to see what they are publishing. Leaving drafts publicly addressable would expose thin pages to crawlers and reviewers.
 - **Applies to:** `app/directory/chamber/[id]/page.tsx` · `lib/directory/api.ts`
+
+### PD-025 — Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets.
+
+- **Status:** proposed
+- **Decided by:** Tomide
+- **Why:** Public media is read-heavy, cacheable and has no per-user permission: the only variable cost is egress, and R2 charges none ($0.015/GB-month storage, $0 egress). Supabase Storage is priced per GB with a 250 GB egress allowance on Pro and $0.09/GB beyond it, plus $5 per 1,000 origin-image transformations — the wrong shape for 10k covers served to crawlers. Supabase still wins where RLS and signed URLs are the feature: paid downloads already gate through it, and re-implementing that on R2 would mean hand-rolling authorization. The split costs one extra SDK and one extra backup path. R2 is S3-compatible, so the exit is cheap if the split ever stops being worth it. Volume is unmeasured until M0.1, which is why this is proposed rather than settled.
+- **Applies to:** `docs/plans/media-storage.jsonl M0.3, M1.1, M2.x` · `supabase storage buckets` · `app/directory/legislations download route`

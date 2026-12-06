@@ -310,6 +310,8 @@ export function threadNotice(params: {
   providerName: string
   threadUrl: string
   unclaimed?: boolean
+  /** Files sent with the message. Named as a count — never as links. */
+  attachmentCount?: number
 }) {
   const button = (label: string) => `
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0;">
@@ -343,5 +345,10 @@ export function threadNotice(params: {
     ? `<p style="color:#94a3b8;font-size:12px;margin-top:20px;">${escapeHtml(params.providerName)} has not claimed this listing yet, so this reached the Lawyard team, who will pass it on.</p>`
     : ''
 
-  return emailLayout(title, `${body}${button('Open on Lawyard')}${note}${footerNote()}`)
+  const files =
+    params.attachmentCount && params.attachmentCount > 0
+      ? `<p style="color:#475569;font-size:13px;margin-top:14px;">${params.attachmentCount} file${params.attachmentCount === 1 ? '' : 's'} attached. ${params.audience === 'provider' ? 'Read them inside the thread — they are not sent as email attachments.' : 'Open the conversation to see them again.'}</p>`
+      : ''
+
+  return emailLayout(title, `${body}${files}${button('Open on Lawyard')}${note}${footerNote()}`)
 }

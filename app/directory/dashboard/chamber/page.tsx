@@ -6,6 +6,24 @@ import ChamberForm from './chamber-form';
 import PublishPressReleaseForm from './publish-press-release-form';
 import { getPressReleasesForChamber } from '@/app/directory/actions/press-releases';
 import { leaveFirm, declineFirmSeat } from '@/app/directory/actions/chamber-members';
+import { reportQuery } from '@/lib/supabase/report';
+
+interface FirmArticleRow {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  article_type: string | null;
+  created_at: string;
+}
+
+interface FirmPodcastRow {
+  id: string;
+  title: string;
+  slug: string;
+  status: string;
+  created_at: string;
+}
 
 export default async function ChamberPage() {
   const supabase = await createClient();
@@ -39,6 +57,51 @@ export default async function ChamberPage() {
   }
 
   const pressReleases = chamber ? await getPressReleasesForChamber(chamber.id) : [];
+
+  // Content Studio articles and podcasts published as this firm. They live in
+  // the same editorial queue as press releases, but a firm that writes an
+  // article should see it in one place rather than only on the public page.
+  const [firmArticles, firmPodcasts] = chamber
+    ? await Promise.all([
+        supabase
+          .from('articles')
+          .select('id, title, slug, status, article_type, created_at')
+          .eq('chamber_id', chamber.id)
+          .order('created_at', { ascending: false })
+          .limit(10),
+        supabase
+          .from('podcasts')
+          .select('id, title, slug, status, created_at')
+          .eq('chamber_id', chamber.id)
+          .order('created_at', { ascending: false })
+          .limit(10),
+      ])
+    : [{ data: [] as FirmArticleRow[], error: null }, { data: [] as FirmPodcastRow[], error: null }];
+
+  reportQuery('chamber dashboard articles', firmArticles.error, { chamberId: chamber?.id ?? null });
+  reportQuery('chamber dashboard podcasts', firmPodcasts.error, { chamberId: chamber?.id ?? null });
+
+  const contentStudioPosts = [
+    ...((firmArticles.data ?? []) as FirmArticleRow[])
+      .filter((row) => row.article_type !== 'press_release')
+      .map((row) => ({
+        id: `article-${row.id}`,
+        title: row.title,
+        status: row.status,
+        kind:
+          row.article_type === 'corporate_post' ? 'Corporate post' : 'Article',
+        href: row.status === 'published' ? `/knowledge/${row.slug}` : null,
+        created_at: row.created_at,
+      })),
+    ...((firmPodcasts.data ?? []) as FirmPodcastRow[]).map((row) => ({
+      id: `podcast-${row.id}`,
+      title: row.title,
+      status: row.status,
+      kind: 'Podcast',
+      href: row.status === 'published' ? `/knowledge/${row.slug}` : null,
+      created_at: row.created_at,
+    })),
+  ].sort((a, b) => b.created_at.localeCompare(a.created_at));
 
   // Practice areas and matters live in their own tables, so the form has to be
   // handed them alongside the chamber row.
@@ -225,6 +288,37 @@ export default async function ChamberPage() {
                 </li>
               ))}
             </ul>
+          )}
+
+          {contentStudioPosts.length > 0 && (
+            <div className="space-y-2 max-w-2xl">
+              <h3 className="text-xs uppercase tracking-wider font-bold text-muted-foreground">
+                Content Studio posts
+              </h3>
+              <ul className="space-y-2">
+                {contentStudioPosts.map((post) => (
+                  <li key={post.id} className="flex items-center justify-between gap-4 px-3 py-2 rounded-lg bg-muted/20 border border-border/30">
+                    {post.href ? (
+                      <Link href={post.href} className="text-sm truncate hover:text-accent transition-colors">
+                        {post.title}
+                      </Link>
+                    ) : (
+                      <span className="text-sm truncate">{post.title}</span>
+                    )}
+                    <span className="flex items-center gap-2 shrink-0">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground">
+                        {post.kind}
+                      </span>
+                      <span className={`text-[10px] font-bold uppercase tracking-wider ${
+                        post.status === 'published' ? 'text-emerald-600' : 'text-amber-600'
+                      }`}>
+                        {post.status === 'published' ? 'Published' : 'In review'}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}

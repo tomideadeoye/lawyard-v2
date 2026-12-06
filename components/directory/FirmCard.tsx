@@ -22,7 +22,7 @@ export function FirmCard({ id, name, focus, location, image, featured }: FirmCar
 
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="truncate font-bold text-foreground transition-colors group-hover:text-accent">
+          <h3 className="line-clamp-2 font-bold text-foreground transition-colors group-hover:text-accent">
             {name}
           </h3>
           {featured && (
@@ -31,12 +31,12 @@ export function FirmCard({ id, name, focus, location, image, featured }: FirmCar
             </span>
           )}
         </div>
-        <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">
+        <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
           {focus || 'Law firm'}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {location && <span>{location}</span>}
-          <span className="font-semibold text-accent">
+          <span className="font-semibold text-foreground transition-colors group-hover:text-accent">
             View firm →
           </span>
         </div>

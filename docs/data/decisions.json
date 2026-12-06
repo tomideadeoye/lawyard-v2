@@ -188,6 +188,127 @@
         "scripts/snapshot-data.mjs",
         "storage.backups"
       ]
+    },
+    {
+      "id": "PD-016",
+      "date": "2026-12-05",
+      "decision": "The site moves off WordPress to the Next.js build, once the direct-posting, Slack and scraper workflows and the legacy database are connected.",
+      "rationale": "Tobi approved the move on 2026-12-05. The reason is one user database: WordPress users, directory users and corporate-post authors are currently separate.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "WordPress (legacy)",
+        "app/(main)",
+        "docs/WORDPRESS-MIGRATION.md"
+      ]
+    },
+    {
+      "id": "PD-017",
+      "date": "2026-12-05",
+      "decision": "Regulatory Updates is the lead category: it occupies the top of the homepage and dominates what a first-time visitor sees, while general legal news is demoted.",
+      "rationale": "Regulatory and commercial-awareness content is the product's reason to exist; court-reporting news is not. The Slack publisher selects this category on every regulatory post.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "app/(main)/page.tsx",
+        "supabase articles.category"
+      ]
+    },
+    {
+      "id": "PD-018",
+      "date": "2026-12-05",
+      "decision": "Sports Law is removed as a category; the categories are News, Opinions, Spotlights, Judgments and Corporate Posts.",
+      "rationale": "The sports-law beat no longer has a dedicated writer. Retired categories keep working links through redirects.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "app/(main)/category",
+        "navigation"
+      ]
+    },
+    {
+      "id": "PD-019",
+      "date": "2026-12-05",
+      "decision": "Lawyard is positioned globally, with no Nigeria or Africa restriction in any site or directory copy. The directory tagline is \"Your trusted legal directory\" and the platform describes itself as \"a premium legal media and services platform\".",
+      "rationale": "A visitor from India or Indonesia must not conclude the site is only for Nigeria. Target markets are Nigeria, UK, US and Canada, with UK and Canada first.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "app/directory/page.tsx",
+        "site copy"
+      ]
+    },
+    {
+      "id": "PD-020",
+      "date": "2026-12-05",
+      "decision": "Advertising is sold as fixed, named slots at per-slot prices; an advertiser submits a banner sized to the slot and pays before it appears.",
+      "rationale": "Tobi wants predictable inventory and pricing he sets himself, without the intrusive ad networks Nigerian news sites use.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "ad_slots",
+        "ad_events"
+      ]
+    },
+    {
+      "id": "PD-021",
+      "date": "2026-12-05",
+      "decision": "A firm can switch recruitment mode on and off; candidates apply for a practice area and experience band with a cover letter and CV.",
+      "rationale": "Firms recruit continuously and have no way to signal it. The application is structured so it is comparable across candidates.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "chambers",
+        "new recruitment tables"
+      ]
+    },
+    {
+      "id": "PD-022",
+      "date": "2026-12-05",
+      "decision": "Corporate legal teams can post a request for proposals — matter type, firm size, brief, document upload — and law firms respond with fee proposals. A user fee is charged to the company posting.",
+      "rationale": "In-house teams currently find counsel through calls and forwarded contacts. A posted brief is the workflow they already run, and the fee is the revenue model.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "corporate profiles",
+        "new RFP tables"
+      ]
+    },
+    {
+      "id": "PD-023",
+      "date": "2026-12-05",
+      "decision": "Podcasts are audio-first and separate from Lawyard TV; TV mirrors the YouTube channel, and podcast items are audio versions of those interviews plus audio-only interviews.",
+      "rationale": "The podcast category was created for audio. Episodes that exist only as video belong on TV.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "app/(main)/podcasts",
+        "podcasts table"
+      ]
+    },
+    {
+      "id": "PD-024",
+      "date": "2026-12-05",
+      "decision": "The jobs board is populated by scraping legal job postings across the target jurisdictions, from sources Daniel identifies.",
+      "rationale": "Manual aggregation does not scale across six countries. The source list is the dependency, not the scraper.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "new jobs pipeline"
+      ]
+    },
+    {
+      "id": "PD-025",
+      "date": "2026-12-06",
+      "decision": "Public media (article covers, ad creatives, avatars, inline images) moves to Cloudflare R2 behind media.lawyard.org. Entitlement-gated files (paid legislation downloads, purchased products) stay in Supabase Storage private buckets.",
+      "rationale": "Public media is read-heavy, cacheable and has no per-user permission: the only variable cost is egress, and R2 charges none ($0.015/GB-month storage, $0 egress). Supabase Storage is priced per GB with a 250 GB egress allowance on Pro and $0.09/GB beyond it, plus $5 per 1,000 origin-image transformations — the wrong shape for 10k covers served to crawlers. Supabase still wins where RLS and signed URLs are the feature: paid downloads already gate through it, and re-implementing that on R2 would mean hand-rolling authorization. The split costs one extra SDK and one extra backup path. R2 is S3-compatible, so the exit is cheap if the split ever stops being worth it. Volume is unmeasured until M0.1, which is why this is proposed rather than settled.",
+      "status": "proposed",
+      "decided_by": "Tomide",
+      "affects": [
+        "docs/plans/media-storage.jsonl M0.3, M1.1, M2.x",
+        "supabase storage buckets",
+        "app/directory/legislations download route"
+      ]
     }
   ]
 }

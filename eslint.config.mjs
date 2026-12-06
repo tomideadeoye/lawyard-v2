@@ -34,6 +34,26 @@ export default [
       '@next/next/no-img-element': 'warn',
       'jsx-a11y/alt-text': 'warn',
       'prefer-const': 'warn',
+      // Supabase returns `{ data, error }`. Destructuring only `data` turns a
+      // broken query (bad column, RLS denial, filter typo) into an empty page,
+      // which is how the TV playlist, the homepage covers and the sitemap all
+      // failed silently. Flag the shape; fix by destructuring and reporting
+      // `error` (see lib/supabase/report.ts).
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector:
+            'VariableDeclarator[init.type="AwaitExpression"] > ObjectPattern[properties.length=1]',
+          message:
+            'Destructuring only `data` hides a Supabase error as empty content. Destructure `error` and report it with reportQuery().',
+        },
+        {
+          selector:
+            'CallExpression[callee.property.name="then"] > ArrowFunctionExpression > ObjectPattern[properties.length=1]',
+          message:
+            'Destructuring only `data` hides a Supabase error as empty content. Destructure `error` and report it with reportQuery().',
+        },
+      ],
     },
   },
 ]

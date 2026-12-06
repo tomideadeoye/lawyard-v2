@@ -121,7 +121,7 @@
     },
     {
       "id": "F-11",
-      "name": "Search — specialty, location, rating, price, experience + keyword",
+      "name": "Search — specialty, location, rating, price + keyword",
       "status": "shipped",
       "area": "search",
       "evidence": [
@@ -666,6 +666,36 @@
         "app/admin/ads/page.tsx"
       ],
       "note": "Impressions on viewport intersection (once per creative per session), clicks in a redirect route, daily rollup in `ad_events` via a SECURITY DEFINER function. 7/28-day figures on /admin/ads. First-party and unfiltered — directional, not audited."
+    },
+    {
+      "id": "F-57",
+      "name": "Law-firm results in search — All / Lawyers / Law Firms",
+      "status": "shipped",
+      "area": "search",
+      "evidence": [
+        "app/directory/search/page.tsx",
+        "components/directory/FirmCard.tsx",
+        "components/directory/search/SearchFilters.tsx",
+        "lib/directory/api.ts"
+      ],
+      "note": "Firms match on keyword, location and canonical `chamber_specialties`, so a tagline cannot hide a practice area. The sidebar was rebuilt on theme tokens with visible inputs, a mobile disclosure and an active-filter count; the dead Experience Level filter is gone and Price Range sends the real `cheap|economy|moderate|ultra_high` values."
+    },
+    {
+      "id": "F-58",
+      "name": "Firm publishing — articles and podcasts attach to a firm page",
+      "status": "shipped",
+      "area": "publishing",
+      "evidence": [
+        "app/directory/actions/content.ts",
+        "lib/directory/firms.ts",
+        "components/directory/forms/PublishArticleForm.tsx",
+        "components/directory/forms/PublishPodcastForm.tsx",
+        "app/directory/chamber/[id]/page.tsx",
+        "app/directory/dashboard/chamber/page.tsx",
+        "supabase/migrations/20261206000003_firm_posts_and_podcasts.sql",
+        "supabase/migrations/20261206000004_backfill_firm_authored_posts.sql"
+      ],
+      "note": "Publish-as is validated server-side; a non-staff user who manages one firm defaults to it, while platform staff are never auto-filed. Firm pages show published articles and podcasts, and the firm dashboard lists Content Studio posts beside press releases. Existing posts by a single-firm author were backfilled; multi-firm owners stay unattached rather than guessed."
     }
   ],
   "launch_checklist": [

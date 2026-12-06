@@ -155,6 +155,23 @@ auth. It is the single point of failure for everything.
 - Give the team named accounts, not a shared login, and require 2FA on the
   Supabase organisation.
 
+**CLI access**
+
+- Migrations reach the project through the Supabase CLI, and every command must
+  run against project **`jayjejqjswxtksvwoqxp`** in the Lawyard organisation. A
+  token issued from any other organisation cannot see that project: the command
+  fails with *"your account does not have the necessary privileges"*, which names
+  permissions but actually means the wrong account. Check with
+  `supabase projects list` before assuming the schema is at fault.
+- Use a **scoped access token limited to this project**, not a personal,
+  account-wide token. Export it as `SUPABASE_ACCESS_TOKEN` in the shell or in a
+  local, untracked env file so it takes precedence over whatever account the
+  machine happens to be signed into. Rotate it before it expires; a scoped token
+  that lapses looks exactly like a permissions bug.
+- Whoever holds the Lawyard Supabase account issues the token. An engineer's
+  personal account must not be the path to production — it breaks the day that
+  engineer leaves.
+
 **Data lifecycle**
 
 - Deletion requests (NDPA): identity is spread across `auth.users`, `profiles`,

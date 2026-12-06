@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { loadThreadByToken } from '@/lib/directory/inquiry-server';
 import { loadLawyerThreadByToken } from '@/lib/directory/lawyer-inquiry-server';
+import AttachmentLinks from '@/components/directory/AttachmentLinks';
 import ClientReplyForm from './reply-form';
 
 // The token is the credential, so this page must never be indexed or shared.
@@ -24,6 +25,7 @@ interface ViewMessage {
   mine: boolean;
   body: string;
   created_at: string;
+  attachments: { id: string; file_name: string; size_bytes: number }[];
 }
 
 export default async function InquiryThreadPage({
@@ -46,6 +48,7 @@ export default async function InquiryThreadPage({
       mine: message.sender === 'client',
       body: message.body,
       created_at: message.created_at,
+      attachments: (message as { attachments?: ViewMessage['attachments'] }).attachments ?? [],
     })
   );
 
@@ -75,6 +78,11 @@ export default async function InquiryThreadPage({
                 }`}
               >
                 <p className="whitespace-pre-wrap leading-relaxed">{message.body}</p>
+                <AttachmentLinks
+                  attachments={message.attachments}
+                  token={token}
+                  tone={message.mine ? 'brand' : 'light'}
+                />
                 <p
                   className={`mt-1 text-[10px] ${
                     message.mine ? 'text-white/60' : 'text-muted-foreground/60'

@@ -1,16 +1,20 @@
 import sanitizeHtml from 'sanitize-html'
 
 // Editor output is stored as HTML and rendered with dangerouslySetInnerHTML.
-// The allowlist matches what the TipTap editor (StarterKit + Link + Image) can
-// actually produce — anything else is a submission we did not intend to accept.
+// The allowlist covers what the TipTap editor produces plus the structures the
+// imported archive actually uses — tables, superscript footnote markers and
+// figure/caption blocks. Script-bearing and layout-injection tags stay out.
 
 const ALLOWED_TAGS = [
   'p', 'br', 'hr',
   'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'del', 'mark', 'code', 'pre',
-  'blockquote', 'span',
-  'h1', 'h2', 'h3', 'h4',
+  'blockquote', 'span', 'div',
+  'sup', 'sub', 'cite', 'ins',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'ul', 'ol', 'li',
   'a', 'img',
+  'figure', 'figcaption', 'article',
+  'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'colgroup', 'col',
 ]
 
 const ALLOWED_ATTRIBUTES = {
@@ -18,6 +22,10 @@ const ALLOWED_ATTRIBUTES = {
   // but they must be allowlisted or sanitize-html strips them back off.
   a: ['href', 'title', 'target', 'rel'],
   img: ['src', 'alt', 'title', 'width', 'height'],
+  td: ['colspan', 'rowspan'],
+  th: ['colspan', 'rowspan', 'scope'],
+  col: ['span', 'width'],
+  colgroup: ['span'],
 }
 
 /** Clean submitted rich text before it is stored. */

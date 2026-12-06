@@ -5,7 +5,8 @@ import { revalidatePath } from 'next/cache';
 import { postArticleToSlackWithButtons, postPodcastToSlackWithButtons } from '@/lib/slack';
 import { validateCoupon } from '@/app/actions/validate-coupon';
 import { consumePostAllowance } from '@/app/directory/actions/publishing';
-import { listManagedFirms } from '@/lib/directory/firms';
+import { resolvePublishFirm } from '@/lib/directory/firms';
+import { sanitizeRichHtml } from '@/lib/sanitize';
 
 export async function publishArticle(formData: FormData) {
   const supabase = await createClient();
@@ -15,7 +16,7 @@ export async function publishArticle(formData: FormData) {
 
   const title = formData.get('title') as string;
   const slug = formData.get('slug') as string;
-  const content = formData.get('content') as string;
+  const content = sanitizeRichHtml(formData.get('content') as string);
   const excerpt = formData.get('excerpt') as string || content.substring(0, 160).replace(/<[^>]*>/g, '') + '...';
   const featured_image = formData.get('featured_image') as string || null;
   const scheduled_date = formData.get('scheduled_date') as string || null;
@@ -33,16 +34,9 @@ export async function publishArticle(formData: FormData) {
   // owner/admin with exactly one firm gets that firm automatically. Platform
   // staff are excluded from the automatic path so newsroom articles are never
   // silently filed under a firm they happen to administer.
-  const managedFirms = await listManagedFirms(supabase, user.id);
-  let chamberId: string | null = null;
-  if (requestedFirmId) {
-    if (!managedFirms.some((firm) => firm.id === requestedFirmId)) {
-      return { error: 'You do not manage that law firm.' };
-    }
-    chamberId = requestedFirmId;
-  } else if (profile?.role !== 'admin' && managedFirms.length === 1) {
-    chamberId = managedFirms[0].id;
-  }
+  const firm = await resolvePublishFirm(supabase, user.id, requestedFirmId, profile?.role);
+  if (firm.error) return { error: firm.error };
+  const { chamberId, firmName } = firm;
 
   // Post cap (C05): a valid publishing coupon overrides the cap; otherwise the
   // tier allowance applies (free = 1 total, paid = 3/month, then paid extras).
@@ -91,9 +85,6 @@ export async function publishArticle(formData: FormData) {
   const dateNote = scheduled_date 
     ? `\n📅 Scheduled for: ${new Date(scheduled_date).toLocaleDateString()}` 
     : '';
-  const firmName = chamberId
-    ? managedFirms.find((firm) => firm.id === chamberId)?.name
-    : null;
   await postArticleToSlackWithButtons({
     id: article.id,
     title,
@@ -114,21 +105,33 @@ export async function publishPodcast(formData: FormData) {
 
   if (!user) throw new Error('Unauthorized');
 
-  // Post cap (C05) — articles and podcasts share one allowance.
-  const gate = await consumePostAllowance(user.id)
-  if (!gate.allowed) return { error: gate.error }
-
   const title = formData.get('title') as string;
   const media_url = formData.get('media_url') as string;
   const media_type = formData.get('media_type') as string;
   const description = formData.get('description') as string;
   const scheduled_date = formData.get('scheduled_date') as string || null;
+  const requestedFirmId = (formData.get('chamber_id') as string || '').trim();
 
   let categories: string[] = ['general-practice'];
   try {
     const raw = formData.get('category');
     if (raw) categories = JSON.parse(raw as string);
   } catch {}
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name, role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const firm = await resolvePublishFirm(supabase, user.id, requestedFirmId, profile?.role);
+  if (firm.error) return { error: firm.error };
+  const { chamberId, firmName } = firm;
+
+  // Post cap (C05) — articles and podcasts share one allowance. Resolve the
+  // firm first so an invalid selection does not spend a post credit.
+  const gate = await consumePostAllowance(user.id)
+  if (!gate.allowed) return { error: gate.error }
 
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -142,6 +145,7 @@ export async function publishPodcast(formData: FormData) {
       description, 
       category: categories,
       author_id: user.id, 
+      chamber_id: chamberId,
       status: 'pending_review',
       scheduled_date: scheduled_date,
     }])
@@ -149,13 +153,6 @@ export async function publishPodcast(formData: FormData) {
     .single();
 
   if (error) throw new Error(error.message);
-
-  // Get author name for Slack message
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('full_name')
-    .eq('id', user.id)
-    .single();
 
   // Post to Slack for editorial review
   const dateNote = scheduled_date 
@@ -165,7 +162,7 @@ export async function publishPodcast(formData: FormData) {
     id: podcast.id,
     title,
     slug,
-    description: (description || '') + dateNote,
+    description: (description || '') + dateNote + (firmName ? `\n🏛 ${firmName}` : ''),
     mediaType: media_type,
     authorName: profile?.full_name || 'Unknown Author',
     categories,
