@@ -18,6 +18,7 @@ const RichTextEditor = dynamic(
   { ssr: false }
 )
 import { ImageUpload } from '@/components/corporate-posts/image-upload'
+import { slugify } from '@/lib/slug'
 import { DatePicker } from '@/components/corporate-posts/date-picker'
 import { TierComparisonModal } from '@/components/corporate-posts/tier-comparison-modal'
 import { OrderSummary } from '@/components/corporate-posts/order-summary'
@@ -243,7 +244,10 @@ function SubmitForm() {
                   </p>
                 </div>
 
-                <ImageUpload onUpload={(url) => setValue('featured_image', url)} />
+                <ImageUpload
+                  slug={slugify(watch('title') || '')}
+                  onUpload={(url) => setValue('featured_image', url)}
+                />
 
                 <div>
                   <label className="block text-sm font-bold mb-1.5">Post Body *</label>

@@ -5,22 +5,33 @@ import { Upload, X } from 'lucide-react'
 
 interface ImageUploadProps {
   onUpload: (url: string) => void
+  /** Slug the object will be stored under. Empty until the post has a title. */
+  slug: string
   currentUrl?: string
+  defaultAlt?: string
 }
 
-export function ImageUpload({ onUpload, currentUrl }: ImageUploadProps) {
+/**
+ * Cover upload. The server decides whether the bytes are an image, strips
+ * metadata and builds the WebP derivatives; this component only collects the
+ * file and the alt text it refuses to let you skip.
+ */
+export function ImageUpload({ onUpload, slug, currentUrl, defaultAlt }: ImageUploadProps) {
   const [preview, setPreview] = useState<string | null>(currentUrl || null)
+  const [alt, setAlt] = useState(defaultAlt ?? '')
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const ready = slug.trim().length > 0
+
   async function handleFile(file: File) {
-    if (!file.type.startsWith('image/')) {
-      setError('File must be an image')
+    if (!ready) {
+      setError('Add a title first — the image is stored under the post slug')
       return
     }
-    if (file.size > 500 * 1024) {
-      setError('File is too large (max 500KB)')
+    if (!alt.trim()) {
+      setError('Describe the image first. Alt text is required.')
       return
     }
 
@@ -29,16 +40,16 @@ export function ImageUpload({ onUpload, currentUrl }: ImageUploadProps) {
 
     const formData = new FormData()
     formData.set('image', file)
+    formData.set('alt', alt.trim())
+    formData.set('kind', 'article-cover')
+    formData.set('slug', slug)
 
     try {
-      const res = await fetch('/api/upload/corporate-posts', {
-        method: 'POST',
-        body: formData,
-      })
+      const res = await fetch('/api/upload/corporate-posts', { method: 'POST', body: formData })
       const data = await res.json()
 
-      if (data.error) {
-        setError(data.error)
+      if (!res.ok || data.error) {
+        setError(data.error ?? 'Upload failed. Try again.')
         return
       }
 
@@ -67,12 +78,26 @@ export function ImageUpload({ onUpload, currentUrl }: ImageUploadProps) {
     <div>
       <label className="block text-sm font-bold mb-1.5">Featured Image</label>
       <p className="text-xs text-muted-foreground mb-3">
-        Upload one header image (JPG, PNG, GIF supported). Max size: 500KB
+        JPG, PNG, WebP or AVIF, up to 10MB. Converted to WebP and resized automatically.
       </p>
+
+      <div className="mb-3">
+        <label htmlFor="image_alt" className="block text-xs font-medium text-muted-foreground mb-1">
+          Image description (alt text) *
+        </label>
+        <input
+          id="image_alt"
+          value={alt}
+          onChange={(e) => setAlt(e.target.value)}
+          maxLength={300}
+          placeholder="What the image shows, for screen readers and search"
+          className="w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-accent"
+        />
+      </div>
 
       {preview ? (
         <div className="relative rounded-xl overflow-hidden border border-border">
-          <img src={preview} alt="Featured" className="w-full h-48 object-cover" />
+          <img src={preview} alt={alt || 'Featured'} className="w-full h-48 object-cover" />
           <button
             type="button"
             onClick={remove}
@@ -85,12 +110,15 @@ export function ImageUpload({ onUpload, currentUrl }: ImageUploadProps) {
         <label
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
-          className="relative rounded-xl border-2 border-dashed border-border bg-muted/30 p-8 text-center cursor-pointer hover:border-accent/50 hover:bg-accent/5 transition-all group block"
+          className={`relative rounded-xl border-2 border-dashed bg-muted/30 p-8 text-center transition-all group block ${
+            ready ? 'border-border cursor-pointer hover:border-accent/50 hover:bg-accent/5' : 'border-border/60 cursor-not-allowed opacity-60'
+          }`}
         >
           <input
             ref={inputRef}
             type="file"
-            accept="image/png,image/jpeg,image/gif,image/webp"
+            accept="image/png,image/jpeg,image/webp,image/avif"
+            disabled={!ready}
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0]
@@ -107,9 +135,10 @@ export function ImageUpload({ onUpload, currentUrl }: ImageUploadProps) {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-foreground">
-                    <span className="text-accent">Click to upload</span> or drag and drop
+                    <span className="text-accent">{ready ? 'Click to upload' : 'Add a title first'}</span>
+                    {ready ? ' or drag and drop' : ''}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">JPG, PNG, GIF or WebP (max 500KB)</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">JPG, PNG, WebP or AVIF (max 10MB)</p>
                 </div>
               </>
             )}

@@ -5,9 +5,7 @@ import { postArticleToSlackWithButtons } from '@/lib/slack'
 import { sanitizeRichHtml } from '@/lib/sanitize'
 import { revalidatePath } from 'next/cache'
 
-function slugify(text: string) {
-  return text.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-+|-+$/g, '')
-}
+import { slugify } from '@/lib/slug'
 
 /** C17: publish a PR/announcement post on behalf of a law firm (editorial-gated). */
 export async function publishPressRelease(formData: FormData) {

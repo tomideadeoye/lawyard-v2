@@ -64,6 +64,24 @@ helpers so rendering code never hand-writes a path.
 | Profile avatar | `profiles/<user-id>/avatar-320.webp` | one per user |
 | Firm gallery | `firms/<firm-id>/gallery-<sha1>.webp` | many per firm |
 
+**Uploads go through one pipeline** (`lib/media/`), not straight to a bucket:
+
+1. `detect.ts` reads the magic bytes. `File.type` is a claim by the client; a
+   renamed executable sent as `image/jpeg` is rejected here, and so is SVG — it
+   is a document that can carry script, not a picture.
+2. `ingest.ts` auto-orients, strips all metadata (EXIF, GPS, camera tags), and
+   encodes WebP derivatives at the widths the key names. It returns a manifest —
+   key, dimensions, byte size and variants — never a bare URL.
+3. `publish.ts` HEADs each key first and skips what is already there, so a
+   re-run of a migration writes the bytes once.
+4. `r2.ts` is the writer: HEAD and PUT against R2, signed with SigV4. Two verbs,
+   no SDK.
+
+`POST /api/upload/corporate-posts` is the route that wires these together. It
+requires an authenticated user, an `alt` description and an explicit `kind` plus
+its owner (`slug`, `adId`, `userId` or `firmId`) — an upload that does not know
+what it belongs to cannot be filed correctly.
+
 Rules that are cheap to follow now and expensive to break later:
 
 - **Never a bare UUID as a filename.** The owner is in the directory name and the

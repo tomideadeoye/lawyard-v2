@@ -15,6 +15,8 @@
  *     duplicate it. Every article gets a key, even when the caller sends none.
  */
 
+import { slugify } from '../slug'
+
 export const ACCEPTED_CATEGORIES = [
   'News',
   'Opinions',
@@ -107,16 +109,12 @@ const STATUS_ALIASES: Record<string, IngestStatus> = {
   future: 'scheduled',
 }
 
-export function slugify(value: string): string {
-  return value
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, LIMITS.slug)
-    .replace(/-+$/g, '')
-}
+/**
+ * Slugs are generated in one place (`lib/slug.ts`) because media keys embed
+ * them — the browser that uploads a cover and the server that saves the post
+ * have to produce the same string. Re-exported here for existing callers.
+ */
+export { slugify };
 
 /**
  * Map a slug or a label to the canonical label stored in `articles.category`.
