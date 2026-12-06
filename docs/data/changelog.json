@@ -4,6 +4,21 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-092",
+      "date": "2026-12-06",
+      "type": "added",
+      "title": "Clients can attach documents to a firm inquiry",
+      "detail": "A client asking a firm to draft a tenancy agreement needs to send the draft, the title and an ID, and the only way was \"reply to this email\" — the off-platform move the thread exists to prevent. The form now takes up to 5 files of 5MB (15MB per message) in PDF, Word, Excel, text or image. Files go from the browser straight to a private bucket through a single-path signed upload URL, since Vercel caps a server action body at 4.5MB; submit then checks each object exists at the right real size, so a client's claim about its own file is never trusted. Downloads are signed for 120 seconds once the firm's session or the client's token passes, and the bucket has no anon policy. Emails name the count, never the files. A daily cron clears unclaimed uploads and old threads' files.",
+      "evidence": [
+        "supabase/migrations/20261206000001_inquiry_attachments.sql",
+        "lib/directory/attachments.ts",
+        "lib/directory/attachment-server.ts",
+        "app/api/inquiry-attachments/upload-url/route.ts",
+        "app/api/inquiry-attachments/[id]/route.ts",
+        "components/directory/ChamberInquiryForm.tsx"
+      ]
+    },
+    {
       "id": "CH-090",
       "date": "2026-12-06",
       "type": "added",
@@ -65,7 +80,7 @@
       ]
     },
     {
-      "id": "CH-087",
+      "id": "CH-093",
       "date": "2026-12-05",
       "type": "added",
       "title": "Firms can upload a logo",
@@ -78,7 +93,7 @@
       ]
     },
     {
-      "id": "CH-086",
+      "id": "CH-094",
       "date": "2026-12-05",
       "type": "fixed",
       "title": "Firm page hero cut the logo in half",
@@ -1013,7 +1028,7 @@
       ]
     },
     {
-      "id": "CH-076",
+      "id": "CH-095",
       "date": "2026-11-21",
       "type": "fixed",
       "title": "Draft firm pages render with noindex instead of 404",
@@ -1025,7 +1040,7 @@
       ]
     },
     {
-      "id": "CH-077",
+      "id": "CH-096",
       "date": "2026-11-21",
       "type": "fixed",
       "title": "Specialty taxonomy had drifted from the database",
@@ -1118,7 +1133,7 @@
       ]
     },
     {
-      "id": "CH-084",
+      "id": "CH-097",
       "date": "2026-12-05",
       "type": "changed",
       "title": "preview.lawyard.org serves the main site, not only the directory",
@@ -1129,7 +1144,7 @@
       ]
     },
     {
-      "id": "CH-088",
+      "id": "CH-098",
       "date": "2026-12-06",
       "type": "added",
       "title": "Published law firms appear in search",
@@ -1141,7 +1156,7 @@
       ]
     },
     {
-      "id": "CH-089",
+      "id": "CH-099",
       "date": "2026-12-06",
       "type": "fixed",
       "title": "The search sidebar was unreadable and half of it did nothing",
@@ -1152,7 +1167,7 @@
       ]
     },
     {
-      "id": "CH-090",
+      "id": "CH-100",
       "date": "2026-12-06",
       "type": "fixed",
       "title": "`text-accent` was white on white",

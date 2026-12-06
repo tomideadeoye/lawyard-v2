@@ -199,6 +199,14 @@
       "detail": "Firms could publish, but not be found"
     },
     {
+      "id": "CH-092",
+      "type": "change",
+      "label": "Clients can attach documents to a firm inquiry",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "CH-090",
       "type": "change",
       "label": "docs/SCHEMA.md is generated from the database",
@@ -234,6 +242,22 @@
       "id": "CH-086",
       "type": "change",
       "label": "My Account pointed at /signin, a route that never existed",
+      "date": "2026-12-05",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
+      "id": "CH-093",
+      "type": "change",
+      "label": "Firms can upload a logo",
+      "date": "2026-12-05",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-094",
+      "type": "change",
+      "label": "Firm page hero cut the logo in half",
       "date": "2026-12-05",
       "detail": "fixed",
       "status": "fixed"
@@ -871,6 +895,22 @@
       "status": "fixed"
     },
     {
+      "id": "CH-095",
+      "type": "change",
+      "label": "Draft firm pages render with noindex instead of 404",
+      "date": "2026-11-21",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
+      "id": "CH-096",
+      "type": "change",
+      "label": "Specialty taxonomy had drifted from the database",
+      "date": "2026-11-21",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-078",
       "type": "change",
       "label": "A firm page exists on its details; indexation is a separate bar",
@@ -915,6 +955,38 @@
       "type": "change",
       "label": "Lawyer pages had no metadata, and no readable practice areas",
       "date": "2026-11-25",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
+      "id": "CH-097",
+      "type": "change",
+      "label": "preview.lawyard.org serves the main site, not only the directory",
+      "date": "2026-12-05",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
+      "id": "CH-098",
+      "type": "change",
+      "label": "Published law firms appear in search",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-099",
+      "type": "change",
+      "label": "The search sidebar was unreadable and half of it did nothing",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
+      "id": "CH-100",
+      "type": "change",
+      "label": "`text-accent` was white on white",
+      "date": "2026-12-06",
       "detail": "fixed",
       "status": "fixed"
     },
@@ -1672,6 +1744,11 @@
   ],
   "edges": [
     {
+      "from": "CH-092",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-090",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1707,22 +1784,22 @@
       "kind": "logged-in"
     },
     {
-      "from": "CH-087",
+      "from": "CH-093",
       "to": "S-2026-12-05-01",
       "kind": "logged-in"
     },
     {
-      "from": "CH-087",
+      "from": "CH-093",
       "to": "S-2026-12-05-02",
       "kind": "logged-in"
     },
     {
-      "from": "CH-086",
+      "from": "CH-094",
       "to": "S-2026-12-05-01",
       "kind": "logged-in"
     },
     {
-      "from": "CH-086",
+      "from": "CH-094",
       "to": "S-2026-12-05-02",
       "kind": "logged-in"
     },
@@ -2547,22 +2624,22 @@
       "kind": "logged-in"
     },
     {
-      "from": "CH-076",
+      "from": "CH-095",
       "to": "S-2026-11-21-17",
       "kind": "logged-in"
     },
     {
-      "from": "CH-076",
+      "from": "CH-095",
       "to": "S-2026-11-21-18",
       "kind": "logged-in"
     },
     {
-      "from": "CH-077",
+      "from": "CH-096",
       "to": "S-2026-11-21-17",
       "kind": "logged-in"
     },
     {
-      "from": "CH-077",
+      "from": "CH-096",
       "to": "S-2026-11-21-18",
       "kind": "logged-in"
     },
@@ -2637,27 +2714,27 @@
       "kind": "logged-in"
     },
     {
-      "from": "CH-084",
+      "from": "CH-097",
       "to": "S-2026-12-05-01",
       "kind": "logged-in"
     },
     {
-      "from": "CH-084",
+      "from": "CH-097",
       "to": "S-2026-12-05-02",
       "kind": "logged-in"
     },
     {
-      "from": "CH-088",
+      "from": "CH-098",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
     },
     {
-      "from": "CH-089",
+      "from": "CH-099",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
     },
     {
-      "from": "CH-090",
+      "from": "CH-100",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
     },
