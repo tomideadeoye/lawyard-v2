@@ -9,6 +9,10 @@ const nextConfig = {
       // receives traffic, so send it to the archive rather than a 404.
       { source: '/category/sports-law', destination: '/insights', permanent: true },
       { source: '/category/sports-law/:path*', destination: '/insights', permanent: true },
+      // The "Knowledge Base" index was an empty second help centre. Published
+      // articles already have an index; only the article reader remains at
+      // /knowledge/[slug], so the exact path redirects and the wildcard does not.
+      { source: '/knowledge', destination: '/insights', permanent: true },
     ];
   },
   images: {

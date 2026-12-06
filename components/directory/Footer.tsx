@@ -74,7 +74,6 @@ export default function Footer() {
     { name: "Legislations", href: "/legislations" },
     { name: "Privacy Policy", href: "/privacy" },
     { name: "Terms & Conditions", href: "/terms" },
-    { name: "Knowledge Base", href: "/knowledge" },
   ];
 
   const specialtyLinks = FOOTER_SPECIALTIES.map(name => {

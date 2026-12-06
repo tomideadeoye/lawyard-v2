@@ -1533,6 +1533,12 @@
       "status": "shipped"
     },
     {
+      "id": "F-64",
+      "type": "feature",
+      "label": "Help centre with real article URLs",
+      "status": "shipped"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",

@@ -167,10 +167,9 @@
       "status": "fixed",
       "impact": "`/insights?category=*` and `/category/*` returned 404/empty because PostgREST rejected `category=eq.news` with \"malformed array literal\". Corporate Posts were invisible for the same reason.",
       "evidence": [
-        "lib/api/articles.ts",
-        "app/directory/knowledge/category/[id]/page.tsx"
+        "lib/api/articles.ts"
       ],
-      "fix": "Added `categoryCandidates()` and switched category filtering to `.overlaps()`; still used by the directory knowledge pages. The news front end that surfaced the bug was removed when the site split.",
+      "fix": "Added `categoryCandidates()` and switched filtering to `.overlaps()`. `lib/api/articles.ts` still owns the helper; the news front end that surfaced the bug, and the empty directory category page, were both retired.",
       "features": []
     },
     {
