@@ -188,7 +188,7 @@ that actually appear, not a general-purpose CMS.
 | 12 | Admin editor for site copy | Us | — | not started |
 | 13 | Podcast/TV split and working previews | Us | — | not started |
 | 14 | Seed five supporting firms, then send login details | Us | Tomide's approval | not started |
-| 15 | Send the shared Google Doc: pricing, tiers, copy, open questions, split by who answers | Tomide | — | due now |
+| 15 | Send the shared Google Doc: pricing, tiers, copy, open questions, split by who answers | Tomide | Tobi's answers | sheet built and shared 2026-12-06 |
 | 16 | Lawyer plans rebuilt: Basic $50 / Premium $100 yearly, naira equivalent (D26) | Us | Tobi's naira figure | built; naira price pending |
 | 17 | Pay before account completion; Premium-only direct contact | Us | 16 | contact gate built; pay-first onboarding pending |
 | 18 | Remove the service-request booking fee (D25) | Us | — | built |
