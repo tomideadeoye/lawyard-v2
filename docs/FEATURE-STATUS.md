@@ -70,6 +70,7 @@
 | Regulatory Updates category | `app/(main)/page.tsx` · `app/(main)/insights/page.tsx` · `app/(main)/category/[slug]/page.tsx` · `components/Header.tsx` · `components/Footer.tsx` · `next.config.js` — Leads the homepage when it has copy, appears first in the Insights tabs and in navigation, and has an empty state. The retired Sports Law URL 301s to /insights. |
 | Practice-area experience and ranking | `supabase/migrations/20261206000006_specialty_experience.sql` · `components/directory/forms/LawyerForm.tsx` · `lib/directory/api.ts` — Up to three areas, each with years and an overview; search ranks by years in the matched area. Older rows have no years and rank below stated ones. |
 | Premium contact gate | `lib/directory/publishing.ts` · `app/directory/actions/inquiries.ts` · `app/directory/actions/service-requests.ts` · `app/directory/lawyer/[id]/page.tsx` — Basic profiles are discoverable but cannot be messaged; the forms are withheld and both server actions refuse. Legacy paid tiers keep their entitlement. |
+| First-visit directory tour | `components/directory/DirectoryTour.tsx` · `components/directory/tour/ProductTour.tsx` · `components/directory/tour/useTour.ts` · `app/directory/page.tsx` · `components/directory/Footer.tsx` — Spotlight walkthrough over the home page: search, audience tabs, the three listing paths and the add-listing CTA. Shows once per browser; the footer link replays it via /?tour=1. Steps whose target is missing, hidden or taller than 72% of the viewport are skipped, so mobile runs three steps. |
 
 ## 2. Partial 🟡
 

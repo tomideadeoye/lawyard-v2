@@ -758,6 +758,20 @@
       "defects": [
         "D26"
       ]
+    },
+    {
+      "id": "F-63",
+      "name": "First-visit directory tour",
+      "status": "shipped",
+      "area": "directory",
+      "evidence": [
+        "components/directory/DirectoryTour.tsx",
+        "components/directory/tour/ProductTour.tsx",
+        "components/directory/tour/useTour.ts",
+        "app/directory/page.tsx",
+        "components/directory/Footer.tsx"
+      ],
+      "note": "Spotlight walkthrough over the home page: search, audience tabs, the three listing paths and the add-listing CTA. Shows once per browser; the footer link replays it via /?tour=1. Steps whose target is missing, hidden or taller than 72% of the viewport are skipped, so mobile runs three steps."
     }
   ],
   "launch_checklist": [
