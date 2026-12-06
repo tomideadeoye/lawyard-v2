@@ -5,7 +5,13 @@
  * nor empty ("{}"), which render as a broken image icon. Every surface that
  * paints a cover goes through `coverUrl()` so a bad value degrades to the
  * designed placeholder instead of a broken box.
+ *
+ * Object keys for anything new are built by `lib/media-paths.ts` — this module
+ * only decides how a stored value is painted. Do not hand-write a
+ * `media.lawyard.org` path here.
  */
+export { isMediaUrl, mediaUrl } from "./media-paths";
+
 export function coverUrl(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();

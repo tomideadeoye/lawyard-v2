@@ -100,6 +100,41 @@ them.
 3. Keep the old `wp-content/uploads/**` paths answering for at least 12 months
    via a redirect rule, so external backlinks and social embeds do not rot.
 
+### Path convention and the pilot, done 2026-12-06
+
+`lib/media-paths.ts` is the only place a key is built; it validates the owner id
+and the content hash and is covered by `lib/media-paths.test.ts`.
+`docs/ARCHITECTURE.md` documents the convention and `lib/images.ts` re-exports
+the URL helpers so no rendering code hand-writes a path. `next.config.js`
+`images.remotePatterns` now allows `media.lawyard.org`, so a cover can use
+`next/image` the day it moves.
+
+The three ad creatives were the pilot — smallest set, live revenue, and they
+break first. Each pair of rows that shared an image now shares the same content
+hash, so the duplicate is visible in the path:
+
+| Slot | Key | Size |
+|---|---|---|
+| `article-after` | `ads/da31a6c8-…/creative-f439e7aa…webp` | 499×620, 55 KB |
+| `article-before` | `ads/bac8d88b-…/creative-f439e7aa…webp` | 499×620, 55 KB |
+| `footer-banner` | `ads/70777982-…/creative-8ee4f594…webp` | 1024×127, 6 KB |
+
+- Source JPEG → WebP at q82; intrinsic dimensions preserved in `image_width` /
+  `image_height`, so no layout shift.
+- Verified: each URL returns `200 image/webp` from `media.lawyard.org`, and
+  `select count(*) from ad_slots where image_url like '%lawyard.org/wp-content%'`
+  is **0**.
+- Rollback — the WordPress originals are still live; re-point `image_url` by id
+  if a creative looks wrong:
+
+  ```
+  da31a6c8-49f3-4705-aafc-abd49b130ba3  https://www.lawyard.org/wp-content/uploads/2021/03/IMG-20250910-WA0025.jpg
+  bac8d88b-5be6-4cec-b250-95abd5afb8f4  https://www.lawyard.org/wp-content/uploads/2021/03/IMG-20250910-WA0025.jpg
+  70777982-8641-4435-b3d2-83b6abbfbbff  https://www.lawyard.org/wp-content/uploads/2021/03/End-Advertisement-1024x127.jpg
+  ```
+- Not done: `/admin/ads` still accepts a pasted URL, so the next creative can
+  still arrive as a hotlink. That is the remaining half of `M2.1`.
+
 A migration script should be idempotent and report counts before/after; treat any
 remaining `www.lawyard.org` image reference as a release blocker:
 

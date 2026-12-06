@@ -43,6 +43,40 @@ Assumptions this rests on: the only writer of `articles.content` is the Tiptap e
 - Delivery is counted first-party: clicks through `/ads/click/[id]` (counted server-side, destination re-validated), impressions through a viewport beacon to `/api/ads/impression`. Both write to `ad_events` as a daily rollup via `record_ad_event`.
 - AdSense stays authorised through `public/ads.txt` but is not wired into a page; see `docs/OPERATIONS.md` §1 for the decision.
 
+## Media storage and path convention
+
+Public media lives in one **Cloudflare R2 bucket** (`media-lawyard`, region WEUR)
+served at **`https://media.lawyard.org`** through a proxied Cloudflare record.
+Paid and entitlement-gated files do **not** go here — they stay in Supabase
+private buckets and are handed out as short-lived signed URLs.
+
+The convention is code, not prose: `lib/media-paths.ts` is the only place that
+builds a key, and it validates its inputs. `lib/images.ts` re-exports the URL
+helpers so rendering code never hand-writes a path.
+
+| What | Key | Notes |
+|---|---|---|
+| Article cover, wide | `articles/<slug>/hero-1600.webp` | fixed width in the name |
+| Article cover, card | `articles/<slug>/card-800.webp` | |
+| Article cover, thumb | `articles/<slug>/thumb-400.webp` | |
+| Image inside the body | `articles/<slug>/inline-<sha1>.webp` | content-addressed |
+| Ad creative | `ads/<ad-id>/creative-<sha1>.webp` | keyed by slot |
+| Profile avatar | `profiles/<user-id>/avatar-320.webp` | one per user |
+| Firm gallery | `firms/<firm-id>/gallery-<sha1>.webp` | many per firm |
+
+Rules that are cheap to follow now and expensive to break later:
+
+- **Never a bare UUID as a filename.** The owner is in the directory name and the
+  content hash is in the file name, so an object can be traced to its row and a
+  duplicate recognised without downloading it.
+- **The extension describes the bytes.** New writes are WebP. The WordPress-era
+  `.jpg` keys under `/wp-content/uploads` are read-only leftovers.
+- **Do not reuse a slug for a different article.** Renaming orphans objects
+  harmlessly; reusing one makes the old cover serve for a new story.
+- **Dimensions travel with the row.** `ad_slots.image_width` / `image_height` and
+  the `hero/card/thumb` widths exist so a page reserves space and does not shift
+  as images land.
+
 ## Auth Flow
 **4-hop Delayed Auth Chain** preserves user journey through signup:
 1. `/directory/add-listing` → `/directory/signup?redirect=...&category=X`

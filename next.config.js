@@ -21,6 +21,12 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'jayjejqjswxtksvwoqxp.supabase.co',
       },
+      // Public media origin (PD-025). Adding it before the migration means no
+      // image has to fall back to a plain <img> when the covers move.
+      {
+        protocol: 'https',
+        hostname: 'media.lawyard.org',
+      },
     ],
   },
   ...(process.env.NODE_ENV === 'development' && {
