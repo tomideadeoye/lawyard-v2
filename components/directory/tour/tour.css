@@ -1,0 +1,209 @@
+/**
+ * Product tour — styles
+ *
+ * Self-contained: import once alongside the tour components and theme via the
+ * --mlt-* variables. Namespaced with `mlt-` to avoid collisions.
+ */
+
+:root {
+  --mlt-accent: #ff3f3f;
+  --mlt-blocked: #e0b25a;
+  --mlt-surface: #101010;
+  --mlt-surface-2: #0d0d0d;
+  --mlt-border: rgba(255, 255, 255, 0.16);
+  --mlt-muted: #8b93a7;
+  --mlt-ink: #f2f2f2;
+  --mlt-scrim: rgba(0, 0, 0, 0.72);
+}
+
+/* ── Hover guidance ─────────────────────────────────────── */
+.mlt-guide-tip {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  background: var(--mlt-surface-2);
+  border: 1px solid var(--mlt-border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  box-shadow: 0 14px 44px -18px #000;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 260px;
+  animation: mlt-guide-in 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mlt-guide-tip__what {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mlt-muted);
+}
+
+.mlt-guide-tip__next {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mlt-accent);
+}
+
+.mlt-guide-tip__next.is-blocked {
+  color: var(--mlt-blocked);
+}
+
+.mlt-guide-spotlight {
+  outline: 2px solid var(--mlt-accent);
+  outline-offset: 3px;
+  animation: mlt-guide-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes mlt-guide-in {
+  from { opacity: 0; transform: translateY(5px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mlt-guide-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 63, 63, 0.45); }
+  50% { box-shadow: 0 0 0 9px rgba(255, 63, 63, 0); }
+}
+
+/* ── Product tour ───────────────────────────────────────── */
+.mlt-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+}
+
+.mlt-tour__spotlight {
+  position: fixed;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px var(--mlt-scrim);
+  border: 1px solid var(--mlt-accent);
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 69;
+}
+
+.mlt-tour__card {
+  position: fixed;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background: var(--mlt-surface);
+  border: 1px solid var(--mlt-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 24px 64px -24px #000;
+  color: var(--mlt-ink);
+  z-index: 71;
+  animation: mlt-tour-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mlt-tour__count {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mlt-muted);
+}
+
+.mlt-tour__title {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 6px 0;
+  letter-spacing: -0.01em;
+}
+
+.mlt-tour__body {
+  font-size: 13.5px;
+  color: #cfcfcf;
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.mlt-tour__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mlt-tour__dots {
+  display: flex;
+  gap: 5px;
+}
+
+.mlt-tour__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3a3a3a;
+}
+
+.mlt-tour__dot.is-on {
+  background: var(--mlt-accent);
+}
+
+.mlt-tour__buttons {
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes mlt-tour-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Buttons (tour-local; host apps may override) ───────── */
+.mlt-btn {
+  font: inherit;
+  border-radius: 8px;
+  border: 1px solid var(--mlt-border);
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--mlt-ink);
+}
+
+.mlt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mlt-btn--ghost:hover:not(:disabled) {
+  border-color: var(--mlt-accent);
+}
+
+.mlt-btn--primary {
+  background: var(--mlt-accent);
+  border-color: var(--mlt-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ── Reveal ─────────────────────────────────────────────── */
+.mlt-reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mlt-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mlt-reveal,
+  .mlt-tour__spotlight,
+  .mlt-tour__card,
+  .mlt-guide-tip,
+  .mlt-guide-spotlight {
+    animation: none !important;
+    transition: none !important;
+  }
+  .mlt-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

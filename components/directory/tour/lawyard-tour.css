@@ -1,0 +1,64 @@
+/**
+ * Lawyard theming for the shared tour module.
+ *
+ * The module ships a dark editorial palette; the directory is warm neutral with
+ * a gold interactive accent (--accent: #a16207). Everything is scoped to
+ * `.lawyard-tour` so the module's defaults stay untouched and the values follow
+ * the theme tokens rather than duplicating them.
+ */
+.lawyard-tour {
+  --mlt-accent: #a16207;
+  --mlt-blocked: #b45309;
+  --mlt-surface: #fffdf9;
+  --mlt-surface-2: #fffdf9;
+  --mlt-border: rgba(28, 25, 23, 0.14);
+  --mlt-muted: #7c7469;
+  --mlt-ink: #1c1917;
+  --mlt-scrim: rgba(20, 16, 12, 0.55);
+}
+
+.lawyard-tour .mlt-tour__card {
+  box-shadow: 0 24px 64px -28px rgba(28, 25, 23, 0.45);
+}
+
+.lawyard-tour .mlt-tour__body {
+  color: #57534e;
+}
+
+.lawyard-tour .mlt-tour__dot {
+  background: #e7e5e4;
+}
+
+.lawyard-tour .mlt-btn {
+  color: #1c1917;
+  border-color: rgba(28, 25, 23, 0.18);
+}
+
+.lawyard-tour .mlt-btn--primary {
+  color: #fffdfa;
+  border-color: var(--mlt-accent);
+}
+
+.dark .lawyard-tour {
+  --mlt-accent: #e0b84c;
+  --mlt-blocked: #e0b25a;
+  --mlt-surface: #171412;
+  --mlt-surface-2: #12100e;
+  --mlt-border: rgba(255, 255, 255, 0.16);
+  --mlt-muted: #a8a093;
+  --mlt-ink: #f5f2ee;
+  --mlt-scrim: rgba(0, 0, 0, 0.66);
+}
+
+.dark .lawyard-tour .mlt-tour__body {
+  color: #cfc9c0;
+}
+
+.dark .lawyard-tour .mlt-tour__dot {
+  background: #3f3a34;
+}
+
+.dark .lawyard-tour .mlt-btn {
+  color: #f5f2ee;
+  border-color: rgba(255, 255, 255, 0.16);
+}

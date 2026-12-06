@@ -65,6 +65,7 @@ export default function Footer() {
 
   const importantLinks = [
     { name: "How It Works", href: "/about" },
+    { name: "Take the Tour", href: "/?tour=1", tour: true },
     { name: "Legal Insights", href: "/insights" },
     { name: "Add Listing", href: "/add-listing" },
     { name: "User Dashboard", href: "/dashboard" },
@@ -121,6 +122,17 @@ export default function Footer() {
           </h4>
           <div className="grid grid-cols-1 gap-2.5 text-xs font-semibold">
             {importantLinks.map(link => (
+              // The tour is an action, not a page: a full load guarantees a
+              // fresh mount, so it replays even after it has been dismissed.
+              link.tour === true ? (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  className="no-underline text-muted-foreground hover:text-primary transition-colors py-0.5"
+                >
+                  {link.name}
+                </a>
+              ) : (
               <Link 
                 key={link.name} 
                 href={link.href} 
@@ -128,6 +140,7 @@ export default function Footer() {
               >
                 {link.name}
               </Link>
+              )
             ))}
           </div>
         </div>

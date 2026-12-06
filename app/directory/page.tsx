@@ -81,7 +81,7 @@ export default async function Home() {
           </p>
 
           {/* Search Tabs */}
-          <div className="flex items-center justify-center gap-8 md:gap-12 mt-2">
+          <div data-tour="audience" className="flex items-center justify-center gap-8 md:gap-12 mt-2">
             <Link
               href="/search?type=chambers"
               className="group flex flex-col items-center gap-2 text-white/80 hover:text-white transition-all"
@@ -125,7 +125,7 @@ export default async function Home() {
           </div>
 
           {/* Hero Search Bar */}
-          <div className="w-full max-w-4xl mt-2">
+          <div className="w-full max-w-4xl mt-2" data-tour="search">
             <HeroSearchBar specialties={specialties} />
           </div>
 
@@ -286,7 +286,7 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div data-tour="how" className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="group p-8 rounded-xl bg-card border border-border/60 shadow-sm hover:border-accent/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
               <div className="w-14 h-14 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
                 <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -340,6 +340,7 @@ export default async function Home() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-5 pt-6">
             <Link
               href="/add-listing"
+              data-tour="add-listing"
               className="inline-flex items-center gap-2 bg-accent text-accent-foreground px-8 py-4 rounded-xl font-bold text-base hover:bg-accent/90 transition-all shadow-xl hover:shadow-accent/20 hover:-translate-y-0.5"
             >
               Add Your Listing

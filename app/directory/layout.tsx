@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { Suspense } from "react"
 import { TERMS } from "@/lib/constants"
 
 export const metadata: Metadata = {
@@ -13,6 +14,9 @@ export const metadata: Metadata = {
 
 import Header from "@/components/directory/Header";
 import FooterWrapper from "@/components/directory/dashboard/FooterWrapper";
+import DirectoryTour from "@/components/directory/DirectoryTour";
+import "@/components/directory/tour/tour.css";
+import "@/components/directory/tour/lawyard-tour.css";
 
 export default function DirectoryLayout({
   children,
@@ -23,6 +27,9 @@ export default function DirectoryLayout({
     <div className="flex flex-col min-h-screen w-full">
       <Header />
       <main className="flex-1 w-full">{children}</main>
+      <Suspense fallback={null}>
+        <DirectoryTour />
+      </Suspense>
       <FooterWrapper />
     </div>
   );
