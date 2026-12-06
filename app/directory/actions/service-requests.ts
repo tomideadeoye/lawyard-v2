@@ -1,22 +1,8 @@
 'use server'
 
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server'
-import { initializeTransaction } from '@/lib/api/paystack'
-import { generatePaymentReference, getSiteUrl } from '@/lib/utils/payment'
 import { revalidatePath } from 'next/cache'
-
-const BOOKING_FEE_FALLBACK = 5000
-
-async function getBookingFee(): Promise<number> {
-  const supabase = await createClient()
-  const { data } = await supabase
-    .from('app_settings')
-    .select('value')
-    .eq('key', 'booking_fee')
-    .maybeSingle()
-  const n = Number(data?.value)
-  return Number.isFinite(n) && n > 0 ? n : BOOKING_FEE_FALLBACK
-}
+import { canBeContacted } from '@/lib/directory/publishing'
 
 export interface ServiceRequestInput {
   lawyerId: string
@@ -31,8 +17,11 @@ export interface ServiceRequestInput {
 }
 
 /**
- * C14 + C15: create a structured service request and start the booking-fee
- * checkout. The request stays `pending_payment` until Paystack confirms.
+ * Create a structured service request.
+ *
+ * There is no fee. Lawyard is discovery only: holding a client's money to pass
+ * a brief to a lawyer would make the platform an intermediary between them, and
+ * the December review ruled that out. The request goes straight to `requested`.
  */
 export async function createServiceRequest(input: ServiceRequestInput) {
   const supabase = await createClient()
@@ -46,8 +35,15 @@ export async function createServiceRequest(input: ServiceRequestInput) {
     return { error: 'You cannot request a service from your own listing' }
   }
 
-  const fee = await getBookingFee()
-  const reference = generatePaymentReference('LWY')
+  const { data: owner } = await supabase
+    .from('profiles')
+    .select('subscription_tier')
+    .eq('id', input.lawyerId)
+    .maybeSingle()
+
+  if (!canBeContacted(owner?.subscription_tier)) {
+    return { error: 'This lawyer is on the Basic listing, which does not include direct contact.' }
+  }
 
   const sbAdmin = createServiceRoleClient()
   const { data: request, error: insertError } = await sbAdmin
@@ -63,9 +59,7 @@ export async function createServiceRequest(input: ServiceRequestInput) {
       budget: input.budget || null,
       preferred_date: input.preferredDate || null,
       message: input.message || null,
-      booking_fee: fee,
-      status: 'pending_payment',
-      payment_reference: reference,
+      status: 'requested',
     })
     .select('id')
     .single()
@@ -74,43 +68,14 @@ export async function createServiceRequest(input: ServiceRequestInput) {
     return { error: insertError?.message || 'Could not create the service request' }
   }
 
-  const init = await initializeTransaction({
-    email: user.email!,
-    amount: fee,
-    reference,
-    currency: 'NGN',
-    callback_url: `${getSiteUrl()}/lawyer/${input.lawyerId}?service_request=completed`,
-    metadata: {
-      type: 'service_request',
-      user_id: user.id,
-      service_request_id: request.id,
-      lawyer_id: input.lawyerId,
-    },
-  })
-
-  if (!init.status || !init.data) {
-    return { error: init.message || 'Failed to initialize payment' }
-  }
-
-  await sbAdmin.from('transactions').insert({
-    user_id: user.id,
-    reference,
-    amount: fee,
-    currency: 'NGN',
-    plan_name: 'Service Request',
-    plan_role: 'client',
-    status: 'pending',
-    metadata: {
-      authorization_url: init.data.authorization_url,
-      type: 'service_request',
-      service_request_id: request.id,
-    },
-  })
-
-  return { authorization_url: init.data.authorization_url, reference }
+  revalidatePath('/directory/dashboard/bookings')
+  return { ok: true, id: request.id }
 }
 
-/** Confirm a paid service request (called from webhook / verify). Idempotent. */
+/**
+ * Confirm a legacy paid request. New requests carry no fee, but rows created
+ * before the fee was removed still resolve through the verify path.
+ */
 export async function confirmServiceRequest(reference: string) {
   const sbAdmin = createServiceRoleClient()
   const { data: req } = await sbAdmin
@@ -125,10 +90,6 @@ export async function confirmServiceRequest(reference: string) {
     .from('service_requests')
     .update({ status: 'requested', updated_at: new Date().toISOString() })
     .eq('id', req.id)
-}
-
-export async function getBookingFeeAmount() {
-  return getBookingFee()
 }
 
 export async function getServiceRequestsForLawyer() {

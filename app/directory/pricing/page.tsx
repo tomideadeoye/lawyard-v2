@@ -25,142 +25,38 @@ type FirmSeats = { chamberId: string; seatLimit: number; seatsUsed: number }
 const FALLBACK_PLANS: Record<string, any[]> = {
   lawyer: [
     {
-      name: "Premium (Package)",
-      price: formatNGN(20),
-      period: "/ 365 days",
+      name: "Basic",
+      price: "",
+      priceUsd: 50,
+      period: "/ year",
       recommended: false,
-      desc: `Best for a group of established ${TERMS.lawyer.lowerPlural} seeking the best online visibility.`,
+      desc: "A complete, findable profile: practice areas with experience, an intro video, images and a claimable badge. Direct contact is part of Premium.",
       features: [
-        { name: "15 Featured Listings", included: true },
-        { name: "Website", included: true },
-        { name: "Social Profile Links", included: true },
-        { name: "Introductory Video", included: true },
-        { name: "Pricing", included: true },
-        { name: "Select Images (Maximum of 6)", included: true },
-        { name: "Link Directory (Maximum of 5)", included: true },
-        { name: "Contact Owner", included: true },
-        { name: "Allow Customer Review", included: true },
-        { name: "Claim Badge Included", included: true },
-        { name: "Booking Included", included: true },
-        { name: "Live Chat Included", included: true }
+        { name: "Three practice areas with years and work overview", included: true },
+        { name: "Introductory video", included: true },
+        { name: "Profile images", included: true },
+        { name: "Claimable verified badge", included: true },
+        { name: "Direct contact through Lawyard", included: false },
+        { name: "Website and social profile links", included: false },
+        { name: "Featured placement", included: false }
       ]
     },
     {
-      name: "Premium (Single)",
-      price: formatNGN(2),
-      period: "/ 365 days",
+      name: "Premium",
+      price: "",
+      priceUsd: 100,
+      period: "/ year",
       recommended: true,
-      desc: `Best for established ${TERMS.lawyer.lowerPlural} seeking the best online visibility.`,
+      desc: "Everything in Basic, plus direct contact, links to your website and social profiles, and featured placement.",
       features: [
-        { name: "Listing as featured", included: true },
-        { name: "Website", included: true },
-        { name: "Social Profile Links", included: true },
-        { name: "Introductory Video", included: true },
-        { name: "Pricing", included: true },
-        { name: "Select Images (Maximum of 6)", included: true },
-        { name: "Link Directory (Maximum of 5)", included: true },
-        { name: "Contact Owner", included: true },
-        { name: "Allow Customer Review", included: true },
-        { name: "Claim Badge Included", included: true },
-        { name: "Booking Included", included: true },
-        { name: "Live Chat Included", included: true }
+        { name: "Three practice areas with years and work overview", included: true },
+        { name: "Introductory video", included: true },
+        { name: "Profile images", included: true },
+        { name: "Claimable verified badge", included: true },
+        { name: "Direct contact through Lawyard", included: true },
+        { name: "Website and social profile links", included: true },
+        { name: "Featured placement", included: true }
       ]
-    },
-    {
-      name: "Free",
-      price: formatNGN(0),
-      period: "/ Lifetime",
-      recommended: false,
-      desc: `Plan for a ${TERMS.lawyer.lower} just getting started with achieving online visibility`,
-      features: [
-        { name: "Listing as featured", included: false },
-        { name: "Website", included: false },
-        { name: "Social Profile Links", included: false },
-        { name: "Introductory Video", included: true },
-        { name: "Pricing", included: false },
-        { name: "Select Images (Maximum of 3)", included: true },
-        { name: "Link Directory", included: false },
-        { name: "Contact Owner", included: true },
-        { name: "Allow Customer Review", included: false },
-        { name: "Claim Badge Included", included: true },
-        { name: "Booking Included", included: false },
-        { name: "Live Chat Included", included: false }
-      ]
-    },
-    {
-      name: "Silver",
-      price: formatNGN(0),
-      period: "",
-      recommended: false,
-      comingSoon: true,
-      desc: "Silver tier — contents & pricing to be confirmed.",
-      features: []
-    }
-  ],
-  client: [
-    {
-      name: "Premium (Single)",
-      price: formatNGN(1),
-      period: "/ 90 days",
-      recommended: true,
-      desc: `Best for ${TERMS.client.lowerPlural} actively in need of a ${TERMS.lawyer.lower}.`,
-      features: [
-        { name: "Listing as featured", included: true },
-        { name: "Deadline Date", included: true },
-        { name: "URL", included: true },
-        { name: "Phone number", included: true },
-        { name: "FAQs", included: true },
-        { name: "Relevant images (Maximum of 6)", included: true },
-        { name: "Contact Owner", included: true },
-        { name: "Claim Badge Included", included: true },
-        { name: "Live Chat Included", included: true }
-      ]
-    },
-    {
-      name: "Premium (Package)",
-      price: formatNGN(3),
-      period: "/ 90 days",
-      recommended: false,
-      desc: `Best for ${TERMS.client.lowerPlural} actively in need of a ${TERMS.lawyer.lower}.`,
-      features: [
-        { name: "Regular Listings", included: false },
-        { name: "5 Featured Listings", included: true },
-        { name: "Deadline Date", included: true },
-        { name: "URL", included: true },
-        { name: "Phone number", included: true },
-        { name: "FAQs", included: true },
-        { name: "Relevant images (Maximum of 6)", included: true },
-        { name: "Contact Owner", included: true },
-        { name: "Claim Badge Included", included: true },
-        { name: "Live Chat Included", included: true }
-      ]
-    },
-    {
-      name: "Free",
-      price: formatNGN(0),
-      period: "/ 90 days",
-      recommended: false,
-      desc: `Best for a ${TERMS.client.lower} routinely looking for a ${TERMS.lawyer.lower}.`,
-      features: [
-        { name: "Listing as featured", included: false },
-        { name: "Deadline Date", included: false },
-        { name: "URL", included: false },
-        { name: "Phone number", included: false },
-        { name: "FAQs", included: false },
-        { name: "Relevant images (Maximum of 3)", included: true },
-        { name: "Contact Owner", included: true },
-        { name: "Claim Badge Included", included: false },
-        { name: "Live Chat Included", included: false }
-      ]
-    },
-    {
-      name: "Silver",
-      price: formatNGN(0),
-      period: "",
-      recommended: false,
-      comingSoon: true,
-      desc: "Silver tier — contents & pricing to be confirmed.",
-      features: []
     }
   ],
   chamber: [
@@ -222,24 +118,28 @@ const FALLBACK_PLANS: Record<string, any[]> = {
   ]
 };
 
-function Price({ price, period, name, role }: { price: string; period: string; name: string; role?: string }) {
+function Price({ price, usd, pending, period, name, role }: { price: string; usd?: number | null; pending?: boolean; period: string; name: string; role?: string }) {
   const amount = parseAmount(price)
   const subtext =
-    role === 'chamber'
+    pending
+      ? 'Naira price pending'
+      : role === 'chamber'
       ? amount === 0
         ? 'Owner seat included'
         : 'Per seat / year'
-      : name.toLowerCase().includes('package')
-        ? 'Per package'
-        : 'Per listing'
+      : usd
+        ? 'Per year'
+        : name.toLowerCase().includes('package')
+          ? 'Per package'
+          : 'Per listing'
   // The price is the decision number on the page: biggest weight, quietest colour.
   // Everything around it (currency, period, unit) is muted so the figure lands first.
   return (
     <div className="flex flex-col items-center gap-2">
       <div className="flex items-baseline justify-center gap-1">
-        <span className="text-lg font-medium text-muted-foreground">{CURRENCY.symbol}</span>
+        <span className="text-lg font-medium text-muted-foreground">{usd ? '$' : CURRENCY.symbol}</span>
         <span className="text-[2.75rem] font-semibold leading-none tracking-tight tabular-nums text-stone-900 dark:text-neutral-50">
-          {amount.toLocaleString(CURRENCY.locale)}
+          {usd ? usd.toLocaleString('en-US') : amount.toLocaleString(CURRENCY.locale)}
         </span>
         {period && (
           <span className="text-xs font-medium text-muted-foreground">{period}</span>
@@ -260,7 +160,9 @@ const PRICE_PLACEHOLDER_FLOOR = 1000
 
 function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any; role: string; collapseFrom?: 'sm' | 'lg'; firm?: FirmSeats | null; memberFirm?: { name: string; chamberId: string } | null }) {
   const amount = parseAmount(tier.price)
-  const priceUnset = amount > 0 && amount < PRICE_PLACEHOLDER_FLOOR
+  const priceUsd = typeof tier.priceUsd === 'number' && tier.priceUsd > 0 ? tier.priceUsd : null
+  const priceUnset =
+    Boolean(tier.pricePending) || (amount > 0 && amount < PRICE_PLACEHOLDER_FLOOR) || (priceUsd != null && amount <= 0)
   const isPaid = amount > 0 && !priceUnset
 
   // The action sits directly under the positioning line, before the feature list —
@@ -363,10 +265,10 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any
         <div className="flex h-[4.75rem] items-center justify-center">
           {tier.comingSoon ? (
             <span className="text-xl font-semibold tracking-tight text-stone-500 dark:text-neutral-400">Coming soon</span>
-          ) : priceUnset ? (
+          ) : priceUnset && !priceUsd ? (
             <span className="text-xl font-semibold tracking-tight text-stone-500 dark:text-neutral-400">Pricing under review</span>
           ) : (
-            <Price price={tier.price} period={tier.period} name={tier.name} role={role} />
+            <Price price={tier.price} usd={priceUsd} pending={priceUnset} period={tier.period} name={tier.name} role={role} />
           )}
         </div>
 
@@ -521,6 +423,8 @@ export default async function PricingPage() {
                       ...fallbackPlan,
                       id: dbPlan.id,
                       price: dbPlan.price,
+                      priceUsd: dbPlan.priceUsd ?? fallbackPlan.priceUsd,
+                      pricePending: dbPlan.pricePending ?? false,
                       period: dbPlan.period,
                       recommended: dbPlan.recommended ?? fallbackPlan.recommended,
                     };

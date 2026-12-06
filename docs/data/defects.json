@@ -349,38 +349,38 @@
       "id": "D25",
       "title": "Service requests charge a booking fee, which is client intermediation",
       "severity": "high",
-      "status": "open",
+      "status": "fixed",
       "impact": "The booking flow takes money from a client to connect them to a lawyer. Tobi ruled the platform discovery-only; Nigerian ethics forbid an intermediary between lawyer and client.",
-      "fix": "Remove the fee and the checkout from service requests (keep the request itself), or retire the flow in favour of a plain inquiry.",
+      "fix": "Service requests are created as `requested` with no fee and no checkout; the form states that fees are agreed with the lawyer. Legacy pending_payment rows still verify.",
       "evidence": [
         "app/directory/actions/service-requests.ts",
-        "lib/utils/payment.ts"
+        "app/directory/lawyer/[id]/ServiceRequestForm.tsx"
       ]
     },
     {
       "id": "D26",
       "title": "Plans table cannot express the agreed $50/$100 yearly tiers",
       "severity": "high",
-      "status": "open",
+      "status": "fixed",
       "impact": "Plans are seeded from the dollar-era list and rendered as naira without conversion (D1). There is no Basic/Premium pair, no yearly term and no naira equivalent shown.",
-      "fix": "Reseed plans with Basic $50 and Premium $100 yearly, a naira price column and an explicit term; show both figures and charge in the selected currency.",
+      "fix": "Basic ($50) and Premium ($100) yearly rows with `price_usd` and `tier_key`; the naira charge stays 0 until Tobi sets it, so the page shows the dollar figure and disables checkout.",
       "evidence": [
-        "supabase/migrations/20260629000002_update_plans_data_exact.sql",
-        "lib/currency.ts",
-        "docs/data/decisions.json"
+        "supabase/migrations/20261206000007_lawyer_tiers.sql",
+        "app/directory/actions/plans.ts",
+        "app/directory/pricing/page.tsx"
       ]
     },
     {
       "id": "D27",
       "title": "Practice areas carry no years of experience or work overview",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "impact": "Ranking by years in the practice area searched is impossible: lawyer_specialties stores only a specialty id, and the form captures no per-area years or overview.",
-      "fix": "Add years and overview to lawyer_specialties, capture them in the listing form, and rank search results on the matched area.",
+      "fix": "`lawyer_specialties` stores years and an overview; the listing form captures up to three areas; search ranks by years in the matched area and the profile shows both.",
       "evidence": [
+        "supabase/migrations/20261206000006_specialty_experience.sql",
         "components/directory/forms/LawyerForm.tsx",
-        "lib/directory/api.ts",
-        "supabase/migrations/20261122000004_align_specialties.sql"
+        "lib/directory/api.ts"
       ]
     },
     {

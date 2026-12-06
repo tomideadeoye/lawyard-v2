@@ -901,6 +901,43 @@ A global platform that describes itself as Nigerian in every metadata tag tells 
 
 ---
 
+## 2026-12-06 — Discovery, not intermediation
+
+### Focus
+Three directory promises were still code contradictions: a booking fee took client money to pass a brief, practice areas could not rank by the area searched, and the plans table could not express the agreed Basic/Premium tiers with Premium-only contact.
+
+### What Changed
+- **No booking fee**: `createServiceRequest` writes `requested` directly and opens no Paystack transaction. The form says fees are agreed with the lawyer; legacy paid rows still verify.
+- **Experience per area**: `lawyer_specialties` gained years and an overview, captured for up to three areas in the listing form. Search ranks by years in the matched area; the profile shows both.
+- **Basic and Premium**: The old dollar-era plan rows are replaced by Basic $50 and Premium $100 yearly. The naira charge is unset, so the page shows the dollar figure and blocks checkout. `tier_key` drives the webhook; direct contact is Premium-only and enforced in both actions, not just the UI.
+
+### Next Steps
+1. Tobi sets the naira price for each tier
+2. Pay-first onboarding replaces the free signup path
+
+### Verification
+- Booking form has no fee and no checkout; the action returns `ok` and the row is `requested`
+- A verified profile with a free tier withheld both forms and showed the Basic note; setting premium restored them
+- A practice-area row with 7 years and an overview rendered on the profile
+- Pricing page shows $50 and $100 with "Naira price pending" and no Paystack button
+
+### Rationale
+Discovery-only is a rule, not a preference: taking a client's money to connect them to a lawyer is the intermediation the review ruled out. Ranking and contact are the two places where the product described itself differently from what it did.
+
+### Related Files
+- app/directory/actions/service-requests.ts
+- app/directory/lawyer/[id]/ServiceRequestForm.tsx
+- supabase/migrations/20261206000006_specialty_experience.sql
+- supabase/migrations/20261206000007_lawyer_tiers.sql
+- components/directory/forms/LawyerForm.tsx
+- lib/directory/api.ts
+- lib/directory/publishing.ts
+- app/directory/pricing/page.tsx
+
+> defects D25 D26 D27
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

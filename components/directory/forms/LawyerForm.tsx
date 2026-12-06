@@ -7,7 +7,6 @@ import { submitLawyerListing, type ListingFormData } from '@/app/directory/actio
 import specialtiesData from '@/data/specialties.json';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldLabel, FieldDescription } from '@/components/ui/field';
 import { FormSelect } from '@/components/ui/form-select';
 import { Textarea } from '@/components/ui/textarea';
@@ -87,11 +86,23 @@ const INITIAL_STATE: FormState = {
 
 
 
+interface PracticeAreaDraft {
+  id: string;
+  years: string;
+  overview: string;
+}
+
+const EMPTY_AREAS: PracticeAreaDraft[] = [
+  { id: '', years: '', overview: '' },
+  { id: '', years: '', overview: '' },
+  { id: '', years: '', overview: '' },
+];
+
 export default function LawyerForm() {
   const supabase = createClient();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState<FormState>(INITIAL_STATE);
-  const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
+  const [practiceAreas, setPracticeAreas] = useState<PracticeAreaDraft[]>(EMPTY_AREAS);
   const hydrated = useRef(false);
 
   const { data: existingListing, isLoading: profileLoading } = useQuery({
@@ -101,7 +112,7 @@ export default function LawyerForm() {
       if (!user) return null;
       const { data } = await supabase
         .from('lawyers')
-        .select('*, lawyer_specialties(specialty_id)')
+        .select('*, lawyer_specialties(specialty_id, years_experience, overview)')
         .eq('id', user.id)
         .maybeSingle();
       return data as Record<string, unknown> | null;
@@ -160,8 +171,23 @@ export default function LawyerForm() {
         hide_contact_form: (ls.hide_contact_form as boolean) || false,
         listing_type: (ls.listing_type as string) || 'general',
       });
-      const specs = ls.lawyer_specialties as { specialty_id: string }[] | undefined;
-      if (specs) setSelectedSpecialties(specs.map(s => s.specialty_id));
+      const specs = ls.lawyer_specialties as
+        | { specialty_id: string; years_experience: number | null; overview: string | null }[]
+        | undefined;
+      if (specs) {
+        setPracticeAreas(
+          EMPTY_AREAS.map((empty, i) => {
+            const saved = specs[i];
+            return saved
+              ? {
+                  id: saved.specialty_id,
+                  years: saved.years_experience != null ? String(saved.years_experience) : '',
+                  overview: saved.overview || '',
+                }
+              : empty;
+          })
+        );
+      }
     }
   }, [existingListing]);
 
@@ -179,20 +205,26 @@ export default function LawyerForm() {
     setForm(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleSpecialtyChange = (id: string) => {
-    setSelectedSpecialties(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-    );
+  const updateArea = (index: number, patch: Partial<PracticeAreaDraft>) => {
+    setPracticeAreas(prev => prev.map((area, i) => (i === index ? { ...area, ...patch } : area)));
   };
 
-  const buildPayload = (): ListingFormData => ({
-    ...form,
-    age: form.age ? parseInt(form.age, 10) : undefined,
-    specialties: selectedSpecialties,
-  });
+  const buildPayload = (): ListingFormData => {
+    const areas = practiceAreas.filter((area) => area.id);
+    return {
+      ...form,
+      age: form.age ? parseInt(form.age, 10) : undefined,
+      specialties: areas.map((area) => area.id),
+      practiceAreas: areas.map((area) => ({
+        id: area.id,
+        years: area.years ? parseInt(area.years, 10) : undefined,
+        overview: area.overview || undefined,
+      })),
+    };
+  };
 
   const canProceed = (): boolean => {
-    if (step === 0) return form.name.trim().length > 0;
+    if (step === 0) return form.name.trim().length > 0 && practiceAreas[0].id.length > 0;
     if (step === 4) return form.email.trim().length > 0 || form.phone.trim().length > 0;
     return true;
   };
@@ -277,16 +309,50 @@ export default function LawyerForm() {
           </Field>
 
           <Field>
-            <FieldLabel className="text-xs uppercase tracking-wider text-accent font-bold">Areas of Expertise</FieldLabel>
+            <FieldLabel className="text-xs uppercase tracking-wider text-accent font-bold">Practice Areas</FieldLabel>
             <FieldDescription className="text-xs text-muted-foreground/75 mb-2">
-              Select all that apply to your practice.
+              List up to three areas. Add the years you have practised in each and a short account of
+              the work; clients searching an area are ranked by that number, and the overview is the
+              check on it.
             </FieldDescription>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[220px] overflow-y-auto p-4 bg-muted/20 border border-border/30 rounded-lg">
-              {specialtiesData.map(s => (
-                <label key={s.id} className="flex items-center gap-2.5 text-sm cursor-pointer select-none py-1 hover:text-foreground text-muted-foreground transition-colors">
-                  <Checkbox checked={selectedSpecialties.includes(s.id)} onCheckedChange={() => handleSpecialtyChange(s.id)} />
-                  <span>{s.name}</span>
-                </label>
+            <div className="space-y-4">
+              {practiceAreas.map((area, index) => (
+                <div key={index} className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-4 bg-muted/20 border border-border/30 rounded-lg">
+                  <div className="sm:col-span-5">
+                    <FormSelect
+                      value={area.id}
+                      onChange={(e) => updateArea(index, { id: e.target.value })}
+                    >
+                      <option value="" className="bg-background">
+                        {index === 0 ? 'Select a practice area (required)' : 'Select another area'}
+                      </option>
+                      {specialtiesData.map((specialty) => (
+                        <option key={specialty.id} value={specialty.id} className="bg-background">
+                          {specialty.name}
+                        </option>
+                      ))}
+                    </FormSelect>
+                  </div>
+                  <div className="sm:col-span-3">
+                    <Input
+                      type="number"
+                      min={0}
+                      max={70}
+                      placeholder="Years"
+                      value={area.years}
+                      onChange={(e) => updateArea(index, { years: e.target.value })}
+                    />
+                  </div>
+                  <div className="sm:col-span-12">
+                    <Textarea
+                      rows={2}
+                      maxLength={600}
+                      placeholder="What you have done in this area (optional, max 600 characters)"
+                      value={area.overview}
+                      onChange={(e) => updateArea(index, { overview: e.target.value })}
+                    />
+                  </div>
+                </div>
               ))}
             </div>
           </Field>

@@ -15,6 +15,9 @@ export type Plan = {
   role: 'lawyer' | 'client' | 'chamber'
   name: string
   price: string
+  priceUsd: number | null
+  tierKey: string | null
+  pricePending: boolean
   period: string
   subtitle: string
   description: string
@@ -53,11 +56,17 @@ export const getPlans = unstable_cache(
       const role = plan.role as string
       if (!grouped[role]) grouped[role] = []
 
+      const priceUsd = plan.price_usd == null ? null : Number(plan.price_usd)
+
       grouped[role].push({
         id: plan.id,
         role: plan.role,
         name: plan.name,
         price: formatNGN(plan.price),
+        priceUsd,
+        tierKey: plan.tier_key ?? null,
+        // A dollar price without a naira figure is visible but not sellable.
+        pricePending: Boolean(priceUsd && priceUsd > 0 && Number(plan.price) <= 0),
         period: plan.period,
         subtitle: plan.subtitle || '',
         description: plan.description || '',

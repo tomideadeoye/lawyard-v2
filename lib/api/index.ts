@@ -31,6 +31,16 @@ export const LawyerSchema = z.object({
   achievements: z.array(z.string()),
   verified: z.boolean(),
   featured: z.boolean(),
+  practiceAreas: z
+    .array(
+      z.object({
+        name: z.string(),
+        slug: z.string().optional(),
+        years: z.number().nullable().optional(),
+        overview: z.string().nullable().optional(),
+      })
+    )
+    .optional(),
 });
 
 export type Lawyer = z.infer<typeof LawyerSchema>;

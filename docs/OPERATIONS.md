@@ -386,3 +386,11 @@ failure no longer blocks publication. Remove the flag at cutover.
 **Host.** The endpoint is reached through the same middleware as every other
 route. `NEWS_SITE_URL` controls the article URL returned in the response; it
 should point at whichever host currently serves the news site.
+
+## Lawyer plans and contact
+
+- **Basic — $50/year, Premium — $100/year.** `plans.price_usd` is the display price; `plans.price` is the naira charge and is **0 until Tobi sets it**. The pricing page shows the dollar figure and "Naira price pending", and `createPayment` refuses rather than converting at a guessed rate. Do not fill it with an assumed exchange rate.
+- **`plans.tier_key`** is what `/api/webhooks/paystack` writes to `profiles.subscription_tier` (`basic`, `premium`). Legacy paid tiers still map.
+- **Contact is Premium-only.** `lib/directory/publishing.ts` → `canBeContacted`. A Basic profile stays discoverable, but the profile withholds the inquiry and service-request forms and both server actions refuse a submission. Do not rely on hiding the form alone.
+- **No booking fee.** Service requests are created as `requested` with no transaction. A legacy `pending_payment` row still resolves through the old verify path.
+- **Practice areas.** `lawyer_specialties` stores `years_experience` and `overview` for up to three areas per lawyer; search ranks by years in the matched area, and unstated years rank below stated ones.

@@ -23,8 +23,11 @@ export async function createPayment(formData: FormData) {
 
   // Resolve plan price from the database to prevent client-side manipulation
   const dbPlan = await getPlanByName(planName, planRole)
-  if (!dbPlan || dbPlan.price <= 0) {
-    return { error: 'Invalid plan selected or free tier cannot be paid' }
+  if (!dbPlan) {
+    return { error: 'Invalid plan selected' }
+  }
+  if (dbPlan.price <= 0) {
+    return { error: 'This plan has no naira price yet. Pricing is under review.' }
   }
 
   const isChamber = planRole === 'chamber'

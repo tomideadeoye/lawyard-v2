@@ -9,6 +9,7 @@ import { createThreadToken, validateThreadBody } from '@/lib/directory/inquiry-t
 import { guardContactDetails } from '@/lib/directory/contact-guard';
 import { failure, messageOf, type ActionResult } from '@/lib/directory/action-result';
 import { withinLimit } from '@/lib/directory/rate-limit';
+import { canBeContacted } from '@/lib/directory/publishing';
 import {
   appendLawyerClientMessageByToken,
   authoriseLawyerInquiry,
@@ -55,6 +56,16 @@ export async function submitInquiry(input: InquiryInput): Promise<ActionResult> 
     .maybeSingle();
 
   if (!lawyer) return failure('Unknown lawyer.');
+
+  const { data: owner } = await supabase
+    .from('profiles')
+    .select('subscription_tier')
+    .eq('id', lawyerId)
+    .maybeSingle();
+
+  if (!canBeContacted(owner?.subscription_tier)) {
+    return failure('This lawyer is on the Basic listing, which does not include direct contact.');
+  }
 
   const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0]?.trim();
   if (ip) {

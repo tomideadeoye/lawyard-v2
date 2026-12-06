@@ -89,9 +89,11 @@ export async function POST(request: NextRequest) {
     }
 
     const tierMap: Record<string, string> = {
+      Basic: 'basic',
+      Premium: 'premium',
       'Premium (Package)': 'premium_package',
       'Premium (Single)': 'premium_single',
-      'Enterprise': 'enterprise',
+      Enterprise: 'enterprise',
     }
     const tier = tierMap[tx.plan_name] || 'free'
 

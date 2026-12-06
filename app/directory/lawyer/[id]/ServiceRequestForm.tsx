@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { formatNGN } from '@/lib/currency'
 import { createServiceRequest } from '@/app/directory/actions/service-requests'
 
 const SERVICE_TYPES = [
@@ -23,7 +22,6 @@ const BUDGETS = [
 
 interface ServiceRequestFormProps {
   lawyerId: string
-  bookingFee: number
   defaultName?: string
   defaultEmail?: string
 }
@@ -33,7 +31,6 @@ const inputClass =
 
 export default function ServiceRequestForm({
   lawyerId,
-  bookingFee,
   defaultName = '',
   defaultEmail = '',
 }: ServiceRequestFormProps) {
@@ -47,6 +44,7 @@ export default function ServiceRequestForm({
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [sent, setSent] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -68,22 +66,34 @@ export default function ServiceRequestForm({
         preferredDate: preferredDate || undefined,
         message: message || undefined,
       })
-      if (res.authorization_url) {
-        window.location.href = res.authorization_url
+      if (res.ok) {
+        setSent(true)
+        setPending(false)
         return
       }
-      setError(res.error || 'Could not start checkout.')
+      setError(res.error || 'Could not send the request.')
     } catch {
-      setError('Could not start checkout.')
+      setError('Could not send the request.')
     }
     setPending(false)
+  }
+
+  if (sent) {
+    return (
+      <div className="rounded-xl border border-border/40 bg-muted/10 p-5 text-center space-y-2">
+        <p className="text-sm font-bold">Request sent</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          The brief is now in the lawyer&apos;s dashboard. Fees are agreed directly with them.
+        </p>
+      </div>
+    )
   }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
       <p className="text-[11px] text-muted-foreground/70 leading-relaxed">
-        A {formatNGN(bookingFee)} Lawyard booking fee confirms your request and shares your brief
-        with the lawyer. The lawyer&apos;s professional fee is agreed directly with them.
+        Send a structured brief. Lawyard does not charge for this and does not take a share of
+        the lawyer&apos;s fee; you agree fees directly with them.
       </p>
 
       <input className={inputClass} placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
@@ -128,7 +138,7 @@ export default function ServiceRequestForm({
         disabled={pending}
         className="w-full px-4 py-2.5 rounded-lg bg-[#a77c5c] hover:bg-[#906b4e] disabled:opacity-50 text-white text-xs font-bold transition-colors"
       >
-        {pending ? 'Redirecting…' : `Pay ${formatNGN(bookingFee)} & Request Service`}
+        {pending ? 'Sending…' : 'Send Request'}
       </button>
     </form>
   )

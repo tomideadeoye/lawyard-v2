@@ -70,7 +70,9 @@ export async function getLawyers(options: {
     .select(`
       *,
       specialties:lawyer_specialties(
-        specialty:specialties(name)
+        years_experience,
+        overview,
+        specialty:specialties(name, slug)
       )
     `)
     // Only verified listings are public: a pending profile is a draft until an
@@ -126,6 +128,12 @@ export async function getLawyers(options: {
   let formattedData = rawData.map((l) => {
     const allSpecs = parseSpecialtyNames(l.specialties);
     const image = (l.image_url as string) || '';
+    const practiceAreas = (Array.isArray(l.specialties) ? l.specialties as Array<Record<string, any>> : []).map((entry) => ({
+      name: entry.specialty?.name || entry.name || '',
+      slug: entry.specialty?.slug || undefined,
+      years: entry.years_experience == null ? null : Number(entry.years_experience),
+      overview: entry.overview || null,
+    })).filter((area) => area.name);
 
     return {
       ...l,
@@ -142,14 +150,30 @@ export async function getLawyers(options: {
       reviews: (l.reviews_count as number) || 0,
       rating: Number(l.rating) || 0,
       verified: (l.verification_status as string) === 'verified',
+      practiceAreas,
     } as Lawyer;
   });
 
   if (options.specialty && options.specialty !== 'all') {
-    const targetName = slugToName.get(options.specialty.toLowerCase()) || options.specialty;
+    const targetSlug = options.specialty.toLowerCase();
+    const targetName = slugToName.get(targetSlug) || options.specialty;
     formattedData = formattedData.filter((l) =>
       l.specialties.some((s: string) => s.toLowerCase().includes(targetName.toLowerCase()))
     );
+
+    // A client searching an area is looking for depth in that area, not a long
+    // career elsewhere: ten years in energy does not outrank five in litigation
+    // when the search is litigation. Unstated years rank below any stated one.
+    const yearsInArea = (lawyer: Lawyer) => {
+      const area = lawyer.practiceAreas?.find(
+        (entry) =>
+          (entry.slug && entry.slug.toLowerCase() === targetSlug) ||
+          entry.name.toLowerCase() === targetName.toLowerCase()
+      );
+      return area?.years ?? -1;
+    };
+
+    formattedData.sort((a, b) => yearsInArea(b) - yearsInArea(a) || b.rating - a.rating);
   }
 
   return formattedData;

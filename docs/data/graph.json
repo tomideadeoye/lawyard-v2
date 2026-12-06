@@ -220,6 +220,13 @@
       "detail": "A Nigerian platform, positioned globally"
     },
     {
+      "id": "S-2026-12-06-05",
+      "type": "session",
+      "label": "Three directory promises were still code contradictions: a booking fee took client mone…",
+      "date": "2026-12-06",
+      "detail": "Discovery, not intermediation"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1092,6 +1099,30 @@
       "status": "changed"
     },
     {
+      "id": "CH-110",
+      "type": "change",
+      "label": "Service requests carry no booking fee",
+      "date": "2026-12-06",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
+      "id": "CH-111",
+      "type": "change",
+      "label": "Practice areas carry years of experience and a work overview",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-112",
+      "type": "change",
+      "label": "Lawyer plans rebuilt as Basic $50 and Premium $100",
+      "date": "2026-12-06",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1452,6 +1483,18 @@
       "status": "shipped"
     },
     {
+      "id": "F-61",
+      "type": "feature",
+      "label": "Practice-area experience and ranking",
+      "status": "shipped"
+    },
+    {
+      "id": "F-62",
+      "type": "feature",
+      "label": "Premium contact gate",
+      "status": "shipped"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",
@@ -1623,21 +1666,21 @@
       "id": "D25",
       "type": "defect",
       "label": "Service requests charge a booking fee, which is client intermediation",
-      "status": "open",
+      "status": "fixed",
       "detail": "high"
     },
     {
       "id": "D26",
       "type": "defect",
       "label": "Plans table cannot express the agreed $50/$100 yearly tiers",
-      "status": "open",
+      "status": "fixed",
       "detail": "high"
     },
     {
       "id": "D27",
       "type": "defect",
       "label": "Practice areas carry no years of experience or work overview",
-      "status": "open",
+      "status": "fixed",
       "detail": "medium"
     },
     {
@@ -1911,6 +1954,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-106",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-105",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1928,6 +1976,11 @@
     {
       "from": "CH-105",
       "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-105",
+      "to": "S-2026-12-06-05",
       "kind": "logged-in"
     },
     {
@@ -1951,6 +2004,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-104",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-103",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -1968,6 +2026,11 @@
     {
       "from": "CH-103",
       "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-103",
+      "to": "S-2026-12-06-05",
       "kind": "logged-in"
     },
     {
@@ -1991,6 +2054,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-102",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-101",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2008,6 +2076,11 @@
     {
       "from": "CH-101",
       "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-101",
+      "to": "S-2026-12-06-05",
       "kind": "logged-in"
     },
     {
@@ -2031,6 +2104,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-092",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-090",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2051,6 +2129,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-090",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-089",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2071,6 +2154,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-089",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-088",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -2088,6 +2176,11 @@
     {
       "from": "CH-088",
       "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-088",
+      "to": "S-2026-12-06-05",
       "kind": "logged-in"
     },
     {
@@ -3071,6 +3164,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-098",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-099",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3088,6 +3186,11 @@
     {
       "from": "CH-099",
       "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-099",
+      "to": "S-2026-12-06-05",
       "kind": "logged-in"
     },
     {
@@ -3111,6 +3214,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-100",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-091",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3131,6 +3239,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-091",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-085",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3151,6 +3264,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-085",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-107",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3168,6 +3286,11 @@
     {
       "from": "CH-107",
       "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-107",
+      "to": "S-2026-12-06-05",
       "kind": "logged-in"
     },
     {
@@ -3196,6 +3319,11 @@
       "kind": "logged-in"
     },
     {
+      "from": "CH-108",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
       "from": "CH-109",
       "to": "S-2026-12-06-01",
       "kind": "logged-in"
@@ -3214,6 +3342,101 @@
       "from": "CH-109",
       "to": "S-2026-12-06-04",
       "kind": "logged-in"
+    },
+    {
+      "from": "CH-109",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-110",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-110",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-110",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-110",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-110",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-110",
+      "to": "D25",
+      "kind": "fixes"
+    },
+    {
+      "from": "CH-111",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-111",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-111",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-111",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-111",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-111",
+      "to": "D27",
+      "kind": "fixes"
+    },
+    {
+      "from": "CH-112",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-112",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-112",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-112",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-112",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-112",
+      "to": "D26",
+      "kind": "fixes"
     },
     {
       "from": "S-2026-10-18-10",
@@ -3383,6 +3606,21 @@
     {
       "from": "S-2026-12-06-02",
       "to": "D30",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-06-05",
+      "to": "D25",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-06-05",
+      "to": "D26",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-06-05",
+      "to": "D27",
       "kind": "found"
     },
     {
@@ -3651,6 +3889,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-06-16-02",
+      "to": "F-62",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-06-22-04",
       "to": "F-09",
       "kind": "touches"
@@ -3688,6 +3931,16 @@
     {
       "from": "S-2026-06-22-04",
       "to": "F-58",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-06-22-04",
+      "to": "F-61",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-06-22-04",
+      "to": "F-62",
       "kind": "touches"
     },
     {
@@ -3801,6 +4054,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-04-14",
+      "to": "F-62",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-09-16",
       "to": "F-03",
       "kind": "touches"
@@ -3876,6 +4134,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-22-01",
+      "to": "F-61",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-24-01",
       "to": "F-09",
       "kind": "touches"
@@ -3908,6 +4171,11 @@
     {
       "from": "S-2026-11-24-02",
       "to": "F-58",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-24-02",
+      "to": "F-62",
       "kind": "touches"
     },
     {
@@ -3928,6 +4196,11 @@
     {
       "from": "S-2026-11-25-01",
       "to": "F-43",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-25-01",
+      "to": "F-62",
       "kind": "touches"
     },
     {
@@ -3953,6 +4226,16 @@
     {
       "from": "S-2026-11-25-03",
       "to": "F-57",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-25-03",
+      "to": "F-61",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-25-03",
+      "to": "F-62",
       "kind": "touches"
     },
     {

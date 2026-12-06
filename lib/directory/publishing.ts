@@ -27,6 +27,22 @@ export function isPaidTier(tier?: string | null): boolean {
   return !!tier && tier !== 'free'
 }
 
+/**
+ * Direct contact belongs to Premium. A Basic listing is discoverable but a
+ * client cannot message the lawyer through the site (PD-026); legacy paid tiers
+ * keep their entitlement.
+ */
+const CONTACTABLE_TIERS = new Set([
+  'premium',
+  'premium_single',
+  'premium_package',
+  'enterprise',
+]);
+
+export function canBeContacted(tier?: string | null): boolean {
+  return !!tier && CONTACTABLE_TIERS.has(tier);
+}
+
 /** Default caps (overridable at runtime from app_settings). */
 export const POST_CAP_DEFAULTS = {
   freeTotal: 1,

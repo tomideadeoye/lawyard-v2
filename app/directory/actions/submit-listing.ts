@@ -37,6 +37,7 @@ export interface ListingFormData {
   faqs?: { question: string; answer: string }[];
   working_hours?: any;
   specialties?: string[];
+  practiceAreas?: { id: string; years?: number; overview?: string }[];
 }
 
 export async function submitLawyerListing(data: ListingFormData) {
@@ -49,6 +50,7 @@ export async function submitLawyerListing(data: ListingFormData) {
 
   const {
     specialties,
+    practiceAreas,
     social_links,
     faqs,
     gallery_images,
@@ -96,20 +98,46 @@ export async function submitLawyerListing(data: ListingFormData) {
 
     if (upsertError) throw upsertError;
 
-    if (specialties && specialties.length > 0) {
+    // A lawyer lists at most three practice areas, each with the years spent in
+    // that area and a short account of the work. The fallback covers older
+    // clients that still send a bare id list.
+    const areas: { id: string; years?: number; overview?: string }[] = (practiceAreas && practiceAreas.length > 0
+      ? practiceAreas
+      : (specialties ?? []).map((id) => ({ id }))
+    )
+      .filter((area) => area.id)
+      .slice(0, 3);
+
+    if (areas.length > 0) {
+      const seen = new Set<string>();
+      for (const area of areas) {
+        if (seen.has(area.id)) throw new Error('Each practice area can only be listed once.');
+        seen.add(area.id);
+
+        if (area.years != null) {
+          const years = Number(area.years);
+          if (!Number.isInteger(years) || years < 0 || years > 70) {
+            throw new Error('Years of experience must be a whole number between 0 and 70.');
+          }
+        }
+        if (area.overview && area.overview.length > 600) {
+          throw new Error('The practice-area overview is limited to 600 characters.');
+        }
+      }
+
       await supabase
         .from('lawyer_specialties')
         .delete()
         .eq('lawyer_id', user.id);
 
-      const specsToInsert = specialties.map(s => ({
-        lawyer_id: user.id,
-        specialty_id: s,
-      }));
-
       const { error: specError } = await supabase
         .from('lawyer_specialties')
-        .insert(specsToInsert);
+        .insert(areas.map((area) => ({
+          lawyer_id: user.id,
+          specialty_id: area.id,
+          years_experience: area.years != null ? Number(area.years) : null,
+          overview: area.overview?.trim() || null,
+        })));
 
       if (specError) throw specError;
     }

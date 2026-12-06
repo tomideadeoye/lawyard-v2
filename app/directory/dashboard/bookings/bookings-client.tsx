@@ -4,7 +4,6 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { formatNGN } from '@/lib/currency'
 import { respondToServiceRequest } from '@/app/directory/actions/service-requests'
 
 interface ServiceRequest {
@@ -77,8 +76,8 @@ export default function BookingsClient({ requests }: { requests: ServiceRequest[
                 <span className="font-medium">{r.preferred_date || '—'}</span>
               </div>
               <div>
-                <span className="block text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Fee paid</span>
-                <span className="font-medium">{formatNGN(r.booking_fee)}</span>
+                <span className="block text-[10px] uppercase font-bold text-muted-foreground tracking-wider">Status</span>
+                <span className="font-medium capitalize">{r.status.replace('_', ' ')}</span>
               </div>
             </div>
 

@@ -7,14 +7,16 @@ import { getArticles, getPodcasts } from '@/lib/directory/api';
 import BookmarkButton from '@/components/directory/BookmarkButton';
 import InquiryForm from './inquiry-form';
 import ServiceRequestForm from './ServiceRequestForm';
-import { getBookingFeeAmount } from '@/app/directory/actions/service-requests';
 import { verifyPayment } from '@/app/directory/actions/payments';
 import ReviewsSection from '@/components/directory/ReviewsSection';
 import ProfileViewTracker from '@/components/directory/ProfileViewTracker';
+import { canBeContacted } from '@/lib/directory/publishing';
 
 interface Specialist {
   specialty?: { name: string } | null;
   name?: string;
+  years_experience?: number | null;
+  overview?: string | null;
 }
 
 interface LawyerRow {
@@ -129,8 +131,6 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
     await verifyPayment((sp.reference || sp.trxref)!);
   }
 
-  const bookingFee = await getBookingFeeAmount();
-
   let clientName = '';
   if (user) {
     const { data: clientProfile } = await supabase
@@ -146,6 +146,8 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
     .select(`
       *,
       specialties:lawyer_specialties(
+        years_experience,
+        overview,
         specialty:specialties(name)
       ),
       chambers(name, location)
@@ -157,9 +159,22 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
 
   const row = lawyer as unknown as LawyerRow;
 
-  const specialtyNames = (row.specialties ?? [])
-    .map((s: Specialist) => s.specialty?.name || s.name)
-    .filter((n): n is string => !!n);
+  // Direct contact is a Premium entitlement (PD-026). A Basic listing stays
+  // discoverable but the forms are withheld rather than shown and then refused.
+  const { data: ownerProfile } = await supabase
+    .from('profiles')
+    .select('subscription_tier')
+    .eq('id', id)
+    .maybeSingle();
+  const contactable = canBeContacted(ownerProfile?.subscription_tier);
+
+  const practiceAreas = (row.specialties ?? [])
+    .map((s: Specialist) => ({
+      name: s.specialty?.name || s.name || '',
+      years: s.years_experience ?? null,
+      overview: s.overview || null,
+    }))
+    .filter((area) => area.name);
 
   const [articles, podcasts, reviews] = await Promise.all([
     getArticles({ authorId: id }),
@@ -265,12 +280,24 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
                 <span>🔖 {bookmarkCount} saved</span>
               </div>
 
-              {specialtyNames.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mt-4">
-                  {specialtyNames.map((s: string) => (
-                    <span key={s} className="px-2.5 py-1 rounded-full bg-[#a77c5c]/10 text-[#a77c5c] text-[10px] font-bold uppercase tracking-wider border border-[#a77c5c]/20">
-                      {s}
-                    </span>
+              {practiceAreas.length > 0 && (
+                <div className="flex flex-col gap-2.5 mt-4">
+                  {practiceAreas.map((area) => (
+                    <div key={area.name} className="rounded-lg border border-border/30 bg-muted/10 px-3 py-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="px-2.5 py-1 rounded-full bg-[#a77c5c]/10 text-[#a77c5c] text-[10px] font-bold uppercase tracking-wider border border-[#a77c5c]/20">
+                          {area.name}
+                        </span>
+                        {area.years != null && (
+                          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                            {area.years} {area.years === 1 ? 'year' : 'years'}
+                          </span>
+                        )}
+                      </div>
+                      {area.overview && (
+                        <p className="text-xs text-foreground/70 leading-relaxed mt-1.5">{area.overview}</p>
+                      )}
+                    </div>
                   ))}
                 </div>
               )}
@@ -477,10 +504,14 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
             <p className="text-xs text-muted-foreground/70 mb-4">
               Submit a structured brief — consultation, review, representation, and more.
             </p>
-            {user ? (
+            {!contactable ? (
+              <p className="text-xs text-muted-foreground/70 leading-relaxed">
+                This lawyer is on the Basic listing. Direct contact is part of Premium, so the
+                profile can be found but not messaged.
+              </p>
+            ) : user ? (
               <ServiceRequestForm
                 lawyerId={id}
-                bookingFee={bookingFee}
                 defaultName={clientName}
                 defaultEmail={user.email || ''}
               />
@@ -495,7 +526,7 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
           </div>
 
           {/* Inquiry Form */}
-          {!row.hide_contact_form && (
+          {contactable && !row.hide_contact_form && (
             <div className="rounded-2xl border border-border/40 bg-card/40 backdrop-blur-md p-6 sticky top-24">
               <h3 className="text-sm font-bold mb-1">Request Consultation</h3>
               <p className="text-xs text-muted-foreground/70 mb-4">Send a message through Lawyard. The conversation stays here, in one thread.</p>

@@ -189,10 +189,10 @@ that actually appear, not a general-purpose CMS.
 | 13 | Podcast/TV split and working previews | Us | — | not started |
 | 14 | Seed five supporting firms, then send login details | Us | Tomide's approval | not started |
 | 15 | Send the shared Google Doc: pricing, tiers, copy, open questions, split by who answers | Tomide | — | due now |
-| 16 | Lawyer plans rebuilt: Basic $50 / Premium $100 yearly, naira equivalent (D26) | Us | Tobi's sign-off in the doc | not started |
-| 17 | Pay before account completion; Premium-only direct contact | Us | 16 | not started |
-| 18 | Remove the service-request booking fee (D25) | Us | — | not started |
-| 19 | Per-area years and overview on practice areas; rank by searched area (D27) | Us | — | not started |
+| 16 | Lawyer plans rebuilt: Basic $50 / Premium $100 yearly, naira equivalent (D26) | Us | Tobi's naira figure | built; naira price pending |
+| 17 | Pay before account completion; Premium-only direct contact | Us | 16 | contact gate built; pay-first onboarding pending |
+| 18 | Remove the service-request booking fee (D25) | Us | — | built |
+| 19 | Per-area years and overview on practice areas; rank by searched area (D27) | Us | — | built |
 | 20 | Client paywall: two free profiles, paid unlocks the rest | Us | Tobi's client price | blocked on pricing |
 | 21 | Ad slot prices; client subscription price | Tobi | 5 / 20 | waiting |
 

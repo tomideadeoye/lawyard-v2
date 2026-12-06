@@ -1325,6 +1325,56 @@
         "app/directory/help/data.ts",
         "app/api/auth/hook/route.ts"
       ]
+    },
+    {
+      "id": "CH-110",
+      "date": "2026-12-06",
+      "type": "changed",
+      "title": "Service requests carry no booking fee",
+      "detail": "A client had to pay a Lawyard booking fee before a brief reached a lawyer, which made the platform an intermediary between them and contradicted the discovery-only rule. The request is created directly in `requested` state; no Paystack transaction is opened, no fee is stored, and the form says fees are agreed with the lawyer. Legacy paid rows still resolve through the old verification path.",
+      "evidence": [
+        "app/directory/actions/service-requests.ts",
+        "app/directory/lawyer/[id]/ServiceRequestForm.tsx",
+        "app/directory/dashboard/bookings/bookings-client.tsx"
+      ],
+      "defects": [
+        "D25"
+      ]
+    },
+    {
+      "id": "CH-111",
+      "date": "2026-12-06",
+      "type": "added",
+      "title": "Practice areas carry years of experience and a work overview",
+      "detail": "Ranking by years in the area a client searched was impossible because a practice area stored only a specialty id. A lawyer now lists up to three areas, each with years and a short overview. Search filters to the matched area and sorts by those years first; unstated years rank below a stated figure. The profile shows the years and the overview beside each area.",
+      "evidence": [
+        "supabase/migrations/20261206000006_specialty_experience.sql",
+        "components/directory/forms/LawyerForm.tsx",
+        "app/directory/actions/submit-listing.ts",
+        "lib/directory/api.ts",
+        "app/directory/lawyer/[id]/page.tsx"
+      ],
+      "defects": [
+        "D27"
+      ]
+    },
+    {
+      "id": "CH-112",
+      "date": "2026-12-06",
+      "type": "changed",
+      "title": "Lawyer plans rebuilt as Basic $50 and Premium $100",
+      "detail": "The plans table held dollar-era rows rendered as naira with no tier identity. Basic ($50/year) and Premium ($100/year) replace them, with `price_usd` for display and `tier_key` for the tier the payment webhook writes. The naira charge is left at 0 because Tobi has not set it: the page shows the dollar figure and \"Naira price pending\", and checkout refuses rather than converting at a guessed rate. Direct contact is granted to Premium; a Basic profile is discoverable but its inquiry and service-request forms are withheld and the server refuses them.",
+      "evidence": [
+        "supabase/migrations/20261206000007_lawyer_tiers.sql",
+        "app/directory/actions/plans.ts",
+        "app/directory/actions/payments.ts",
+        "app/directory/api/webhooks/paystack/route.ts",
+        "app/directory/pricing/page.tsx",
+        "lib/directory/publishing.ts"
+      ],
+      "defects": [
+        "D26"
+      ]
     }
   ]
 }

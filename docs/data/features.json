@@ -727,6 +727,37 @@
         "next.config.js"
       ],
       "note": "Leads the homepage when it has copy, appears first in the Insights tabs and in navigation, and has an empty state. The retired Sports Law URL 301s to /insights."
+    },
+    {
+      "id": "F-61",
+      "name": "Practice-area experience and ranking",
+      "status": "shipped",
+      "area": "directory",
+      "evidence": [
+        "supabase/migrations/20261206000006_specialty_experience.sql",
+        "components/directory/forms/LawyerForm.tsx",
+        "lib/directory/api.ts"
+      ],
+      "note": "Up to three areas, each with years and an overview; search ranks by years in the matched area. Older rows have no years and rank below stated ones.",
+      "defects": [
+        "D27"
+      ]
+    },
+    {
+      "id": "F-62",
+      "name": "Premium contact gate",
+      "status": "shipped",
+      "area": "directory",
+      "evidence": [
+        "lib/directory/publishing.ts",
+        "app/directory/actions/inquiries.ts",
+        "app/directory/actions/service-requests.ts",
+        "app/directory/lawyer/[id]/page.tsx"
+      ],
+      "note": "Basic profiles are discoverable but cannot be messaged; the forms are withheld and both server actions refuse. Legacy paid tiers keep their entitlement.",
+      "defects": [
+        "D26"
+      ]
     }
   ],
   "launch_checklist": [
