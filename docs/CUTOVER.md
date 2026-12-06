@@ -123,12 +123,25 @@ start. Created **2026-12-06**, Free plan, account `lawyardmtc@gmail.com`.
 Nameservers assigned: **`nicole.ns.cloudflare.com`** and
 **`oswald.ns.cloudflare.com`**. **Changed at the registrar on 2026-12-06** via
 Bluehost → Domains → `lawyard.org` → Nameservers; Bluehost now reports
-`not using default nameservers`. As of the change, Cloudflare's two servers
-already answer authoritatively for every record; the public resolvers
-(`1.1.1.1`, `8.8.8.8`, `9.9.9.9`) still returned `ns1/ns2.bluehost.com` on
-cache, so the zone sits at `pending` until the `.org` registry and resolver
-caches catch up. No records were changed by the switch — all 39 are `DNS only`,
-so traffic paths are identical either side of the move.
+`not using default nameservers`. Cloudflare's two servers answer authoritatively
+for every record; the public resolvers took roughly 45 minutes to agree, and
+the zone flipped to **Active** at 16:00 local. `1.1.1.1` briefly held a negative
+cache for `media.lawyard.org` after the bind — it clears on the SOA minimum TTL.
+No record changed in the switch — all are `DNS only` — so traffic paths were
+identical either side of it.
+
+**`media.lawyard.org` was bound to the `media-lawyard` bucket the same
+afternoon**, once the zone turned Active: R2 → bucket → Settings → Custom Domains
+→ `media.lawyard.org` → Connect domain. Cloudflare wrote the record itself:
+`media` → bucket, **proxied**. Verified end to end — a test object uploaded over
+the S3 API returned `200` with the exact bytes at
+`https://media.lawyard.org/_health/origin-check.txt`; after deleting it the same
+URL returns `404`, and the bucket lists zero objects again.
+
+> `media` is therefore the **one proxied record in the zone** and must stay that
+> way: an R2 custom domain only serves through Cloudflare's edge. The other
+> records remain grey, and the reason is unchanged — mail and cPanel do not
+> speak HTTP on 443.
 
 The zone is built as a **byte-for-byte DNS mirror of Bluehost, all records DNS
 only (grey cloud)**. Nothing is proxied, so the nameserver change is a pure
@@ -170,7 +183,9 @@ grey too, because Vercel terminates TLS for those hostnames itself.
 3. Verify before telling anyone it worked: `dig @nicole.ns.cloudflare.com` for
    apex, `www`, `directory`, `preview`, MX, the SPF TXT, both DKIM TXT records
    and `_dmarc`; then send and receive one real email.
-4. Only then bind `media.lawyard.org` to the `media-lawyard` bucket.
+4. Only then bind `media.lawyard.org` to the `media-lawyard` bucket. **Done
+   2026-12-06 16:01**, verified with a real object upload and a `404` after
+   deleting it.
 
 **From activation onward, DNS is edited at Cloudflare, not in cPanel.** Any
 record Bluehost writes later — a new mailbox, a subdomain, an addon domain —
