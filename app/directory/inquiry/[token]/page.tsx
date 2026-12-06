@@ -95,7 +95,11 @@ export default async function InquiryThreadPage({
           ))}
         </div>
 
-        <ClientReplyForm token={token} kind={kind} />
+        <ClientReplyForm
+          token={token}
+          kind={kind}
+          chamberId={chamberThread?.chamberId}
+        />
       </div>
 
       <p className="mt-4 text-center text-[11px] text-muted-foreground/60">

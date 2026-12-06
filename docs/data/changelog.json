@@ -4,6 +4,18 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-102",
+      "date": "2026-12-06",
+      "type": "added",
+      "title": "Clients can attach documents when they reply",
+      "detail": "A client replying through the emailed thread link can now attach a document too, so a conversation that starts with the draft does not stop being useful when the firm asks for the title or an ID. Same path as every other upload — signed URL, private bucket, side and chamber in the key — and the same inspection before a message is recorded. The chamber is resolved from the token rather than from anything the caller sends, so a reply can only ever put a file in the thread it already has. Emails to the firm name the count, never the files.",
+      "evidence": [
+        "app/directory/inquiry/[token]/reply-form.tsx",
+        "app/directory/actions/chamber-inquiries.ts",
+        "lib/directory/inquiry-server.ts"
+      ]
+    },
+    {
       "id": "CH-101",
       "date": "2026-12-06",
       "type": "added",
@@ -1197,7 +1209,7 @@
       "date": "2026-12-06",
       "type": "added",
       "title": "A firm's posts, articles and podcasts live on its own page",
-      "detail": "Content Studio recorded `chamber_id` for articles after the fact but podcasts had no firm column, so a firm could publish an article that never reached its page and a podcast never could. Podcasts now carry `chamber_id`; the Publish-as selector applies to both forms and is validated server-side, defaulting a non-staff user who manages one firm and never silently filing platform staff. Firm pages render every published linked article and podcast under their own sections, the firm dashboard lists Content Studio posts beside press releases, and the directory reader now sanitizes stored HTML. Existing posts by an author who manages exactly one firm were backfilled; multi-firm authors stay unattached rather than guessed. Indexes match the chamber/status/created read pattern.",
+      "detail": "Content Studio recorded `chamber_id` for articles but podcasts had no firm column, so a firm post could miss its page and a podcast never could reach it. Podcasts now carry `chamber_id`; Publish as applies to both forms, validated server-side, defaulting a non-staff user who manages one firm and never silently filing platform staff. Firm pages render linked articles and podcasts, the firm dashboard lists Content Studio posts beside press releases, and the directory reader sanitizes stored HTML. Both migrations are live; the backfill matched no rows because the only firm is owned by the platform admin account, so its historical posts stay unattached rather than guessed. Indexes match the chamber/status/created reads.",
       "evidence": [
         "supabase/migrations/20261206000003_firm_posts_and_podcasts.sql",
         "supabase/migrations/20261206000004_backfill_firm_authored_posts.sql",

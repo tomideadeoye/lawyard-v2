@@ -15,6 +15,7 @@ import {
   appendClientMessageByToken,
   authoriseFirmInquiry,
   getClientContact,
+  loadThreadByToken,
   resolveFirmRecipients,
 } from '@/lib/directory/inquiry-server';
 
@@ -221,9 +222,25 @@ export async function replyToChamberInquiry(
   return { success: true };
 }
 
-export async function replyAsClient(token: string, body: string) {
+export async function replyAsClient(
+  token: string,
+  body: string,
+  attachments?: SubmittedAttachment[]
+) {
   await guardContactDetails(body, { surface: 'chamber', direction: 'client' });
-  const result = await appendClientMessageByToken(token, body);
+
+  // The token is the only credential here, so the chamber is resolved from the
+  // thread rather than from anything the caller sent.
+  const thread = await loadThreadByToken(token);
+  if (!thread) throw new Error('This link is no longer valid.');
+
+  const verified = await verifySubmittedAttachments('client', thread.chamberId, attachments);
+  if (!verified.ok) {
+    await removeUploadedObjects((attachments ?? []).map((file) => file.path));
+    throw new Error(verified.error);
+  }
+
+  const result = await appendClientMessageByToken(token, body, verified.rows);
   if (!result.ok) throw new Error(result.error);
 
   try {
@@ -243,6 +260,7 @@ export async function replyAsClient(token: string, body: string) {
           kind: 'reply',
           threadUrl: firmInboxUrl,
           unclaimed,
+          attachmentCount: verified.rows.length,
         })
       )
     );

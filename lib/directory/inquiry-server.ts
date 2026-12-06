@@ -89,7 +89,8 @@ export async function loadThreadByToken(token: string): Promise<Thread | null> {
  */
 export async function appendClientMessageByToken(
   token: string,
-  body: string
+  body: string,
+  attachments: { file_name: string; mime_type: string | null; size_bytes: number; storage_path: string }[] = []
 ): Promise<{ ok: true; thread: Thread } | { ok: false; error: string }> {
   const parsed = validateThreadBody(body);
   if (!parsed.ok) return parsed;
@@ -98,14 +99,31 @@ export async function appendClientMessageByToken(
   if (!thread) return { ok: false, error: 'This link is no longer valid.' };
 
   const admin = createServiceRoleClient();
-  const { error } = await admin.from('chamber_inquiry_messages').insert({
-    inquiry_id: thread.inquiryId,
-    sender: 'client',
-    sender_name: thread.clientName,
-    body: parsed.body,
-  });
+  const { data: message, error } = await admin
+    .from('chamber_inquiry_messages')
+    .insert({
+      inquiry_id: thread.inquiryId,
+      sender: 'client',
+      sender_name: thread.clientName,
+      body: parsed.body,
+    })
+    .select('id')
+    .single();
 
-  if (error) return { ok: false, error: 'Message could not be sent.' };
+  if (error || !message) return { ok: false, error: 'Message could not be sent.' };
+
+  if (attachments.length > 0) {
+    const { error: attachmentError } = await admin.from('chamber_inquiry_attachments').insert(
+      attachments.map((row) => ({
+        ...row,
+        inquiry_id: thread.inquiryId,
+        message_id: message.id,
+      }))
+    );
+    if (attachmentError) {
+      console.error('[inquiry attachments] could not save client rows:', attachmentError.message);
+    }
+  }
 
   await admin
     .from('chamber_inquiries')
@@ -119,11 +137,16 @@ export async function appendClientMessageByToken(
       messages: [
         ...thread.messages,
         {
-          id: `local-${Date.now()}`,
+          id: message.id,
           sender: 'client',
           sender_name: thread.clientName,
           body: parsed.body,
           created_at: new Date().toISOString(),
+          attachments: attachments.map((row, index) => ({
+            id: `local-${index}`,
+            file_name: row.file_name,
+            size_bytes: row.size_bytes,
+          })),
         },
       ],
     },
