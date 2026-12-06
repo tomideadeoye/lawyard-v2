@@ -1,4 +1,5 @@
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { reportQuery } from '@/lib/supabase/report'
 import {
   ATTACHMENT_LIMITS,
   BUCKET,
@@ -61,8 +62,7 @@ export async function verifySubmittedAttachments(
 
   for (const folder of folders) {
     const { data: objects, error } = await admin.storage.from(BUCKET).list(folder, { limit: 100 })
-    if (error) {
-      console.error('[inquiry attachments] could not list folder:', error.message)
+    if (reportQuery('inquiry attachments: list folder', error, { folder })) {
       return { ok: false, error: 'The attachments could not be checked. Please try again.' }
     }
     for (const object of objects ?? []) {
@@ -112,5 +112,5 @@ export async function removeUploadedObjects(paths: string[]): Promise<void> {
   if (paths.length === 0) return
   const admin = createServiceRoleClient()
   const { error } = await admin.storage.from(BUCKET).remove(paths)
-  if (error) console.error('[inquiry attachments] cleanup failed:', error.message)
+  reportQuery('inquiry attachments: remove uploads', error)
 }

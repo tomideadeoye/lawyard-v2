@@ -118,9 +118,9 @@ Agreed with Tobi on 2026-09-12. Full context: `HANDOFF.md` §6. Item-by-item wal
 | C20 | Currency — Naira for Nigeria | 🟡 | Q2 — Premium Single (Lawyer, 365d) — NGN price?<br>Q3 — Premium Package (Lawyer, 365d) — NGN price?<br>Q4 — Premium Single (Client, 90d) — NGN price?<br>Q5 — Premium Package (Client, 90d) — NGN price?<br>Q6 — Premium (Chamber / Law Firm, 365d) — NGN price? |
 | C21 | Silver category (which items stay/add) | 💬 | Q8 — Silver category — which items stay vs get added? |
 
-## 6. Known defects (7 open)
+## 6. Known defects (10 open)
 
-Found by the 2026-12-05 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
+Found by the 2026-12-06 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
 
 | # | Defect | Severity | Impact | Evidence |
 |---|---|---|---|---|
@@ -148,6 +148,9 @@ Found by the 2026-12-05 code verification. Security findings are **not** duplica
 | D22 | No database backups or point-in-time recovery | high | The organisation is on the free plan: backups is empty and pitr_enabled is false, so a bad delete is unrecoverable. | `scripts/snapshot-data.mjs` · `supabase/migrations/20261126000004_backup_bucket.sql` |
 | D23 | Lawyer dashboard says 'under review' before anything was submitted | low | A new lawyer with no verification row is told their listing is under review, which hides the next step. | `app/directory/dashboard/page.tsx` |
 | D24 | Bloomfield firm is published without meeting the publish gate | medium | The only live firm has no description and no contact, yet published_at is set, so /chamber shows an incomplete listing. | `lib/directory/publishability.ts` · `docs/data/decisions.json` |
+| D25 | Service requests charge a booking fee, which is client intermediation | high | The booking flow takes money from a client to connect them to a lawyer. Tobi ruled the platform discovery-only; Nigerian ethics forbid an intermediary between lawyer and client. | `app/directory/actions/service-requests.ts` · `lib/utils/payment.ts` |
+| D26 | Plans table cannot express the agreed $50/$100 yearly tiers | high | Plans are seeded from the dollar-era list and rendered as naira without conversion (D1). There is no Basic/Premium pair, no yearly term and no naira equivalent shown. | `supabase/migrations/20260629000002_update_plans_data_exact.sql` · `lib/currency.ts` · `docs/data/decisions.json` |
+| D27 | Practice areas carry no years of experience or work overview | medium | Ranking by years in the practice area searched is impossible: lawyer_specialties stores only a specialty id, and the form captures no per-area years or overview. | `components/directory/forms/LawyerForm.tsx` · `lib/directory/api.ts` · `supabase/migrations/20261122000004_align_specialties.sql` |
 
 **Fix notes**
 
@@ -175,6 +178,9 @@ Found by the 2026-12-05 code verification. Security findings are **not** duplica
 - **D22** — Nightly logical snapshot to the private backups bucket is scheduled; PITR needs a paid plan and remains the real fix.
 - **D23** — Branch the banner on verification_status: none → 'not submitted', pending → 'under review', rejected → 'changes needed'.
 - **D24** — Run the publishability check over existing firms and unpublish (or complete) any that fail it.
+- **D25** — Remove the fee and the checkout from service requests (keep the request itself), or retire the flow in favour of a plain inquiry.
+- **D26** — Reseed plans with Basic $50 and Premium $100 yearly, a naira price column and an explicit term; show both figures and charge in the selected currency.
+- **D27** — Add years and overview to lawyer_specialties, capture them in the listing form, and rank search results on the matched area.
 
 ## 7. Must-do before public launch
 

@@ -11,6 +11,33 @@ them.
   a corporate legal team or a client.
 - A cleaner, less "AI-built" look with fewer categories.
 
+## Pricing and access
+
+Agreed in the follow-up session (the same meeting, after the break):
+
+- **Lawyers pay before they have an account.** No free tier.
+- **Basic — $50 a year:** practice areas, introductory video, images, claimable
+  badge. Discoverable, but **not contactable through the site**.
+- **Premium — $100 a year:** everything in Basic, plus direct contact, links to
+  the lawyer's own website and social profiles, and featured placement.
+- **Nigerian users see the dollar figure and a naira equivalent**, and pay in
+  naira. Everyone else pays in dollars.
+- **Clients browse free but see at most two lawyer profiles.** A paid client
+  subscription unlocks all profiles. The client price is still to be set.
+- **Each lawyer lists three practice areas**, each with years of experience and
+  an overview of the work done. Search ranks by **years in the practice area
+  searched**, not total experience.
+- **Stars and badges** will later come from Lawyard courses and certifications;
+  the pilot ships without them.
+- **Discovery only.** No client money held, no share of legal fees, no position
+  between a lawyer and a client. Nigerian legal ethics forbid intermediation;
+  the revenue is listing and subscription fees.
+- The firm plan stays at **₦1,000,000 a year**.
+
+This replaces the earlier free-signup-and-verify model. It also conflicts with
+the booking fee currently charged on service requests (D25) and with the seeded
+plan prices (D26), which have to be rebuilt before any of it can be sold.
+
 ## Workstreams
 
 ### 1. Migration and data plumbing (blocking everything else)
@@ -106,23 +133,53 @@ that actually appear, not a general-purpose CMS.
 | 12 | Admin editor for site copy | Us | — | not started |
 | 13 | Podcast/TV split and working previews | Us | — | not started |
 | 14 | Seed five supporting firms, then send login details | Us | Tomide's approval | not started |
-| 15 | Prices: ad slots, four directory plans, Silver tier | Tobi | 5 | waiting |
+| 15 | Send the shared Google Doc: pricing, tiers, copy, open questions, split by who answers | Tomide | — | due now |
+| 16 | Lawyer plans rebuilt: Basic $50 / Premium $100 yearly, naira equivalent (D26) | Us | Tobi's sign-off in the doc | not started |
+| 17 | Pay before account completion; Premium-only direct contact | Us | 16 | not started |
+| 18 | Remove the service-request booking fee (D25) | Us | — | not started |
+| 19 | Per-area years and overview on practice areas; rank by searched area (D27) | Us | — | not started |
+| 20 | Client paywall: two free profiles, paid unlocks the rest | Us | Tobi's client price | blocked on pricing |
+| 21 | Ad slot prices; client subscription price | Tobi | 5 / 20 | waiting |
 
 ## Open questions
 
-1. **Prices.** Ad slot prices once the slot list is sent; the four outstanding
-   directory plan prices; the Silver tier.
-2. **Access.** Sheffield's workflow documentation and Damola's database export.
-3. **Job sources.** Daniel's top-ten list per jurisdiction.
-4. **RFP revenue.** The user fee is agreed in principle; the amount is not set.
+1. **Client subscription price.** The free/paid split is agreed (two profiles
+   free); the amount is not.
+2. **Ad slot prices.** Tobi sets them once he has the slot list and dimensions.
+3. **Premium feature boundary.** Basic has no direct contact, Premium does —
+   confirm whether a Basic lawyer may still receive inquiries through the site
+   at all, or only in-app messages that the client can send.
+4. **Naira pricing.** Confirm whether the naira figure is fixed or recalculated,
+   and how it is displayed at checkout.
+5. **Access.** Sheffield's workflow documentation and Damola's database export.
+6. **Job sources.** Daniel's top-ten list per jurisdiction.
+7. **RFP revenue.** Agreed in principle in the first session, but a user fee on
+   corporate posts sits close to the intermediation line that PD-029 draws.
+   Confirm before building it.
+
+## The shared document
+
+Tobi asked for every outstanding text, number and decision in one Google Doc and
+will edit it directly between Sunday evening and Monday afternoon. It is the
+blocking deliverable: pricing, tier features, copy and the open questions above
+all go in it, separated by who answers — Tobi, Sheffield or Damola.
 
 ## Suggested order
 
-1. Finish directory testing — a lawyer must be able to save, be verified and
-   appear in search; a firm must publish and appear in the chamber list.
-2. Regulatory Updates category, Sports Law removal, global copy sweep. These are
-   small and change what every visitor sees.
-3. Ad slot list to Tobi, then the advertiser flow once prices come back.
-4. Migration plumbing with Sheffield and Damola, then cutover.
-5. Recruitment mode, RFP workflow, jobs board, copy editor.
-6. Seed the five firms once their pages can be completed without our help.
+1. **Send the shared document today** — pricing, tiers, copy and the questions
+   above, split by who answers. Tobi reviews Sunday evening to Monday afternoon.
+2. **Finish directory testing** against the free model that exists now, then
+   adapt it: a lawyer must be able to save, be verified and appear in search; a
+   firm must publish and appear in the chamber list.
+3. **Rebuild plans and the paywall**: Basic/Premium yearly, naira equivalent,
+   payment before account completion, Premium-only contact. Remove the booking
+   fee (D25).
+4. **Regulatory Updates category, Sports Law removal, global copy sweep** —
+   small, and they change what every visitor sees.
+5. **Per-area years and overview, and ranking by the searched area** (D27).
+6. **Ad slots, dimensions and the list to Tobi**; advertiser flow once prices
+   come back.
+7. **Migration plumbing** with Sheffield and Damola, then cutover.
+8. **Recruitment mode, RFP (after the intermediation question), jobs board,
+   copy editor.**
+9. **Seed the five firms** once their pages can be completed without our help.

@@ -1515,6 +1515,27 @@
       "detail": "medium"
     },
     {
+      "id": "D25",
+      "type": "defect",
+      "label": "Service requests charge a booking fee, which is client intermediation",
+      "status": "open",
+      "detail": "high"
+    },
+    {
+      "id": "D26",
+      "type": "defect",
+      "label": "Plans table cannot express the agreed $50/$100 yearly tiers",
+      "status": "open",
+      "detail": "high"
+    },
+    {
+      "id": "D27",
+      "type": "defect",
+      "label": "Practice areas carry no years of experience or work overview",
+      "status": "open",
+      "detail": "medium"
+    },
+    {
       "id": "C01",
       "type": "changeset",
       "label": "Chambers subscribe — separate pricing",

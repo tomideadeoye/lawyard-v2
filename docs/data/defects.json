@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/defects.schema.json",
   "schema": 1,
-  "verified": "2026-12-05",
+  "verified": "2026-12-06",
   "note": "Known product defects found by code verification. Rendered into docs/FEATURE-STATUS.md §6. Security findings stay in docs/AUDIT-2026-10-20.md.",
   "defects": [
     {
@@ -343,6 +343,44 @@
       "evidence": [
         "lib/directory/publishability.ts",
         "docs/data/decisions.json"
+      ]
+    },
+    {
+      "id": "D25",
+      "title": "Service requests charge a booking fee, which is client intermediation",
+      "severity": "high",
+      "status": "open",
+      "impact": "The booking flow takes money from a client to connect them to a lawyer. Tobi ruled the platform discovery-only; Nigerian ethics forbid an intermediary between lawyer and client.",
+      "fix": "Remove the fee and the checkout from service requests (keep the request itself), or retire the flow in favour of a plain inquiry.",
+      "evidence": [
+        "app/directory/actions/service-requests.ts",
+        "lib/utils/payment.ts"
+      ]
+    },
+    {
+      "id": "D26",
+      "title": "Plans table cannot express the agreed $50/$100 yearly tiers",
+      "severity": "high",
+      "status": "open",
+      "impact": "Plans are seeded from the dollar-era list and rendered as naira without conversion (D1). There is no Basic/Premium pair, no yearly term and no naira equivalent shown.",
+      "fix": "Reseed plans with Basic $50 and Premium $100 yearly, a naira price column and an explicit term; show both figures and charge in the selected currency.",
+      "evidence": [
+        "supabase/migrations/20260629000002_update_plans_data_exact.sql",
+        "lib/currency.ts",
+        "docs/data/decisions.json"
+      ]
+    },
+    {
+      "id": "D27",
+      "title": "Practice areas carry no years of experience or work overview",
+      "severity": "medium",
+      "status": "open",
+      "impact": "Ranking by years in the practice area searched is impossible: lawyer_specialties stores only a specialty id, and the form captures no per-area years or overview.",
+      "fix": "Add years and overview to lawyer_specialties, capture them in the listing form, and rank search results on the matched area.",
+      "evidence": [
+        "components/directory/forms/LawyerForm.tsx",
+        "lib/directory/api.ts",
+        "supabase/migrations/20261122000004_align_specialties.sql"
       ]
     }
   ]

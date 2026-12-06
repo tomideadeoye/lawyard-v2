@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server'
+import { reportQuery } from '@/lib/supabase/report'
 import { BUCKET } from '@/lib/directory/attachments'
 
 /**
@@ -30,12 +31,15 @@ export async function GET(
   const token = new URL(request.url).searchParams.get('t') ?? ''
   const admin = createServiceRoleClient()
 
-  const { data: attachment } = await admin
+  const { data: attachment, error: attachmentError } = await admin
     .from('chamber_inquiry_attachments')
     .select('id, inquiry_id, file_name, storage_path, chamber_inquiries(chamber_id, access_token)')
     .eq('id', id)
     .maybeSingle()
 
+  if (reportQuery('inquiry attachments: load', attachmentError, { id })) {
+    return NextResponse.json({ error: 'Could not prepare the download' }, { status: 500 })
+  }
   if (!attachment) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   const inquiry = Array.isArray(attachment.chamber_inquiries)
@@ -53,22 +57,24 @@ export async function GET(
     } = await supabase.auth.getUser()
 
     if (user) {
-      const { data: owned } = await supabase
+      const { data: owned, error: ownedError } = await supabase
         .from('chambers')
         .select('id')
         .eq('id', inquiry.chamber_id)
         .eq('user_id', user.id)
         .maybeSingle()
+      reportQuery('inquiry attachments: chamber owner', ownedError, { chamberId: inquiry.chamber_id })
 
       if (owned) {
         allowed = true
       } else {
-        const { data: adminRow } = await supabase
+        const { data: adminRow, error: adminError } = await supabase
           .from('chamber_admins')
           .select('chamber_id')
           .eq('chamber_id', inquiry.chamber_id)
           .eq('user_id', user.id)
           .maybeSingle()
+        reportQuery('inquiry attachments: chamber admin', adminError, { chamberId: inquiry.chamber_id })
         allowed = Boolean(adminRow)
       }
     }

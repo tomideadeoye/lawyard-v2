@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (22)
+## Active (27)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -33,6 +33,11 @@ constraint from an accident.
 | `PD-022` | Corporate legal teams can post a request for proposals — matter type, firm size, brief, document upload — and law firms respond with fee proposals. A user fee is charged to the company posting. | Tobi | 2026-12-05 |
 | `PD-023` | Podcasts are audio-first and separate from Lawyard TV; TV mirrors the YouTube channel, and podcast items are audio versions of those interviews plus audio-only interviews. | Tobi | 2026-12-05 |
 | `PD-024` | The jobs board is populated by scraping legal job postings across the target jurisdictions, from sources Daniel identifies. | Tobi | 2026-12-05 |
+| `PD-026` | Basic includes practice areas, an introductory video, images and a claimable badge, but no direct contact through the site. Premium adds direct contact, links to the lawyer's own website and social profiles, and featured placement. | Tobi | 2026-12-05 |
+| `PD-027` | Clients browse free but see at most two lawyer profiles; a paid client subscription unlocks every profile. The client price is not yet set. | Tobi | 2026-12-05 |
+| `PD-028` | Lawyers list three practice areas, each with years of experience and an overview of work done in that area. Ranking for a client's search is by years in the practice area searched, not total experience. | Tobi | 2026-12-05 |
+| `PD-029` | The platform is for discovery only. It does not hold client money, take a share of legal fees, or sit between a lawyer and a client. Revenue is listings and subscriptions. | Tobi | 2026-12-05 |
+| `PD-030` | Stars and badges will come from Lawyard courses and certifications, but the pilot ships without them; the free/paid profile gate must work on its own. | Tobi | 2026-12-05 |
 
 ## Proposed — awaiting a decision (3)
 
@@ -198,6 +203,41 @@ constraint from an accident.
 - **Decided by:** Tobi
 - **Why:** Manual aggregation does not scale across six countries. The source list is the dependency, not the scraper.
 - **Applies to:** `new jobs pipeline`
+
+### PD-026 — Basic includes practice areas, an introductory video, images and a claimable badge, but no direct contact through the site. Premium adds direct contact, links to the lawyer's own website and social profiles, and featured placement.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** The tier difference is visibility and contact, not the quality of the listing. Basic keeps a lawyer discoverable; Premium lets a client reach them.
+- **Applies to:** `plans` · `lawyers.subscription_tier` · `lawyer contact form`
+
+### PD-027 — Clients browse free but see at most two lawyer profiles; a paid client subscription unlocks every profile. The client price is not yet set.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** A free client still sees that the directory is real, but cannot assemble a shortlist without paying. Two is low enough to be useless for comparison.
+- **Applies to:** `plans` · `app/directory/search`
+
+### PD-028 — Lawyers list three practice areas, each with years of experience and an overview of work done in that area. Ranking for a client's search is by years in the practice area searched, not total experience.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Tobi's illustration: ten years in energy does not outrank five years in litigation when the client is looking for litigation. The overview is the check on inflated claims.
+- **Applies to:** `lawyer_specialties` · `lawyers`
+
+### PD-029 — The platform is for discovery only. It does not hold client money, take a share of legal fees, or sit between a lawyer and a client. Revenue is listings and subscriptions.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Nigerian legal ethics forbid an intermediary between a lawyer and a client. Charging a lawyer to be listed is not intermediation; retaining a client's payment for legal work is.
+- **Applies to:** `service_requests` · `app/directory/actions/service-requests.ts`
+
+### PD-030 — Stars and badges will come from Lawyard courses and certifications, but the pilot ships without them; the free/paid profile gate must work on its own.
+
+- **Status:** active
+- **Decided by:** Tobi
+- **Why:** Courses and partnerships are not ready. Ranking and the client paywall cannot wait for them.
+- **Applies to:** `lawyers` · `courses`
 
 ### PD-008 — The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts.
 

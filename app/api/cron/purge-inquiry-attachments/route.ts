@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { reportQuery } from '@/lib/supabase/report'
 import { BUCKET } from '@/lib/directory/attachments'
 
 /**
@@ -47,25 +48,29 @@ export async function GET(request: NextRequest) {
   // ---------------------------------------------------------------------------
   const cutoff = new Date(now - THREAD_RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString()
 
-  const { data: staleThreads } = await admin
+  const staleThreadsResult = await admin
     .from('chamber_inquiries')
     .select('id, last_activity_at')
     .lt('last_activity_at', cutoff)
     .limit(200)
+  reportQuery('inquiry attachments purge: stale threads', staleThreadsResult.error)
+  const staleThreads = staleThreadsResult.data
 
   let expiredFiles = 0
   if (staleThreads && staleThreads.length > 0) {
     const threadIds = staleThreads.map((thread) => thread.id)
-    const { data: expiredRows } = await admin
+    const expiredResult = await admin
       .from('chamber_inquiry_attachments')
       .select('id, storage_path')
       .in('inquiry_id', threadIds)
+    reportQuery('inquiry attachments purge: expired rows', expiredResult.error)
+    const expiredRows = expiredResult.data
 
     if (expiredRows && expiredRows.length > 0) {
       const paths = expiredRows.map((row) => row.storage_path)
-      const { error: removeError } = await admin.storage.from(BUCKET).remove(paths)
-      if (removeError) {
-        console.error('[inquiry attachments purge] remove failed:', removeError.message)
+      const removeResult = await admin.storage.from(BUCKET).remove(paths)
+      if (reportQuery('inquiry attachments purge: remove expired', removeResult.error)) {
+        // leave the rows; the next run retries
       } else {
         await admin
           .from('chamber_inquiry_attachments')
@@ -79,11 +84,12 @@ export async function GET(request: NextRequest) {
   // ---------------------------------------------------------------------------
   // Uploads that never became a message
   // ---------------------------------------------------------------------------
-  const { data: known } = await admin
+  const knownResult = await admin
     .from('chamber_inquiry_attachments')
     .select('storage_path')
     .limit(5000)
-  const referenced = new Set((known ?? []).map((row) => row.storage_path))
+  reportQuery('inquiry attachments purge: known rows', knownResult.error)
+  const referenced = new Set((knownResult.data ?? []).map((row) => row.storage_path))
 
   const orphanPaths: string[] = []
   let inspected = 0
@@ -109,9 +115,12 @@ export async function GET(request: NextRequest) {
   }
 
   if (orphanPaths.length > 0) {
-    const { error } = await admin.storage.from(BUCKET).remove(orphanPaths)
-    if (error) console.error('[inquiry attachments purge] orphan remove failed:', error.message)
-    else console.log(`[inquiry attachments purge] removed ${orphanPaths.length} orphan uploads`)
+    const orphanResult = await admin.storage.from(BUCKET).remove(orphanPaths)
+    if (reportQuery('inquiry attachments purge: remove orphans', orphanResult.error)) {
+      // nothing else to do; next run tries again
+    } else {
+      console.log(`[inquiry attachments purge] removed ${orphanPaths.length} orphan uploads`)
+    }
   }
 
   return NextResponse.json({

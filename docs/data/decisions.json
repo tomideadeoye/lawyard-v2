@@ -309,6 +309,67 @@
         "supabase storage buckets",
         "app/directory/legislations download route"
       ]
+    },
+    {
+      "id": "PD-026",
+      "date": "2026-12-05",
+      "decision": "Basic includes practice areas, an introductory video, images and a claimable badge, but no direct contact through the site. Premium adds direct contact, links to the lawyer's own website and social profiles, and featured placement.",
+      "rationale": "The tier difference is visibility and contact, not the quality of the listing. Basic keeps a lawyer discoverable; Premium lets a client reach them.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "plans",
+        "lawyers.subscription_tier",
+        "lawyer contact form"
+      ]
+    },
+    {
+      "id": "PD-027",
+      "date": "2026-12-05",
+      "decision": "Clients browse free but see at most two lawyer profiles; a paid client subscription unlocks every profile. The client price is not yet set.",
+      "rationale": "A free client still sees that the directory is real, but cannot assemble a shortlist without paying. Two is low enough to be useless for comparison.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "plans",
+        "app/directory/search"
+      ]
+    },
+    {
+      "id": "PD-028",
+      "date": "2026-12-05",
+      "decision": "Lawyers list three practice areas, each with years of experience and an overview of work done in that area. Ranking for a client's search is by years in the practice area searched, not total experience.",
+      "rationale": "Tobi's illustration: ten years in energy does not outrank five years in litigation when the client is looking for litigation. The overview is the check on inflated claims.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "lawyer_specialties",
+        "lawyers"
+      ]
+    },
+    {
+      "id": "PD-029",
+      "date": "2026-12-05",
+      "decision": "The platform is for discovery only. It does not hold client money, take a share of legal fees, or sit between a lawyer and a client. Revenue is listings and subscriptions.",
+      "rationale": "Nigerian legal ethics forbid an intermediary between a lawyer and a client. Charging a lawyer to be listed is not intermediation; retaining a client's payment for legal work is.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "service_requests",
+        "app/directory/actions/service-requests.ts"
+      ]
+    },
+    {
+      "id": "PD-030",
+      "date": "2026-12-05",
+      "decision": "Stars and badges will come from Lawyard courses and certifications, but the pilot ships without them; the free/paid profile gate must work on its own.",
+      "rationale": "Courses and partnerships are not ready. Ranking and the client paywall cannot wait for them.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "lawyers",
+        "courses"
+      ]
     }
   ]
 }
