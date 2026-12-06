@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import { replyAsClient } from '@/app/directory/actions/chamber-inquiries';
 import { replyAsLawyerClient } from '@/app/directory/actions/inquiries';
 import { uploadInquiryFiles } from '@/lib/directory/upload-client';
+import { unwrap } from '@/lib/directory/action-result';
 import AttachmentField from '@/components/directory/AttachmentField';
 
 export default function ClientReplyForm({
@@ -35,9 +36,9 @@ export default function ClientReplyForm({
             canAttach && files.length > 0
               ? await uploadInquiryFiles({ chamberId, side: 'client' }, files, setProgress)
               : [];
-          await replyAsClient(token, body, attachments);
+          await unwrap(await replyAsClient(token, body, attachments));
         } else {
-          await replyAsLawyerClient(token, body);
+          await unwrap(await replyAsLawyerClient(token, body));
         }
         setBody('');
         setFiles([]);

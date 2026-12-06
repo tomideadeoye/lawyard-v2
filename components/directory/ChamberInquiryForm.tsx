@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { submitChamberInquiry } from '@/app/directory/actions/chamber-inquiries';
+import { unwrap } from '@/lib/directory/action-result';
 import { uploadInquiryFiles } from '@/lib/directory/upload-client';
 import AttachmentField from './AttachmentField';
 
@@ -38,15 +39,17 @@ export default function ChamberInquiryForm({
         files,
         setProgress
       );
-      return submitChamberInquiry({
-        chamberId,
-        name,
-        email,
-        phone: phone || undefined,
-        message,
-        company: company || undefined,
-        attachments,
-      });
+      return unwrap(
+        await submitChamberInquiry({
+          chamberId,
+          name,
+          email,
+          phone: phone || undefined,
+          message,
+          company: company || undefined,
+          attachments,
+        })
+      );
     },
     onSettled: () => setProgress(null),
   });

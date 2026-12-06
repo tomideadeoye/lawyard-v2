@@ -6,6 +6,7 @@ import { sendThreadNotice } from '@/lib/api/email';
 import { validateChamberInquiry, type ChamberInquiryInput } from '@/lib/directory/inquiries';
 import { createThreadToken, validateThreadBody } from '@/lib/directory/inquiry-thread';
 import { guardContactDetails } from '@/lib/directory/contact-guard';
+import { failure, messageOf, type ActionResult } from '@/lib/directory/action-result';
 import {
   verifySubmittedAttachments,
   removeUploadedObjects,
@@ -30,12 +31,16 @@ const clientThreadUrl = (token: string) => `${SITE}/inquiry/${token}`;
 
 export async function submitChamberInquiry(
   input: ChamberInquiryInput & { attachments?: SubmittedAttachment[] }
-) {
+): Promise<ActionResult> {
   const result = validateChamberInquiry(input);
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) return failure(result.error);
   const value = result.value;
 
-  await guardContactDetails(value.message, { surface: 'chamber', direction: 'client' });
+  try {
+    await guardContactDetails(value.message, { surface: 'chamber', direction: 'client' });
+  } catch (error) {
+    return failure(messageOf(error, 'That message could not be sent.'));
+  }
 
   const supabase = await createClient();
   const { data: chamber } = await supabase
@@ -44,7 +49,7 @@ export async function submitChamberInquiry(
     .eq('id', value.chamberId)
     .maybeSingle();
 
-  if (!chamber) throw new Error('Unknown firm.');
+  if (!chamber) return failure('Unknown firm.');
 
   // Check the files against the bucket before the inquiry exists, so a bad
   // upload fails the send instead of leaving a thread that promises documents
@@ -52,7 +57,7 @@ export async function submitChamberInquiry(
   const verified = await verifySubmittedAttachments('client', value.chamberId, input.attachments);
   if (!verified.ok) {
     await removeUploadedObjects((input.attachments ?? []).map((file) => file.path));
-    throw new Error(verified.error);
+    return failure(verified.error);
   }
 
   // Service role: the browser must not choose the token, and the insert has to
@@ -73,7 +78,7 @@ export async function submitChamberInquiry(
     .select('id')
     .single();
 
-  if (error || !inquiry) throw new Error('Message could not be sent. Please try again.');
+  if (error || !inquiry) return failure('Message could not be sent. Please try again.');
 
   const { data: firstMessage } = await admin
     .from('chamber_inquiry_messages')
@@ -133,25 +138,29 @@ export async function submitChamberInquiry(
     console.error('Firm inquiry notification failed:', notificationError);
   }
 
-  return { success: true };
+  return { ok: true };
 }
 
 export async function replyToChamberInquiry(
   inquiryId: string,
   body: string,
   attachments?: SubmittedAttachment[]
-) {
+): Promise<ActionResult> {
   const parsed = validateThreadBody(body);
-  if (!parsed.ok) throw new Error(parsed.error);
+  if (!parsed.ok) return failure(parsed.error);
 
-  await guardContactDetails(parsed.body, {
-    surface: 'chamber',
-    direction: 'provider',
-    inquiryId,
-  });
+  try {
+    await guardContactDetails(parsed.body, {
+      surface: 'chamber',
+      direction: 'provider',
+      inquiryId,
+    });
+  } catch (error) {
+    return failure(messageOf(error, 'That reply could not be sent.'));
+  }
 
   const authorised = await authoriseFirmInquiry(inquiryId);
-  if (!authorised) throw new Error('You do not have access to this inquiry.');
+  if (!authorised) return failure('You do not have access to this inquiry.');
 
   // A firm's file goes through the same gate as a client's: correct side,
   // correct chamber, real size, and the bytes inspected before it is recorded.
@@ -162,7 +171,7 @@ export async function replyToChamberInquiry(
   );
   if (!verified.ok) {
     await removeUploadedObjects((attachments ?? []).map((file) => file.path));
-    throw new Error(verified.error);
+    return failure(verified.error);
   }
 
   const supabase = await createClient();
@@ -177,7 +186,7 @@ export async function replyToChamberInquiry(
     .select('id')
     .single();
 
-  if (error) throw new Error('Reply could not be sent.');
+  if (error) return failure('Reply could not be sent.');
 
   if (verified.rows.length > 0 && message?.id) {
     // Membership tables are written with the service role after the
@@ -219,29 +228,33 @@ export async function replyToChamberInquiry(
   }
 
   revalidatePath('/dashboard/chamber/inquiries');
-  return { success: true };
+  return { ok: true };
 }
 
 export async function replyAsClient(
   token: string,
   body: string,
   attachments?: SubmittedAttachment[]
-) {
-  await guardContactDetails(body, { surface: 'chamber', direction: 'client' });
+): Promise<ActionResult> {
+  try {
+    await guardContactDetails(body, { surface: 'chamber', direction: 'client' });
+  } catch (error) {
+    return failure(messageOf(error, 'That reply could not be sent.'));
+  }
 
   // The token is the only credential here, so the chamber is resolved from the
   // thread rather than from anything the caller sent.
   const thread = await loadThreadByToken(token);
-  if (!thread) throw new Error('This link is no longer valid.');
+  if (!thread) return failure('This link is no longer valid.');
 
   const verified = await verifySubmittedAttachments('client', thread.chamberId, attachments);
   if (!verified.ok) {
     await removeUploadedObjects((attachments ?? []).map((file) => file.path));
-    throw new Error(verified.error);
+    return failure(verified.error);
   }
 
   const result = await appendClientMessageByToken(token, body, verified.rows);
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) return failure(result.error);
 
   try {
     const { recipients, unclaimed } = await resolveFirmRecipients(
@@ -268,7 +281,7 @@ export async function replyAsClient(
     console.error('Client reply notification failed:', notificationError);
   }
 
-  return { success: true };
+  return { ok: true };
 }
 
 export async function markChamberInquiryRead(inquiryId: string) {

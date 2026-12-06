@@ -199,6 +199,14 @@
       "detail": "Firms could publish, but not be found"
     },
     {
+      "id": "CH-105",
+      "type": "change",
+      "label": "Refusals reach the sender instead of a digest",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-104",
       "type": "change",
       "label": "Attachments stay hidden until the schema exists",
@@ -1817,6 +1825,11 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-105",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-104",
       "to": "S-2026-12-06-01",

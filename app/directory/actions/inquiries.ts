@@ -6,6 +6,7 @@ import { sendThreadNotice } from '@/lib/api/email';
 import { UUID, validateInquiryFields } from '@/lib/directory/inquiries';
 import { createThreadToken, validateThreadBody } from '@/lib/directory/inquiry-thread';
 import { guardContactDetails } from '@/lib/directory/contact-guard';
+import { failure, messageOf, type ActionResult } from '@/lib/directory/action-result';
 import {
   appendLawyerClientMessageByToken,
   authoriseLawyerInquiry,
@@ -107,18 +108,25 @@ export async function submitInquiry(input: InquiryInput) {
   return { success: true };
 }
 
-export async function replyToInquiry(inquiryId: string, body: string) {
+export async function replyToInquiry(
+  inquiryId: string,
+  body: string
+): Promise<ActionResult> {
   const parsed = validateThreadBody(body);
-  if (!parsed.ok) throw new Error(parsed.error);
+  if (!parsed.ok) return failure(parsed.error);
 
-  await guardContactDetails(parsed.body, {
-    surface: 'lawyer',
-    direction: 'provider',
-    inquiryId,
-  });
+  try {
+    await guardContactDetails(parsed.body, {
+      surface: 'lawyer',
+      direction: 'provider',
+      inquiryId,
+    });
+  } catch (error) {
+    return failure(messageOf(error, 'That reply could not be sent.'));
+  }
 
   const authorised = await authoriseLawyerInquiry(inquiryId);
-  if (!authorised) throw new Error('You do not have access to this inquiry.');
+  if (!authorised) return failure('You do not have access to this inquiry.');
 
   const supabase = await createClient();
   const { error } = await supabase.from('lawyer_inquiry_messages').insert({
@@ -128,7 +136,7 @@ export async function replyToInquiry(inquiryId: string, body: string) {
     body: parsed.body,
   });
 
-  if (error) throw new Error('Reply could not be sent.');
+  if (error) return failure('Reply could not be sent.');
 
   await supabase
     .from('lawyer_inquiries')
@@ -153,13 +161,20 @@ export async function replyToInquiry(inquiryId: string, body: string) {
   }
 
   revalidatePath('/dashboard/inquiries');
-  return { success: true };
+  return { ok: true };
 }
 
-export async function replyAsLawyerClient(token: string, body: string) {
-  await guardContactDetails(body, { surface: 'lawyer', direction: 'client' });
+export async function replyAsLawyerClient(
+  token: string,
+  body: string
+): Promise<ActionResult> {
+  try {
+    await guardContactDetails(body, { surface: 'lawyer', direction: 'client' });
+  } catch (error) {
+    return failure(messageOf(error, 'That reply could not be sent.'));
+  }
   const result = await appendLawyerClientMessageByToken(token, body);
-  if (!result.ok) throw new Error(result.error);
+  if (!result.ok) return failure(result.error);
 
   try {
     const { recipients, unclaimed } = await resolveLawyerRecipients(
@@ -185,7 +200,7 @@ export async function replyAsLawyerClient(token: string, body: string) {
     console.error('Client reply notification failed:', notificationError);
   }
 
-  return { success: true };
+  return { ok: true };
 }
 
 export async function getInquiries() {

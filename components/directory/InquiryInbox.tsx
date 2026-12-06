@@ -8,6 +8,7 @@ import {
 } from '@/app/directory/actions/chamber-inquiries';
 import { markInquiryRead, replyToInquiry } from '@/app/directory/actions/inquiries';
 import { uploadInquiryFiles } from '@/lib/directory/upload-client';
+import { unwrap } from '@/lib/directory/action-result';
 import AttachmentLinks, { type AttachmentLink } from './AttachmentLinks';
 import AttachmentField from './AttachmentField';
 
@@ -106,9 +107,9 @@ export default function InquiryInbox({
             files.length > 0
               ? await uploadInquiryFiles({ inquiryId: selected.id, side: 'firm' }, files, setProgress)
               : [];
-          await replyToChamberInquiry(selected.id, body, attachments);
+          await unwrap(await replyToChamberInquiry(selected.id, body, attachments));
         } else {
-          await replyToInquiry(selected.id, body);
+          await unwrap(await replyToInquiry(selected.id, body));
         }
         setBody('');
         setFiles([]);

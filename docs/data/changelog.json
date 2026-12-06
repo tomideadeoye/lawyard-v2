@@ -4,6 +4,18 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-105",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "Refusals reach the sender instead of a digest",
+      "detail": "A production build does not pass a thrown error message to the browser: Next.js swaps it for a digest, so every refusal the form is supposed to explain arrived as a bare failure. That covered the cases the product depends on — a phone number in the message, a PDF carrying scripts, a document with macros, a link that has expired, a thread the caller does not own. Those refusals are now returned as a result and shown in place: the sender reads the exact reason, keeps what they typed, and can remove the file and send again. The attachment table and its private bucket are live in production, and the whole round trip has been exercised end to end against it.",
+      "evidence": [
+        "lib/directory/action-result.ts",
+        "app/directory/actions/chamber-inquiries.ts",
+        "components/directory/InquiryInbox.tsx"
+      ]
+    },
+    {
       "id": "CH-104",
       "date": "2026-12-06",
       "type": "fixed",
