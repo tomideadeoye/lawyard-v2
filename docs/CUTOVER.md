@@ -121,7 +121,14 @@ where image_url like 'https://www.lawyard.org%';
 zone on Cloudflare, so the zone had to be created before the media work could
 start. Created **2026-12-06**, Free plan, account `lawyardmtc@gmail.com`.
 Nameservers assigned: **`nicole.ns.cloudflare.com`** and
-**`oswald.ns.cloudflare.com`**. Status: `pending` — waiting on the registrar.
+**`oswald.ns.cloudflare.com`**. **Changed at the registrar on 2026-12-06** via
+Bluehost → Domains → `lawyard.org` → Nameservers; Bluehost now reports
+`not using default nameservers`. As of the change, Cloudflare's two servers
+already answer authoritatively for every record; the public resolvers
+(`1.1.1.1`, `8.8.8.8`, `9.9.9.9`) still returned `ns1/ns2.bluehost.com` on
+cache, so the zone sits at `pending` until the `.org` registry and resolver
+caches catch up. No records were changed by the switch — all 39 are `DNS only`,
+so traffic paths are identical either side of the move.
 
 The zone is built as a **byte-for-byte DNS mirror of Bluehost, all records DNS
 only (grey cloud)**. Nothing is proxied, so the nameserver change is a pure
@@ -158,11 +165,17 @@ grey too, because Vercel terminates TLS for those hostnames itself.
    `DNS only`. `directory` and `preview` had to be added by hand; Cloudflare's
    scan missed them.
 2. At the registrar (Bluehost → Domains → `lawyard.org` → Nameservers) replace
-   `ns1/ns2.bluehost.com` with the two Cloudflare names above.
+   `ns1/ns2.bluehost.com` with the two Cloudflare names above. **Done
+   2026-12-06.**
 3. Verify before telling anyone it worked: `dig @nicole.ns.cloudflare.com` for
    apex, `www`, `directory`, `preview`, MX, the SPF TXT, both DKIM TXT records
    and `_dmarc`; then send and receive one real email.
 4. Only then bind `media.lawyard.org` to the `media-lawyard` bucket.
+
+**From activation onward, DNS is edited at Cloudflare, not in cPanel.** Any
+record Bluehost writes later — a new mailbox, a subdomain, an addon domain —
+lands in a zone nobody reads: cPanel will report success and nothing will happen.
+Every hostname change after this point goes through the Cloudflare dashboard.
 
 Rollback: put the Bluehost nameservers back. Nothing else in the zone has to be
 undone.
