@@ -111,6 +111,6 @@ export async function verifySubmittedAttachments(
 export async function removeUploadedObjects(paths: string[]): Promise<void> {
   if (paths.length === 0) return
   const admin = createServiceRoleClient()
-  const { error } = await admin.storage.from(BUCKET).remove(paths)
-  reportQuery('inquiry attachments: remove uploads', error)
+  const result = await admin.storage.from(BUCKET).remove(paths)
+  reportQuery('inquiry attachments: remove uploads', result.error)
 }

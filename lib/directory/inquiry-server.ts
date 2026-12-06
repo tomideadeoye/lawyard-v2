@@ -44,13 +44,26 @@ export async function loadThreadByToken(token: string): Promise<Thread | null> {
 
   if (!inquiry) return null;
 
-  const { data: messages } = await admin
+  // Attachments arrived in a later migration than the thread; if the database
+  // has not caught up, the thread still renders without them rather than
+  // disappearing.
+  const withAttachments = await admin
     .from('chamber_inquiry_messages')
     .select(
       'id, sender, sender_name, body, created_at, chamber_inquiry_attachments(id, file_name, size_bytes)'
     )
     .eq('inquiry_id', inquiry.id)
     .order('created_at', { ascending: true });
+
+  const messages = withAttachments.error
+    ? (
+        await admin
+          .from('chamber_inquiry_messages')
+          .select('id, sender, sender_name, body, created_at')
+          .eq('inquiry_id', inquiry.id)
+          .order('created_at', { ascending: true })
+      ).data
+    : withAttachments.data;
 
   const firm = Array.isArray(inquiry.chambers) ? inquiry.chambers[0] : inquiry.chambers;
 

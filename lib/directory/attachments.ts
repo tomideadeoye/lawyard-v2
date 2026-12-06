@@ -61,6 +61,11 @@ export function extensionOf(name: string): string {
   return match ? match[1].toLowerCase() : ''
 }
 
+/** The type to store when the browser sends none (common for Office files). */
+export function mimeForName(name: string): string | null {
+  return ALLOWED_ATTACHMENTS[extensionOf(name)] ?? null
+}
+
 /**
  * A name safe to show and to put in a storage path: keeps letters, digits,
  * spaces, dots, dashes and underscores, collapses the rest.

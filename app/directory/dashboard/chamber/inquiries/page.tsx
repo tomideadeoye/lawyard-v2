@@ -53,7 +53,11 @@ export default async function ChamberInquiriesPage() {
 
   // Explicit columns: the firm has no SELECT grant on the client's email or
   // phone, so `*` would fail — by design.
-  const { data } = await supabase
+  //
+  // The attachment relation is a later migration than the thread. If the
+  // database has not caught up, fall back to the plain select so an enquiry is
+  // never hidden by a missing table.
+  const withAttachments = await supabase
     .from('chamber_inquiries')
     .select(
       'id, name, read, created_at, last_activity_at, chamber_inquiry_messages(id, sender, sender_name, body, created_at, chamber_inquiry_attachments(id, file_name, size_bytes))'
@@ -61,6 +65,19 @@ export default async function ChamberInquiriesPage() {
     .eq('chamber_id', chamber.id)
     .order('last_activity_at', { ascending: false })
     .limit(100);
+
+  const data = withAttachments.error
+    ? (
+        await supabase
+          .from('chamber_inquiries')
+          .select(
+            'id, name, read, created_at, last_activity_at, chamber_inquiry_messages(id, sender, sender_name, body, created_at)'
+          )
+          .eq('chamber_id', chamber.id)
+          .order('last_activity_at', { ascending: false })
+          .limit(100)
+      ).data
+    : withAttachments.data;
 
   const threads: InboxThread[] = ((data ?? []) as unknown as Record<string, unknown>[]).map((row) => ({
     id: row.id as string,

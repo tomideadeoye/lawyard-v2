@@ -10,6 +10,7 @@ import {
   BUCKET,
   checkAttachments,
   megabytes,
+  mimeForName,
 } from '@/lib/directory/attachments';
 
 // Guest-open on purpose: a firm page can be live with no email, phone or
@@ -257,11 +258,13 @@ async function uploadAttachments(
     if (!target) throw new Error('The attachments could not be uploaded.');
 
     report(`Uploading ${index + 1} of ${files.length}…`);
-    const { error } = await supabase.storage
+    const result = await supabase.storage
       .from(BUCKET)
-      .uploadToSignedUrl(target.path, target.token, file, { contentType: file.type });
+      .uploadToSignedUrl(target.path, target.token, file, {
+        contentType: file.type || mimeForName(file.name) || undefined,
+      });
 
-    if (error) {
+    if (result.error) {
       throw new Error(`"${file.name}" could not be uploaded. Please try again.`);
     }
   }
