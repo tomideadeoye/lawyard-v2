@@ -1388,6 +1388,19 @@
       "defects": [
         "D31"
       ]
+    },
+    {
+      "id": "CH-114",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "Directory footer and email footers positioned globally",
+      "detail": "The copy sweep covered page metadata and body copy but missed the brand block in `config/site-config.json`, which the directory footer renders verbatim: it still opened with \"Lawyard is Nigeria's premier legal media and services platform\". The brand description, its unused SEO title and description, and the \"for Africa\" lines in the email and invoice footers now describe the platform without a home-market claim.",
+      "evidence": [
+        "config/site-config.json",
+        "components/directory/Footer.tsx",
+        "lib/api/email-layout.ts",
+        "lib/api/invoice-pdf.tsx"
+      ]
     }
   ]
 }

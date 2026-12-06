@@ -59,7 +59,7 @@ export function emailLayout(title: string, bodyHtml: string): string {
                 </tr>
               </table>
               <p style="font-size:12px;color:#94a3b8;margin:16px 0 0;">
-                Lawyard — Legal news, insights, and directory for Africa.<br/>
+                Lawyard — Legal news, insights and a directory of legal professionals.<br/>
                 <a href="${SITE_URL}" style="color:${BRAND_COLOR};text-decoration:none;font-weight:600;">lawyard.org</a>
               </p>
             </td>
@@ -280,7 +280,7 @@ function authLayout(title: string, bodyHtml: string): string {
         <td style="padding:0 6px;"><a href="https://linkedin.com/company/lawyard" style="display:inline-block;width:28px;height:28px;border-radius:50%;background:#e2e8f0;text-align:center;line-height:28px;font-size:12px;text-decoration:none;color:#94a3b8;">in</a></td>
       </tr>
     </table>
-    <p style="font-size:11px;color:#94a3b8;margin:0;">Lawyard &mdash; Legal news, insights, and directory for Africa.<br/><a href="https://lawyard.org" style="color:#a77c5c;text-decoration:none;font-weight:600;">lawyard.org</a></p>
+    <p style="font-size:11px;color:#94a3b8;margin:0;">Lawyard &mdash; Legal news, insights and a directory of legal professionals.<br/><a href="https://lawyard.org" style="color:#a77c5c;text-decoration:none;font-weight:600;">lawyard.org</a></p>
   </div>
 </div>`
 }

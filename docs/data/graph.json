@@ -1131,6 +1131,14 @@
       "status": "fixed"
     },
     {
+      "id": "CH-114",
+      "type": "change",
+      "label": "Directory footer and email footers positioned globally",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -3482,6 +3490,31 @@
       "from": "CH-113",
       "to": "D31",
       "kind": "fixes"
+    },
+    {
+      "from": "CH-114",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-114",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-114",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-114",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-114",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
     },
     {
       "from": "S-2026-10-18-10",

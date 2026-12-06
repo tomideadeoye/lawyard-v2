@@ -177,7 +177,7 @@ function InvoicePDF({ contactName, brandName, tierName, amount, reference }: {
           </Text>
         </View>
 
-        <Text style={styles.footer}>Lawyard.org — Legal news and insights for Africa</Text>
+        <Text style={styles.footer}>Lawyard.org — Legal news and insights</Text>
       </Page>
     </Document>
   )
