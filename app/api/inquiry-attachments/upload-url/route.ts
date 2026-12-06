@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 import { reportQuery } from '@/lib/supabase/report'
 import { authoriseFirmInquiry } from '@/lib/directory/inquiry-server'
+import { clientIp, withinLimit } from '@/lib/directory/rate-limit'
 import {
   BUCKET,
   ATTACHMENT_LIMITS,
@@ -94,6 +95,25 @@ export async function POST(request: Request) {
   const bucket = await admin.storage.getBucket(BUCKET)
   if (bucket.error) {
     return NextResponse.json({ error: 'Attachments are not available yet.' }, { status: 503 })
+  }
+
+  // A guest can ask for this without an account, so there is a ceiling: per
+  // connection and per firm. Twenty batches an hour is far more than a person
+  // sends and far less than a loop needs to fill the bucket. If the limiter
+  // itself is unavailable, the upload proceeds — the inspection at submit is
+  // the real gate, and a broken counter must not stop a client with a document.
+  const ip = clientIp(request)
+  if (ip && !(await withinLimit(admin, `upload:ip:${ip}`, 3600, 20))) {
+    return NextResponse.json(
+      { error: 'Too many uploads from this connection. Please try again in an hour.' },
+      { status: 429 }
+    )
+  }
+  if (!(await withinLimit(admin, `upload:chamber:${chamberId}`, 3600, 60))) {
+    return NextResponse.json(
+      { error: 'This firm is receiving an unusual number of files. Please try again later.' },
+      { status: 429 }
+    )
   }
 
   const batchId = crypto.randomUUID()

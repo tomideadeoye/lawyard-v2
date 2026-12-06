@@ -1,4 +1,4 @@
-import { megabytes } from '@/lib/directory/attachments';
+import { fileSize } from '@/lib/directory/attachments';
 
 export interface AttachmentLink {
   id: string;
@@ -44,7 +44,7 @@ export default function AttachmentLinks({
             </svg>
             <span className="min-w-0 truncate">{attachment.file_name}</span>
             <span className={tone === 'brand' ? 'shrink-0 text-white/50' : 'shrink-0 text-muted-foreground/70'}>
-              {megabytes(attachment.size_bytes)}
+              {fileSize(attachment.size_bytes)}
             </span>
           </a>
         </li>

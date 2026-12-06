@@ -234,7 +234,7 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
         <div className="rounded-2xl border border-border/40 bg-card/60 backdrop-blur-md">
           <div className="px-6 md:px-8 pt-4 md:pt-6 pb-6 md:pb-8">
             <div className="flex flex-col md:flex-row gap-6 md:items-end mb-6">
-              <div className="-mt-14 md:-mt-16 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden bg-muted border-4 border-card shadow-lg shrink-0 flex items-center justify-center">
+              <div className="mt-0 md:-mt-16 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden bg-muted border-4 border-card shadow-lg shrink-0 flex items-center justify-center">
                 <ListingAvatar src={chamber.image_url || ''} name={chamber.name} type="chamber" />
               </div>
               <div className="flex-1 min-w-0">
@@ -459,10 +459,19 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
               </section>
             )}
 
-            {/* No lawyers message */}
-            {(!lawyers || lawyers.length === 0) && (
+            {/* Empty state is for the firm, not for the public: a visitor
+                reading "no lawyers listed yet" is being shown an internal gap. */}
+            {(!lawyers || lawyers.length === 0) && canEdit && (
               <section className="rounded-2xl border border-border/40 bg-card/40 backdrop-blur-md p-8 text-center">
-                <p className="text-sm text-muted-foreground">No {TERMS.lawyer.lowerPlural} listed for this {TERMS.firm.lower} yet.</p>
+                <p className="text-sm text-muted-foreground">
+                  No {TERMS.lawyer.lowerPlural} listed for this {TERMS.firm.lower} yet.
+                </p>
+                <Link
+                  href="/dashboard/chamber"
+                  className="mt-2 inline-block text-xs font-bold text-[#a77c5c] hover:underline"
+                >
+                  Add your lawyers
+                </Link>
               </section>
             )}
           </div>

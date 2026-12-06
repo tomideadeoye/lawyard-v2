@@ -4,6 +4,18 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-106",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "Uploads are counted, and the purge walks the new keys",
+      "detail": "A guest can ask for a signed upload URL with nothing but a firm id, so the directory now counts: twenty upload batches an hour per connection, sixty per firm, ten first messages an hour. The counter lives in Postgres behind one atomic function, so it holds across serverless instances and survives a deploy; if the counter is unavailable the upload proceeds, because the inspection at submit is the real gate. The daily purge now walks both storage prefixes — it still walked the retired inbox/ key and would have purged nothing — and clears old counters. Two corrections from walking the page on a phone: the firm logo no longer collides with the card edge, and the empty “no lawyers listed” line is shown only to someone who can edit the firm.",
+      "evidence": [
+        "lib/directory/rate-limit.ts",
+        "supabase/migrations/20261206000002_rate_limit.sql",
+        "app/api/cron/purge-inquiry-attachments/route.ts"
+      ]
+    },
+    {
       "id": "CH-105",
       "date": "2026-12-06",
       "type": "fixed",

@@ -12,7 +12,7 @@ export async function publishArticle(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) throw new Error('Unauthorized');
+  if (!user) return { error: 'Please sign in again to publish.' };
 
   const title = formData.get('title') as string;
   const slug = formData.get('slug') as string;
@@ -80,7 +80,7 @@ export async function publishArticle(formData: FormData) {
     .select('id')
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) return { error: 'Publishing failed. Please try again.' };
 
   const dateNote = scheduled_date 
     ? `\n📅 Scheduled for: ${new Date(scheduled_date).toLocaleDateString()}` 
@@ -103,7 +103,7 @@ export async function publishPodcast(formData: FormData) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
 
-  if (!user) throw new Error('Unauthorized');
+  if (!user) return { error: 'Please sign in again to publish.' };
 
   const title = formData.get('title') as string;
   const media_url = formData.get('media_url') as string;
@@ -152,7 +152,7 @@ export async function publishPodcast(formData: FormData) {
     .select('id')
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) return { error: 'Publishing failed. Please try again.' };
 
   // Post to Slack for editorial review
   const dateNote = scheduled_date 

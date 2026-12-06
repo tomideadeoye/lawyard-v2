@@ -199,6 +199,14 @@
       "detail": "Firms could publish, but not be found"
     },
     {
+      "id": "CH-106",
+      "type": "change",
+      "label": "Uploads are counted, and the purge walks the new keys",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "CH-105",
       "type": "change",
       "label": "Refusals reach the sender instead of a digest",
@@ -1825,6 +1833,11 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-106",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-105",
       "to": "S-2026-12-06-01",

@@ -1,12 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { sendThreadNotice } from '@/lib/api/email';
 import { validateChamberInquiry, type ChamberInquiryInput } from '@/lib/directory/inquiries';
 import { createThreadToken, validateThreadBody } from '@/lib/directory/inquiry-thread';
 import { guardContactDetails } from '@/lib/directory/contact-guard';
 import { failure, messageOf, type ActionResult } from '@/lib/directory/action-result';
+import { withinLimit } from '@/lib/directory/rate-limit';
 import {
   verifySubmittedAttachments,
   removeUploadedObjects,
@@ -50,6 +52,17 @@ export async function submitChamberInquiry(
     .maybeSingle();
 
   if (!chamber) return failure('Unknown firm.');
+
+  // The form is open to guests and every message sends an email, so one
+  // connection gets ten an hour. The limiter fails open: a counter outage must
+  // not stop a client who needs a lawyer.
+  const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0]?.trim();
+  if (ip) {
+    const gate = createServiceRoleClient();
+    if (!(await withinLimit(gate, `inquiry:ip:${ip}`, 3600, 10))) {
+      return failure('Too many messages from this connection. Please try again in an hour.');
+    }
+  }
 
   // Check the files against the bucket before the inquiry exists, so a bad
   // upload fails the send instead of leaving a thread that promises documents

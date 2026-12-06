@@ -8,7 +8,7 @@ import {
   cleanFileName,
   extensionOf,
   isAttachmentPathFor,
-  megabytes,
+  fileSize,
   type AttachmentSide,
   type IncomingFile,
 } from './attachments'
@@ -90,7 +90,7 @@ export async function verifySubmittedAttachments(
     if (actual > ATTACHMENT_LIMITS.maxFileBytes) {
       return {
         ok: false,
-        error: `One of the attachments is too large (${megabytes(actual)}). Each file can be up to ${megabytes(ATTACHMENT_LIMITS.maxFileBytes)}.`,
+        error: `One of the attachments is too large (${fileSize(actual)}). Each file can be up to ${fileSize(ATTACHMENT_LIMITS.maxFileBytes)}.`,
       }
     }
 
@@ -98,7 +98,7 @@ export async function verifySubmittedAttachments(
     if (total > ATTACHMENT_LIMITS.maxTotalBytes) {
       return {
         ok: false,
-        error: `Those files add up to more than ${megabytes(ATTACHMENT_LIMITS.maxTotalBytes)}.`,
+        error: `Those files add up to more than ${fileSize(ATTACHMENT_LIMITS.maxTotalBytes)}.`,
       }
     }
 

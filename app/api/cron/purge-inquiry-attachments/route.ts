@@ -94,21 +94,25 @@ export async function GET(request: NextRequest) {
   const orphanPaths: string[] = []
   let inspected = 0
 
-  outer: for (const chamberFolder of await listAll('inbox')) {
-    if (!chamberFolder.name) continue
-    for (const batchFolder of await listAll(`inbox/${chamberFolder.name}`)) {
-      if (!batchFolder.name) continue
-      for (const object of await listAll(`inbox/${chamberFolder.name}/${batchFolder.name}`)) {
-        if (!object.name) continue
-        inspected += 1
-        if (inspected > MAX_OBJECTS_PER_RUN) break outer
+  // The key carries the side since firm replies arrived: client/… and firm/…
+  // Walking only the old inbox/ prefix would leave every orphan in place.
+  outer: for (const side of ['client', 'firm'] as const) {
+    for (const chamberFolder of await listAll(side)) {
+      if (!chamberFolder.name) continue
+      for (const batchFolder of await listAll(`${side}/${chamberFolder.name}`)) {
+        if (!batchFolder.name) continue
+        for (const object of await listAll(`${side}/${chamberFolder.name}/${batchFolder.name}`)) {
+          if (!object.name) continue
+          inspected += 1
+          if (inspected > MAX_OBJECTS_PER_RUN) break outer
 
-        const path = `inbox/${chamberFolder.name}/${batchFolder.name}/${object.name}`
-        if (referenced.has(path)) continue
+          const path = `${side}/${chamberFolder.name}/${batchFolder.name}/${object.name}`
+          if (referenced.has(path)) continue
 
-        const uploadedAt = new Date(object.created_at ?? object.updated_at ?? 0).getTime()
-        if (!uploadedAt || now - uploadedAt > ORPHAN_AGE_HOURS * 60 * 60 * 1000) {
-          orphanPaths.push(path)
+          const uploadedAt = new Date(object.created_at ?? object.updated_at ?? 0).getTime()
+          if (!uploadedAt || now - uploadedAt > ORPHAN_AGE_HOURS * 60 * 60 * 1000) {
+            orphanPaths.push(path)
+          }
         }
       }
     }
@@ -121,6 +125,17 @@ export async function GET(request: NextRequest) {
     } else {
       console.log(`[inquiry attachments purge] removed ${orphanPaths.length} orphan uploads`)
     }
+  }
+
+  // Rate-limit windows are only interesting for the hour they cover. Two days
+  // is generous and keeps the table from growing without bound.
+  const rateCleanup = await admin
+    .from('rate_limit_hits')
+    .delete()
+    .lt('window_start', new Date(now - 2 * 24 * 60 * 60 * 1000).toISOString())
+  // A missing table (migration not yet applied) is not an error worth raising.
+  if (rateCleanup.error && rateCleanup.error.code !== '42P01') {
+    reportQuery('inquiry attachments purge: rate limit rows', rateCleanup.error)
   }
 
   return NextResponse.json({

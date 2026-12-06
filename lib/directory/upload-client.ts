@@ -65,6 +65,10 @@ export async function uploadInquiryFiles(
     }
   }
 
+  // The bytes are in the bucket; the server has not looked at them yet. Say so,
+  // because the inspection is a real second of work and silence reads as a hang.
+  report(files.length > 1 ? 'Checking your files…' : 'Checking your file…')
+
   return files.map((file, index) => ({
     path: uploads[index].path,
     name: file.name,

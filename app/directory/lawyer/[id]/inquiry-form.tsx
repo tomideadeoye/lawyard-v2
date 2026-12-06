@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { submitInquiry } from '@/app/directory/actions/inquiries';
+import { unwrap } from '@/lib/directory/action-result';
 
 export default function InquiryForm({ lawyerId }: { lawyerId: string }) {
   const [name, setName] = useState('');
@@ -11,7 +12,8 @@ export default function InquiryForm({ lawyerId }: { lawyerId: string }) {
   const [message, setMessage] = useState('');
 
   const mutation = useMutation({
-    mutationFn: () => submitInquiry({ lawyerId, name, email, phone: phone || undefined, message }),
+    mutationFn: async () =>
+      unwrap(await submitInquiry({ lawyerId, name, email, phone: phone || undefined, message })),
   });
 
   const handleSubmit = (e: React.FormEvent) => {

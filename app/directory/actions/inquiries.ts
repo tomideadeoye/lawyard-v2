@@ -1,12 +1,14 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { headers } from 'next/headers';
 import { createClient, createServiceRoleClient } from '@/lib/supabase/server';
 import { sendThreadNotice } from '@/lib/api/email';
 import { UUID, validateInquiryFields } from '@/lib/directory/inquiries';
 import { createThreadToken, validateThreadBody } from '@/lib/directory/inquiry-thread';
 import { guardContactDetails } from '@/lib/directory/contact-guard';
 import { failure, messageOf, type ActionResult } from '@/lib/directory/action-result';
+import { withinLimit } from '@/lib/directory/rate-limit';
 import {
   appendLawyerClientMessageByToken,
   authoriseLawyerInquiry,
@@ -31,15 +33,19 @@ interface InquiryInput {
   company?: string;
 }
 
-export async function submitInquiry(input: InquiryInput) {
+export async function submitInquiry(input: InquiryInput): Promise<ActionResult> {
   const lawyerId = (input.lawyerId ?? '').trim();
-  if (!UUID.test(lawyerId)) throw new Error('Unknown lawyer.');
+  if (!UUID.test(lawyerId)) return failure('Unknown lawyer.');
 
   const fields = validateInquiryFields(input);
-  if (!fields.ok) throw new Error(fields.error);
+  if (!fields.ok) return failure(fields.error);
   const value = fields.value;
 
-  await guardContactDetails(value.message, { surface: 'lawyer', direction: 'client' });
+  try {
+    await guardContactDetails(value.message, { surface: 'lawyer', direction: 'client' });
+  } catch (error) {
+    return failure(messageOf(error, 'That message could not be sent.'));
+  }
 
   const supabase = await createClient();
   const { data: lawyer } = await supabase
@@ -48,7 +54,15 @@ export async function submitInquiry(input: InquiryInput) {
     .eq('id', lawyerId)
     .maybeSingle();
 
-  if (!lawyer) throw new Error('Unknown lawyer.');
+  if (!lawyer) return failure('Unknown lawyer.');
+
+  const ip = ((await headers()).get('x-forwarded-for') ?? '').split(',')[0]?.trim();
+  if (ip) {
+    const gate = createServiceRoleClient();
+    if (!(await withinLimit(gate, `inquiry:ip:${ip}`, 3600, 10))) {
+      return failure('Too many messages from this connection. Please try again in an hour.');
+    }
+  }
 
   const admin = createServiceRoleClient();
   const token = createThreadToken();
@@ -66,7 +80,7 @@ export async function submitInquiry(input: InquiryInput) {
     .select('id')
     .single();
 
-  if (error || !inquiry) throw new Error('Message could not be sent. Please try again.');
+  if (error || !inquiry) return failure('Message could not be sent. Please try again.');
 
   await admin.from('lawyer_inquiry_messages').insert({
     inquiry_id: inquiry.id,
@@ -105,7 +119,7 @@ export async function submitInquiry(input: InquiryInput) {
     console.error('Lawyer inquiry notification failed:', notificationError);
   }
 
-  return { success: true };
+  return { ok: true };
 }
 
 export async function replyToInquiry(

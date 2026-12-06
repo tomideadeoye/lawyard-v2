@@ -51,7 +51,11 @@ export interface IncomingFile {
 
 export type AttachmentCheck = { ok: true } | { ok: false; error: string }
 
-export function megabytes(bytes: number): string {
+export function fileSize(bytes: number): string {
+  // A 37-byte text file is not "0.0MB": anything under a megabyte is reported
+  // in KB so a real file never looks empty.
+  if (bytes < 1024) return `${bytes}B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)}KB`
   const mb = bytes / (1024 * 1024)
   return `${Number.isInteger(mb) ? mb : mb.toFixed(1)}MB`
 }
@@ -148,7 +152,7 @@ export function checkFile(file: IncomingFile): AttachmentCheck {
   if (file.size > ATTACHMENT_LIMITS.maxFileBytes) {
     return {
       ok: false,
-      error: `"${name}" is too large (${megabytes(file.size)}). Each file can be up to ${megabytes(ATTACHMENT_LIMITS.maxFileBytes)}.`,
+      error: `"${name}" is too large (${fileSize(file.size)}). Each file can be up to ${fileSize(ATTACHMENT_LIMITS.maxFileBytes)}.`,
     }
   }
 
@@ -172,7 +176,7 @@ export function checkAttachments(files: IncomingFile[]): AttachmentCheck {
   if (total > ATTACHMENT_LIMITS.maxTotalBytes) {
     return {
       ok: false,
-      error: `Those files add up to ${megabytes(total)}. Keep attachments under ${megabytes(ATTACHMENT_LIMITS.maxTotalBytes)} per message.`,
+      error: `Those files add up to ${fileSize(total)}. Keep attachments under ${fileSize(ATTACHMENT_LIMITS.maxTotalBytes)} per message.`,
     }
   }
 

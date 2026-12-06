@@ -5,7 +5,7 @@ import {
   ATTACHMENT_ACCEPT,
   ATTACHMENT_LIMITS,
   checkAttachments,
-  megabytes,
+  fileSize,
 } from '@/lib/directory/attachments';
 
 /**
@@ -74,7 +74,7 @@ export default function AttachmentField({
             >
               <span className="min-w-0 truncate text-[11px] text-foreground/80">{file.name}</span>
               <span className="flex shrink-0 items-center gap-2">
-                <span className="text-[10px] text-muted-foreground">{megabytes(file.size)}</span>
+                <span className="text-[10px] text-muted-foreground">{fileSize(file.size)}</span>
                 <button
                   type="button"
                   onClick={() => remove(index)}
@@ -106,11 +106,12 @@ export default function AttachmentField({
         + Attach a document
       </button>
       <span className="ml-2 text-[10px] text-muted-foreground">
-        {files.length}/{ATTACHMENT_LIMITS.maxFiles} · up to {megabytes(ATTACHMENT_LIMITS.maxFileBytes)} each
+        {files.length}/{ATTACHMENT_LIMITS.maxFiles}
       </span>
       <p className="mt-1 text-[10px] text-muted-foreground/70">
-        PDF, Word, Excel, text or an image. Up to {ATTACHMENT_LIMITS.maxFiles} files,{' '}
-        {megabytes(ATTACHMENT_LIMITS.maxFileBytes)} each.
+        PDF, Word, Excel, text or an image — up to {ATTACHMENT_LIMITS.maxFiles} files,{' '}
+        {fileSize(ATTACHMENT_LIMITS.maxFileBytes)} each,{' '}
+        {fileSize(ATTACHMENT_LIMITS.maxTotalBytes)} in total.
       </p>
       {error && <p className="mt-1 text-[11px] font-medium text-destructive">{error}</p>}
     </div>

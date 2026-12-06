@@ -66,7 +66,10 @@ export default function ChamberInquiryForm({
       <div className="text-center py-6 space-y-2">
         <div className="text-2xl">✓</div>
         <p className="text-sm font-semibold text-emerald-600">Message sent</p>
-        <p className="text-xs text-muted-foreground">We&rsquo;ve passed it to {firmName}.</p>
+        <p className="text-xs text-muted-foreground">
+          We&rsquo;ve passed it to {firmName}. Check your email — we sent you a private
+          link to this conversation, and {firmName} replies in there.
+        </p>
       </div>
     );
   }
@@ -93,7 +96,7 @@ export default function ChamberInquiryForm({
       />
       <input
         type="tel"
-        placeholder="Phone (optional)"
+        placeholder="Phone (optional, never shown to the firm)"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
         autoComplete="tel"
