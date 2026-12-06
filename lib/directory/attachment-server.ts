@@ -9,17 +9,23 @@ import {
   extensionOf,
   isAttachmentPathFor,
   megabytes,
+  type AttachmentSide,
   type IncomingFile,
 } from './attachments'
+import { inspectAttachment, scanWithService } from './file-scan'
 
 /**
  * Turn the paths a browser sends back into attachment rows.
  *
  * The browser uploaded straight to the bucket, so between "signed" and
  * "submitted" the only truth is what storage says exists. Every claim is
- * checked against the bucket: the object must be there, in this chamber's
- * folder, with a size within the cap. Nothing the client says about its own
- * file is taken on faith — a 4.9MB limit is only a limit if the server counts.
+ * checked against the bucket: the object must be there, on this side of the
+ * conversation, in this chamber's folder, with a size within the cap. Nothing
+ * the client says about its own file is taken on faith — a 4.9MB limit is only
+ * a limit if the server counts.
+ *
+ * Then the bytes are fetched and inspected, because a file can be exactly the
+ * size it claims and still be a weaponised PDF.
  */
 
 export interface SubmittedAttachment extends IncomingFile {
@@ -38,6 +44,7 @@ export type VerifyResult =
   | { ok: false; error: string }
 
 export async function verifySubmittedAttachments(
+  side: AttachmentSide,
   chamberId: string,
   submitted: SubmittedAttachment[] | undefined
 ): Promise<VerifyResult> {
@@ -49,7 +56,7 @@ export async function verifySubmittedAttachments(
   if (!check.ok) return { ok: false, error: check.error }
 
   for (const file of submitted) {
-    if (!isAttachmentPathFor(chamberId, file.path)) {
+    if (!isAttachmentPathFor(side, chamberId, file.path)) {
       return { ok: false, error: 'An attachment was uploaded to the wrong place.' }
     }
   }
@@ -96,9 +103,34 @@ export async function verifySubmittedAttachments(
     }
 
     const fileName = cleanFileName(file.name)
+    const ext = extensionOf(fileName)
+
+    // The bytes, not the claim: a .pdf that is really an executable passes the
+    // size check and fails here.
+    const download = await admin.storage.from(BUCKET).download(file.path)
+    if (
+      reportQuery('inquiry attachments: download for scan', download.error, { path: file.path }) ||
+      !download.data
+    ) {
+      return { ok: false, error: 'The attachments could not be checked. Please try again.' }
+    }
+
+    const bytes = Buffer.from(await download.data.arrayBuffer())
+    const structural = inspectAttachment(bytes, ext)
+    if (!structural.ok) {
+      return { ok: false, error: `"${fileName}": ${structural.reason}` }
+    }
+
+    const scanned = await scanWithService(bytes, fileName)
+    if (scanned === null) {
+      console.warn('[inquiry attachments] no AV service configured; structural checks only', { path: file.path })
+    } else if (!scanned.ok) {
+      return { ok: false, error: `"${fileName}": ${scanned.reason}` }
+    }
+
     rows.push({
       file_name: fileName,
-      mime_type: ALLOWED_ATTACHMENTS[extensionOf(fileName)] ?? null,
+      mime_type: ALLOWED_ATTACHMENTS[ext] ?? null,
       size_bytes: actual,
       storage_path: file.path,
     })

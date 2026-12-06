@@ -101,9 +101,13 @@ describe('cleanFileName', () => {
 })
 
 describe('storage paths', () => {
-  it('puts the file under its chamber and batch, numbered by position', () => {
-    const path = buildStoragePath(CHAMBER, BATCH, 0, 'Tenancy Draft.pdf')
-    expect(path).toBe(`inbox/${CHAMBER}/${BATCH}/1-Tenancy-Draft.pdf`)
+  it('puts the file under its side, chamber and batch, numbered by position', () => {
+    expect(buildStoragePath('client', CHAMBER, BATCH, 0, 'Tenancy Draft.pdf')).toBe(
+      `client/${CHAMBER}/${BATCH}/1-Tenancy-Draft.pdf`
+    )
+    expect(buildStoragePath('firm', CHAMBER, BATCH, 1, 'Reply.pdf')).toBe(
+      `firm/${CHAMBER}/${BATCH}/2-Reply.pdf`
+    )
   })
 
   it('keeps the extension but limits the stem', () => {
@@ -118,18 +122,24 @@ describe('storage paths', () => {
 })
 
 describe('isAttachmentPathFor', () => {
-  it('accepts a path in this chamber folder', () => {
-    expect(isAttachmentPathFor(CHAMBER, `inbox/${CHAMBER}/${BATCH}/1-a.pdf`)).toBe(true)
+  it('accepts a path on the same side, in this chamber folder', () => {
+    expect(isAttachmentPathFor('client', CHAMBER, `client/${CHAMBER}/${BATCH}/1-a.pdf`)).toBe(true)
+    expect(isAttachmentPathFor('firm', CHAMBER, `firm/${CHAMBER}/${BATCH}/1-a.pdf`)).toBe(true)
+  })
+
+  it('refuses the other side of the conversation', () => {
+    expect(isAttachmentPathFor('firm', CHAMBER, `client/${CHAMBER}/${BATCH}/1-a.pdf`)).toBe(false)
+    expect(isAttachmentPathFor('client', CHAMBER, `firm/${CHAMBER}/${BATCH}/1-a.pdf`)).toBe(false)
   })
 
   it('refuses another chamber folder', () => {
     const other = '11111111-2222-3333-4444-555555555555'
-    expect(isAttachmentPathFor(CHAMBER, `inbox/${other}/${BATCH}/1-a.pdf`)).toBe(false)
+    expect(isAttachmentPathFor('client', CHAMBER, `client/${other}/${BATCH}/1-a.pdf`)).toBe(false)
   })
 
   it('refuses traversal and unexpected shapes', () => {
-    expect(isAttachmentPathFor(CHAMBER, `inbox/${CHAMBER}/../${CHAMBER}/1-a.pdf`)).toBe(false)
-    expect(isAttachmentPathFor(CHAMBER, `inbox/${CHAMBER}/${BATCH}`)).toBe(false)
-    expect(isAttachmentPathFor(CHAMBER, 'listing/foo.pdf')).toBe(false)
+    expect(isAttachmentPathFor('client', CHAMBER, `client/${CHAMBER}/../../etc/passwd`)).toBe(false)
+    expect(isAttachmentPathFor('client', CHAMBER, `client/${CHAMBER}/${BATCH}`)).toBe(false)
+    expect(isAttachmentPathFor('client', CHAMBER, 'listing/foo.pdf')).toBe(false)
   })
 })

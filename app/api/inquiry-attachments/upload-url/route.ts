@@ -1,30 +1,44 @@
 import { NextResponse } from 'next/server'
 import { createServiceRoleClient } from '@/lib/supabase/server'
 import { reportQuery } from '@/lib/supabase/report'
-import { BUCKET, ATTACHMENT_LIMITS, buildStoragePath, checkAttachments, type IncomingFile } from '@/lib/directory/attachments'
+import { authoriseFirmInquiry } from '@/lib/directory/inquiry-server'
+import {
+  BUCKET,
+  ATTACHMENT_LIMITS,
+  buildStoragePath,
+  checkAttachments,
+  type IncomingFile,
+} from '@/lib/directory/attachments'
 
 /**
- * Mint signed upload URLs for a guest sending attachments to a firm.
+ * Mint signed upload URLs for an inquiry attachment.
  *
  * The files cannot go through a server action: Vercel caps the request body at
  * 4.5MB and the per-file limit here is 5MB, so a scanned agreement would fail
  * at the edge before any of our code ran. Instead the browser uploads straight
  * to a private bucket with a URL we mint for one exact path, and the message
- * submit later verifies the object exists before it is referenced.
+ * submit later verifies the object exists, is the right size, and is not a
+ * weaponised document.
  *
- * What the caller gets is narrow on purpose: five paths inside
- * inbox/<chamber>/<batch>/, each expiring, each writable once. The bucket is
- * private and there is no storage policy for anon, so the signed URL is the only
- * way in.
+ * Two callers, two ways in:
+ *   * a guest sending the first message — the chamber id must exist;
+ *   * a firm replying — the signed-in caller must own or administer the chamber
+ *     the inquiry belongs to.
+ *
+ * What comes back is narrow on purpose: up to five paths under
+ * <side>/<chamber>/<batch>/, each expiring, each writable once. The bucket is
+ * private and has no storage policy for anon, so the signed URL is the only way
+ * in.
  */
 
 export const dynamic = 'force-dynamic'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const UPLOAD_TTL_SECONDS = 60 * 60
 
 interface Body {
   chamberId?: string
+  inquiryId?: string
+  side?: 'client' | 'firm'
   files?: IncomingFile[]
 }
 
@@ -34,11 +48,6 @@ export async function POST(request: Request) {
     body = (await request.json()) as Body
   } catch {
     return NextResponse.json({ error: 'Invalid request.' }, { status: 400 })
-  }
-
-  const chamberId = (body.chamberId ?? '').trim()
-  if (!UUID.test(chamberId)) {
-    return NextResponse.json({ error: 'Unknown firm.' }, { status: 400 })
   }
 
   const files = Array.isArray(body.files) ? body.files : []
@@ -53,28 +62,38 @@ export async function POST(request: Request) {
   const check = checkAttachments(files)
   if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 })
 
-  const admin = createServiceRoleClient()
+  const side = body.side === 'firm' ? 'firm' : 'client'
+  let chamberId = (body.chamberId ?? '').trim()
 
-  // A listing must exist before anyone may put a file in its folder, even a
-  // draft no one can see yet.
-  const { data: chamber, error: chamberError } = await admin
-    .from('chambers')
-    .select('id')
-    .eq('id', chamberId)
-    .maybeSingle()
-  if (reportQuery('inquiry attachments: chamber lookup', chamberError, { chamberId })) {
-    return NextResponse.json({ error: 'Could not prepare the upload.' }, { status: 500 })
+  if (side === 'firm') {
+    const inquiryId = (body.inquiryId ?? '').trim()
+    if (!UUID.test(inquiryId)) return NextResponse.json({ error: 'Unknown enquiry.' }, { status: 400 })
+
+    const authorised = await authoriseFirmInquiry(inquiryId)
+    if (!authorised) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    chamberId = authorised.chamber.id
+  } else {
+    if (!UUID.test(chamberId)) return NextResponse.json({ error: 'Unknown firm.' }, { status: 400 })
+
+    const admin = createServiceRoleClient()
+    const { data: chamber, error: chamberError } = await admin
+      .from('chambers')
+      .select('id')
+      .eq('id', chamberId)
+      .maybeSingle()
+    if (reportQuery('inquiry attachments: chamber lookup', chamberError, { chamberId })) {
+      return NextResponse.json({ error: 'Could not prepare the upload.' }, { status: 500 })
+    }
+    if (!chamber) return NextResponse.json({ error: 'Unknown firm.' }, { status: 404 })
   }
-  if (!chamber) return NextResponse.json({ error: 'Unknown firm.' }, { status: 404 })
 
+  const admin = createServiceRoleClient()
   const batchId = crypto.randomUUID()
   const uploads: { path: string; token: string }[] = []
 
   for (const [index, file] of files.entries()) {
-    const path = buildStoragePath(chamberId, batchId, index, file.name)
-    const { data, error } = await admin.storage
-      .from(BUCKET)
-      .createSignedUploadUrl(path)
+    const path = buildStoragePath(side, chamberId, batchId, index, file.name)
+    const { data, error } = await admin.storage.from(BUCKET).createSignedUploadUrl(path)
 
     if (error || !data?.token) {
       console.error('[inquiry attachments] could not sign upload:', error?.message)
@@ -84,9 +103,5 @@ export async function POST(request: Request) {
     uploads.push({ path: data.path ?? path, token: data.token })
   }
 
-  return NextResponse.json({
-    batchId,
-    expiresIn: UPLOAD_TTL_SECONDS,
-    uploads,
-  })
+  return NextResponse.json({ batchId, uploads })
 }

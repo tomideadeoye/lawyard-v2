@@ -87,18 +87,39 @@ export function storageName(index: number, name: string): string {
   return `${index + 1}-${stem}${ext ? `.${ext}` : ''}`
 }
 
-export function buildStoragePath(chamberId: string, batchId: string, index: number, name: string): string {
-  return `inbox/${chamberId}/${batchId}/${storageName(index, name)}`
+export type AttachmentSide = 'client' | 'firm'
+
+/**
+ * Storage layout: `<side>/<chamber>/<batch>/<n>-name.ext`.
+ *
+ * The side is in the path, not just in the database, so a client's signed
+ * upload cannot be pointed at a firm's folder and the other way round. A batch
+ * id is a UUID minted by the server, which is what stops one thread's file from
+ * being referenced by another inquiry in the same firm.
+ */
+export function buildStoragePath(
+  side: AttachmentSide,
+  chamberId: string,
+  batchId: string,
+  index: number,
+  name: string
+): string {
+  return `${side}/${chamberId}/${batchId}/${storageName(index, name)}`
 }
 
 /**
- * Every path a client hands back must sit in the folder the server minted for
- * this chamber. Without this a caller could point at another firm's file.
+ * Every path a caller hands back must sit in the folder the server minted for
+ * this side and chamber. Without this a caller could point at another firm's
+ * file, or at the other side of its own conversation.
  */
-export function isAttachmentPathFor(chamberId: string, path: string): boolean {
+export function isAttachmentPathFor(side: AttachmentSide, chamberId: string, path: string): boolean {
   if (typeof path !== 'string') return false
-  if (!/^inbox\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[^/]+$/i.test(path)) return false
-  return path.startsWith(`inbox/${chamberId}/`)
+  const parts = path.split('/')
+  if (parts.length !== 4) return false
+  const [pathSide, pathChamber, pathBatch, file] = parts
+  if (pathSide !== side || pathChamber !== chamberId) return false
+  if (!/^[0-9a-f-]{36}$/i.test(pathBatch)) return false
+  return file.length > 0 && !file.includes('..')
 }
 
 /** Validate one file's name, extension and declared type. */

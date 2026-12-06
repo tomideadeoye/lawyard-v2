@@ -48,7 +48,7 @@ export async function submitChamberInquiry(
   // Check the files against the bucket before the inquiry exists, so a bad
   // upload fails the send instead of leaving a thread that promises documents
   // it does not have.
-  const verified = await verifySubmittedAttachments(value.chamberId, input.attachments);
+  const verified = await verifySubmittedAttachments('client', value.chamberId, input.attachments);
   if (!verified.ok) {
     await removeUploadedObjects((input.attachments ?? []).map((file) => file.path));
     throw new Error(verified.error);
@@ -135,7 +135,11 @@ export async function submitChamberInquiry(
   return { success: true };
 }
 
-export async function replyToChamberInquiry(inquiryId: string, body: string) {
+export async function replyToChamberInquiry(
+  inquiryId: string,
+  body: string,
+  attachments?: SubmittedAttachment[]
+) {
   const parsed = validateThreadBody(body);
   if (!parsed.ok) throw new Error(parsed.error);
 
@@ -148,15 +152,47 @@ export async function replyToChamberInquiry(inquiryId: string, body: string) {
   const authorised = await authoriseFirmInquiry(inquiryId);
   if (!authorised) throw new Error('You do not have access to this inquiry.');
 
+  // A firm's file goes through the same gate as a client's: correct side,
+  // correct chamber, real size, and the bytes inspected before it is recorded.
+  const verified = await verifySubmittedAttachments(
+    'firm',
+    authorised.chamber.id,
+    attachments
+  );
+  if (!verified.ok) {
+    await removeUploadedObjects((attachments ?? []).map((file) => file.path));
+    throw new Error(verified.error);
+  }
+
   const supabase = await createClient();
-  const { error } = await supabase.from('chamber_inquiry_messages').insert({
-    inquiry_id: inquiryId,
-    sender: 'firm',
-    sender_name: authorised.chamber.name,
-    body: parsed.body,
-  });
+  const { data: message, error } = await supabase
+    .from('chamber_inquiry_messages')
+    .insert({
+      inquiry_id: inquiryId,
+      sender: 'firm',
+      sender_name: authorised.chamber.name,
+      body: parsed.body,
+    })
+    .select('id')
+    .single();
 
   if (error) throw new Error('Reply could not be sent.');
+
+  if (verified.rows.length > 0 && message?.id) {
+    // Membership tables are written with the service role after the
+    // authorisation above; authenticated has no INSERT grant on this table.
+    const admin = createServiceRoleClient();
+    const { error: attachmentError } = await admin.from('chamber_inquiry_attachments').insert(
+      verified.rows.map((row) => ({
+        ...row,
+        inquiry_id: inquiryId,
+        message_id: message.id,
+      }))
+    );
+    if (attachmentError) {
+      console.error('[inquiry attachments] could not save firm rows:', attachmentError.message);
+    }
+  }
 
   await supabase
     .from('chamber_inquiries')
@@ -174,6 +210,7 @@ export async function replyToChamberInquiry(inquiryId: string, body: string) {
         audience: 'client',
         kind: 'reply',
         threadUrl: clientThreadUrl(client.access_token),
+        attachmentCount: verified.rows.length,
       });
     }
   } catch (notificationError) {

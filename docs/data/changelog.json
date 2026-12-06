@@ -4,6 +4,20 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-101",
+      "date": "2026-12-06",
+      "type": "added",
+      "title": "Firm replies carry attachments, and every upload is inspected",
+      "detail": "Firms can answer with documents, through the same signed-upload path the client uses — the side is part of the storage key, so a client upload cannot be pointed at a firm folder and the other way round. Every file is now fetched and inspected before it is recorded, whichever side sent it: a PDF carrying JavaScript, a launch instruction, an embedded file, RichMedia or an XFA form is refused, an Office file carrying a macro project is refused, and bytes that contradict the extension are refused. Benign OpenAction entries are allowed, because they are how a normal scan sets its initial view. When CLOUDMERSIVE_API_KEY or CLAMAV_SCAN_URL is configured the file also goes to a scanner and scanner failure rejects the upload; without one only the structural pass runs, and the log says so.",
+      "evidence": [
+        "lib/directory/file-scan.ts",
+        "lib/directory/attachment-server.ts",
+        "lib/directory/upload-client.ts",
+        "app/api/inquiry-attachments/upload-url/route.ts",
+        "components/directory/InquiryInbox.tsx"
+      ]
+    },
+    {
       "id": "CH-092",
       "date": "2026-12-06",
       "type": "added",

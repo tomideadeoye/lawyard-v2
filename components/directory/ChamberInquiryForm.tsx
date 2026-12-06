@@ -3,15 +3,13 @@
 import { useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { submitChamberInquiry } from '@/app/directory/actions/chamber-inquiries';
-import { createClient } from '@/lib/supabase/client';
 import {
   ATTACHMENT_ACCEPT,
   ATTACHMENT_LIMITS,
-  BUCKET,
   checkAttachments,
   megabytes,
-  mimeForName,
 } from '@/lib/directory/attachments';
+import { uploadInquiryFiles } from '@/lib/directory/upload-client';
 
 // Guest-open on purpose: a firm page can be live with no email, phone or
 // website, and this form is then the only way to reach the firm. Requiring an
@@ -41,7 +39,11 @@ export default function ChamberInquiryForm({
 
   const mutation = useMutation({
     mutationFn: async () => {
-      const attachments = await uploadAttachments(chamberId, files, setProgress);
+      const attachments = await uploadInquiryFiles(
+        { chamberId, side: 'client' },
+        files,
+        setProgress
+      );
       return submitChamberInquiry({
         chamberId,
         name,
@@ -219,64 +221,6 @@ export default function ChamberInquiryForm({
       </p>
     </form>
   );
-}
-
-/**
- * Upload the chosen files to their signed paths, in order, and return what the
- * server should record. Any failure aborts the whole send: a message that
- * mentions an attachment nobody can open is worse than no message.
- */
-async function uploadAttachments(
-  chamberId: string,
-  files: File[],
-  report: (message: string | null) => void
-) {
-  if (files.length === 0) return [];
-
-  const response = await fetch('/api/inquiry-attachments/upload-url', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      chamberId,
-      files: files.map((file) => ({ name: file.name, size: file.size, type: file.type })),
-    }),
-  });
-
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { error?: string } | null;
-    throw new Error(body?.error || 'The attachments could not be uploaded.');
-  }
-
-  const { uploads } = (await response.json()) as {
-    uploads: { path: string; token: string }[];
-  };
-
-  const supabase = createClient();
-
-  for (const [index, file] of files.entries()) {
-    const target = uploads[index];
-    if (!target) throw new Error('The attachments could not be uploaded.');
-
-    report(`Uploading ${index + 1} of ${files.length}…`);
-    const result = await supabase.storage
-      .from(BUCKET)
-      .uploadToSignedUrl(target.path, target.token, file, {
-        contentType: file.type || mimeForName(file.name) || undefined,
-      });
-
-    if (result.error) {
-      throw new Error(`"${file.name}" could not be uploaded. Please try again.`);
-    }
-  }
-
-  report('Sending…');
-
-  return files.map((file, index) => ({
-    path: uploads[index].path,
-    name: file.name,
-    size: file.size,
-    type: file.type,
-  }));
 }
 
 const inputClass =
