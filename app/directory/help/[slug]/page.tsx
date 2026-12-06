@@ -3,7 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HelpCircle } from "lucide-react";
 import HelpSidebar from "@/components/directory/HelpSidebar";
+import HelpFeedback from "@/components/directory/HelpFeedback";
+import JsonLd from "@/components/directory/JsonLd";
 import { ARTICLES, KB_CATEGORIES } from "@/lib/help";
+import { articleLd, breadcrumbLd } from "@/lib/structured-data";
 
 interface Params {
   params: Promise<{ slug: string }>;
@@ -36,6 +39,20 @@ export default async function HelpArticlePage({ params }: Params) {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12 lg:py-16">
+      <JsonLd
+        data={articleLd({
+          title: article.title,
+          description: article.content[0],
+          path: `/help/${slug}`,
+          body: article.content.join("\n\n"),
+        })}
+      />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Help Centre", path: "/help" },
+          { name: article.title, path: `/help/${slug}` },
+        ])}
+      />
       <div className="flex flex-col lg:flex-row gap-10">
         <HelpSidebar activeSlug={slug} />
 
@@ -59,6 +76,8 @@ export default async function HelpArticlePage({ params }: Params) {
               </p>
             ))}
           </div>
+
+          <HelpFeedback slug={slug} />
 
           <div className="mt-12 pt-8 border-t border-border/40">
             <div className="flex items-start gap-3 p-4 rounded-xl bg-muted/30 border border-border/30">

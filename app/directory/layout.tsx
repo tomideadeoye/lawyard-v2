@@ -15,6 +15,8 @@ export const metadata: Metadata = {
 import Header from "@/components/directory/Header";
 import FooterWrapper from "@/components/directory/dashboard/FooterWrapper";
 import DirectoryTour from "@/components/directory/DirectoryTour";
+import JsonLd from "@/components/directory/JsonLd";
+import { organizationLd, websiteLd } from "@/lib/structured-data";
 import "@/components/directory/tour/tour.css";
 import "@/components/directory/tour/lawyard-tour.css";
 
@@ -25,6 +27,8 @@ export default function DirectoryLayout({
 }>) {
   return (
     <div className="flex flex-col min-h-screen w-full">
+      <JsonLd data={organizationLd()} />
+      <JsonLd data={websiteLd()} />
       <Header />
       <main className="flex-1 w-full">{children}</main>
       <Suspense fallback={null}>

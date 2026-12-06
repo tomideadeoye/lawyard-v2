@@ -10,6 +10,8 @@ import ServiceRequestForm from './ServiceRequestForm';
 import { verifyPayment } from '@/app/directory/actions/payments';
 import ReviewsSection from '@/components/directory/ReviewsSection';
 import ProfileViewTracker from '@/components/directory/ProfileViewTracker';
+import JsonLd from '@/components/directory/JsonLd';
+import { attorneyLd, breadcrumbLd, faqPageLd } from '@/lib/structured-data';
 import { canBeContacted } from '@/lib/directory/publishing';
 
 interface Specialist {
@@ -208,6 +210,27 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
   const init = row.name.charAt(0).toUpperCase();
   const verified = row.verification_status === 'verified';
 
+  // Structured data mirrors what the page shows, including the contact gate:
+  // a Basic listing's email and phone never reach the markup.
+  const contactVisible = contactable && !row.hide_contact_form;
+  const attorney = attorneyLd({
+    id,
+    name: row.name,
+    role: row.role,
+    bio: row.brief_bio ?? row.bio,
+    imageUrl: row.image_url,
+    location: row.location,
+    areas: practiceAreas.map((area) => area.name),
+    sameAs: (row.social_links ?? []).map((link) => link.url),
+    firm: row.chambers,
+    contact: contactVisible ? { email: row.email, phone: row.phone } : null,
+  });
+  const breadcrumb = breadcrumbLd([
+    { name: 'Directory', path: '/search' },
+    { name: row.name, path: `/lawyer/${id}` },
+  ]);
+  const faq = faqPageLd(row.faqs, `/lawyer/${id}`);
+
   const priceLabels: Record<string, string> = {
     cheap: 'Cheap ($)',
     economy: 'Economy ($$)',
@@ -228,6 +251,9 @@ export default async function ProfilePage({ params, searchParams }: { params: Pr
 
   return (
     <>
+      <JsonLd data={attorney} />
+      <JsonLd data={breadcrumb} />
+      <JsonLd data={faq} />
       <ProfileViewTracker lawyerId={id} />
       <div className="max-w-6xl mx-auto px-4 py-8 animate-fade-in">
       <div className="flex items-center gap-3 mb-6 text-sm">

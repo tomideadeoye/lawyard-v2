@@ -10,6 +10,8 @@ import { ListingAvatar } from '@/components/directory/ListingAvatar';
 import RequestSeat from '@/components/directory/request-seat';
 import ChamberInquiryForm from '@/components/directory/ChamberInquiryForm';
 import FirmMatters, { type MatterRow } from '@/components/directory/FirmMatters';
+import JsonLd from '@/components/directory/JsonLd';
+import { breadcrumbLd, legalServiceLd } from '@/lib/structured-data';
 import { TERMS } from '@/lib/constants';
 
 interface ChamberLawyer {
@@ -186,8 +188,29 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
   const publishCheck = chamberPublishCheck({ ...chamber, matters: matters.length, practiceAreas: areas.length });
   const indexCheck = chamberIndexCheck({ ...chamber, matters: matters.length });
 
+  // Draft firms stay out of the index and out of the markup — a banner that
+  // says "unpublished" beside a LegalService node would contradict itself.
+  const firmStructured = chamber.published_at
+    ? legalServiceLd({
+        id,
+        name: chamber.name,
+        description: chamber.description ?? chamber.focus,
+        imageUrl: chamber.image_url,
+        location: chamber.location,
+        areas: areas.map((area) => area.name),
+      })
+    : null;
+  const breadcrumb = chamber.published_at
+    ? breadcrumbLd([
+        { name: 'Directory', path: '/search' },
+        { name: chamber.name, path: `/chamber/${id}` },
+      ])
+    : null;
+
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <JsonLd data={firmStructured} />
+      <JsonLd data={breadcrumb} />
       {/* Hero Banner */}
       <div className="h-48 md:h-64 bg-gradient-to-r from-[#a77c5c]/30 via-primary/5 to-[#a77c5c]/10 relative" />
 

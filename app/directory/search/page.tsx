@@ -7,6 +7,8 @@ import { createClient } from '@/lib/supabase/server';
 import Link from 'next/link';
 import { TERMS } from '@/lib/constants';
 import { cn } from '@/lib/utils';
+import JsonLd from '@/components/directory/JsonLd';
+import { itemListLd } from '@/lib/structured-data';
 
 export const dynamic = 'force-dynamic';
 
@@ -130,6 +132,23 @@ export default async function SearchPage(props: SearchPageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <JsonLd
+        data={itemListLd(
+          query ? `Search results for ${query}` : 'Directory search results',
+          [
+            ...lawyers.slice(0, 20).map((lawyer) => ({
+              name: lawyer.name,
+              path: `/lawyer/${lawyer.id}`,
+              imageUrl: lawyer.image,
+            })),
+            ...firms.slice(0, 20).map((firm) => ({
+              name: firm.name,
+              path: `/chamber/${firm.id}`,
+              imageUrl: firm.image,
+            })),
+          ]
+        )}
+      />
       <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8">
         <SearchFilters key={JSON.stringify(searchParams)} specialties={specialties} />
 

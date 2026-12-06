@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpen, HelpCircle, ArrowRight } from "lucide-react";
+import JsonLd from "@/components/directory/JsonLd";
+import HelpSearch from "@/components/directory/HelpSearch";
 import { ARTICLES, KB_CATEGORIES } from "@/lib/help";
+import { breadcrumbLd, itemListLd, plainText } from "@/lib/structured-data";
 
 export const metadata: Metadata = {
   title: "Help Centre — Lawyard Directory",
@@ -26,6 +29,18 @@ export default async function HelpPage({
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-16 lg:py-20">
+      <JsonLd
+        data={itemListLd(
+          "Lawyard Directory help guides",
+          KB_CATEGORIES.flatMap((category) =>
+            category.articles.map((article) => ({
+              name: article.title,
+              path: `/help/${article.slug}`,
+            }))
+          )
+        )}
+      />
+      <JsonLd data={breadcrumbLd([{ name: "Help Centre", path: "/help" }])} />
       <div className="max-w-2xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-accent/10 text-accent border border-accent/20 mb-4">
           <BookOpen className="h-3.5 w-3.5" />
@@ -42,6 +57,17 @@ export default async function HelpPage({
         <p className="text-base text-muted-foreground">
           Start with your section below.
         </p>
+
+        <HelpSearch
+          articles={KB_CATEGORIES.flatMap((category) =>
+            category.articles.map((article) => ({
+              slug: article.slug,
+              title: article.title,
+              category: category.name,
+              text: plainText(ARTICLES[article.slug]?.content.join(" ") ?? "").toLowerCase(),
+            }))
+          )}
+        />
       </div>
 
       <div className="mt-12 max-w-4xl space-y-10">

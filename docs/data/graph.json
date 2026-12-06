@@ -1539,6 +1539,18 @@
       "status": "shipped"
     },
     {
+      "id": "F-65",
+      "type": "feature",
+      "label": "Schema.org structured data",
+      "status": "shipped"
+    },
+    {
+      "id": "F-66",
+      "type": "feature",
+      "label": "Help search and demand signal",
+      "status": "shipped"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",
@@ -4074,6 +4086,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-06-16-02",
+      "to": "F-65",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-06-22-04",
       "to": "F-09",
       "kind": "touches"
@@ -4126,6 +4143,11 @@
     {
       "from": "S-2026-06-22-04",
       "to": "F-63",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-06-22-04",
+      "to": "F-65",
       "kind": "touches"
     },
     {
@@ -4299,6 +4321,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-21-18",
+      "to": "F-65",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-22-01",
       "to": "F-09",
       "kind": "touches"
@@ -4324,6 +4351,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-22-01",
+      "to": "F-65",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-24-01",
       "to": "F-09",
       "kind": "touches"
@@ -4331,6 +4363,11 @@
     {
       "from": "S-2026-11-24-01",
       "to": "F-58",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-24-01",
+      "to": "F-65",
       "kind": "touches"
     },
     {
@@ -4361,6 +4398,11 @@
     {
       "from": "S-2026-11-24-02",
       "to": "F-62",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-24-02",
+      "to": "F-65",
       "kind": "touches"
     },
     {
@@ -4389,6 +4431,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-25-01",
+      "to": "F-65",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-25-03",
       "to": "F-12",
       "kind": "touches"
@@ -4421,6 +4468,11 @@
     {
       "from": "S-2026-11-25-03",
       "to": "F-62",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-25-03",
+      "to": "F-65",
       "kind": "touches"
     },
     {
@@ -4456,6 +4508,11 @@
     {
       "from": "S-2026-12-06-01",
       "to": "F-58",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-12-06-01",
+      "to": "F-65",
       "kind": "touches"
     }
   ]
