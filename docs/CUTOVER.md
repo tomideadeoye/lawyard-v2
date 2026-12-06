@@ -71,8 +71,29 @@ images 404s.
 
 Do this before anything else:
 
-1. Mirror the uploads directory to durable storage — Supabase Storage (already
-   provisioned) or Vercel Blob.
+**Measured 2026-12-06** from the WordPress REST API (`/wp/v2/media`, 59 pages of
+100). This is a floor, not a total — 2,061 of the 5,899 items carry no
+`media_details.filesize`.
+
+| | |
+|---|---|
+| Media items | 5,899 (5,535 images, 364 files) |
+| Bytes with a stored size | 705,627,215 (657 MB) |
+| Items with no stored size | 2,061 |
+| Mean size of measured items | 117 KB |
+| Largest | 26 MB MP4, then four 20–24 MB judgment PDFs |
+| By extension | jpg 286 MB · pdf 175 MB · png 133 MB · jpeg 26 MB · mp4 26 MB · webp 22 MB |
+
+Budget the R2 bucket at **1.5 GB** for originals: the measured floor plus a
+50–100% allowance for the unmeasured PDFs and videos, which are the big ones.
+WordPress also generated 4–6 resized variants per image, so the Bluehost
+`wp-content/uploads` directory on disk is materially larger than any number
+above. Exact bytes are known only once the transfer runs; the copy step reports
+them.
+
+1. Mirror the uploads directory to durable storage — **Cloudflare R2 behind
+   `media.lawyard.org`** (PD-025), with paid and entitlement files kept in
+   Supabase private buckets.
 2. Rewrite every `featured_image` (and any inline `<img src>` inside article
    `content`) to the new host. **Ad creatives count too** — the seeded
    `ad_slots.image_url` values point at the same WordPress uploads.
@@ -91,6 +112,65 @@ select count(*) from ad_slots
 where image_url like 'https://www.lawyard.org%';
 -- must be 0 before cutover, or the sold banners break with the news site
 ```
+
+---
+
+## 1a. The `lawyard.org` Cloudflare zone
+
+`media.lawyard.org` cannot be bound to the R2 bucket until `lawyard.org` is a
+zone on Cloudflare, so the zone had to be created before the media work could
+start. Created **2026-12-06**, Free plan, account `lawyardmtc@gmail.com`.
+Nameservers assigned: **`nicole.ns.cloudflare.com`** and
+**`oswald.ns.cloudflare.com`**. Status: `pending` — waiting on the registrar.
+
+The zone is built as a **byte-for-byte DNS mirror of Bluehost, all records DNS
+only (grey cloud)**. Nothing is proxied, so the nameserver change is a pure
+control-plane move with no change to how requests are served: no Cloudflare SSL
+mode to break, no origin redirect loop, no new IP seen by mail clients. Only once
+traffic has been served successfully for a while should anything be turned
+orange.
+
+Records at activation time — 39 total, all DNS only:
+
+| Name | Type | Value |
+|---|---|---|
+| `lawyard.org` | A | 162.241.218.79 (Bluehost, WordPress) |
+| `lawyard.org` | MX | smtp.google.com, priority 1 |
+| `lawyard.org` | TXT | SPF (`zohomail`, `ip4:162.241.218.79`, `websitewelcome`), zoho-verification, brevo-code, google-site-verification |
+| `www` | CNAME | lawyard.org |
+| `directory` | CNAME | cname.vercel-dns.com |
+| `preview` | CNAME | cname.vercel-dns.com |
+| `mail`, `webdisk`, `whm`, `autodiscover`, `autoconfig`, `cpcalendars`, `cpcontacts`, `admin`, `api`, `portal` | A | Bluehost / droplet IPs as scanned |
+| `cpanel`, `ftp`, `webmail` | CNAME | lawyard.org |
+| `brevo1._domainkey`, `brevo2._domainkey` | CNAME | Brevo DKIM |
+| `zmail._domainkey`, `default._domainkey` | TXT | DKIM public keys |
+| `_dmarc` | TXT | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
+| `_caldav(s)`, `_carddav(s)`, `_autodiscover` | SRV + TXT | cPanel/Bluehost discovery |
+
+**Why DNS only matters for mail:** Cloudflare's proxy only handles HTTP/HTTPS on
+its own ports. A proxied `mail` record makes IMAP/SMTP unreachable, and a proxied
+DKIM CNAME breaks signing outright. The `directory` and `preview` records must be
+grey too, because Vercel terminates TLS for those hostnames itself.
+
+**Activation order (only step 2 touches live traffic):**
+
+1. Zone built and diffed against `dig` — done 2026-12-06. 39 records, all
+   `DNS only`. `directory` and `preview` had to be added by hand; Cloudflare's
+   scan missed them.
+2. At the registrar (Bluehost → Domains → `lawyard.org` → Nameservers) replace
+   `ns1/ns2.bluehost.com` with the two Cloudflare names above.
+3. Verify before telling anyone it worked: `dig @nicole.ns.cloudflare.com` for
+   apex, `www`, `directory`, `preview`, MX, the SPF TXT, both DKIM TXT records
+   and `_dmarc`; then send and receive one real email.
+4. Only then bind `media.lawyard.org` to the `media-lawyard` bucket.
+
+Rollback: put the Bluehost nameservers back. Nothing else in the zone has to be
+undone.
+
+**Note:** the zone was created on the `lawyardmtc@gmail.com` account and cannot
+be transferred to another Cloudflare account — R2 buckets cannot move between
+accounts either. Tobi and `tsadebowale@gmail.com` are members as Super
+Administrators so the account is not single-person.
 
 ---
 
