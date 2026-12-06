@@ -773,8 +773,8 @@ Published firms were absent from /search, firm posts had no dependable home, and
 - **The accent is gold, not white**: `--accent` was shadcn's neutral `oklch(0.97 0 0)`, so every `text-accent` link disappeared on white — most visibly the firm card title and its View firm action on hover. Light mode is `#a16207` (4.9:1); dark mode is `#e0b84c` with near-black ink (9.6:1). The directory header CTA now uses the same accent.
 
 ### Next Steps
-1. Deploy the accent and search changes to directory.lawyard.org.
-2. Run the backfill migration against production after review; it skips multi-firm owners.
+1. Reconcile the approximately 410 mangled Naira slugs and the seven unmatched WordPress posts as part of the URL phase.
+2. Decide media destination and canonical article URL before the read-layer work.
 
 ### Verification
 - Locally, `/search` listed Bloomfield Law Practice and matching on corporate-law, energy-law and dispute-resolution-law succeeded while banking-finance did not. URL apply/reset was exercised in a browser.

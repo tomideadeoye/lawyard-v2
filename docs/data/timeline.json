@@ -1221,49 +1221,8 @@
       ],
       "defects": [],
       "nextSteps": [
-        "Deploy the accent and search changes to directory.lawyard.org.",
-        "Run the backfill migration against production after review; it skips multi-firm owners."
-      ]
-    },
-    {
-      "id": "S-2026-12-06-01",
-      "date": "2026-12-06",
-      "label": "The corpus had been drifting for fifteen days",
-      "labelStyle": "dash",
-      "focus": "The decision to migrate off WordPress was taken on the assumption that the content was already in Supabase. It was, but only up to 20 November: the sync had been deleted when the news site was split from the directory, and nobody had noticed the archive going stale.",
-      "whatChanged": [
-        {
-          "title": "The sync is back",
-          "detail": "Restored from the commit that deleted it, with the read loop fixed. It previously requested page=1 only, so any backlog larger than a hundred posts was silently truncated; it now pages until the last partial batch."
-        },
-        {
-          "title": "The gap is closed",
-          "detail": "A reconciliation run for posts after 20 November fetched 102 and inserted 99, skipping three already present, with zero failures. The newest article is now 4 December, matching WordPress."
-        },
-        {
-          "title": "Two data defects found",
-          "detail": "About 410 articles carry a mangled slug because an earlier import stripped the percent-encoding from Naira symbols; seven WordPress posts still have no row. Both belong to the URL and reconciliation work, not to the sync."
-        }
-      ],
-      "rationale": [
-        "A migration cannot start from a corpus that is already behind; the first step is making the source and the copy agree.",
-        "The pagination bug is the kind that looks like success: every run reports inserted 0 and nobody asks why.",
-        "Slug fidelity is an SEO problem, not a cosmetic one: the old URL and the new one must resolve to the same article."
-      ],
-      "files": [
-        "`lib/wordpress-sync.ts` · `scripts/import-wordpress.mjs`"
-      ],
-      "verification": [
-        "Authed WordPress REST read returned 11,412 published posts. Import run: fetched 102, inserted 99, already present 3, failed 0. Supabase now holds 11,405 published articles (11,689 rows including drafts), newest 4 December 2026.",
-        "Typecheck clean. Slug comparison: 417 WordPress slugs absent from the database and 410 database slugs absent from WordPress, consistent with the Naira-encoding variants, leaving seven genuinely unmatched."
-      ],
-      "defects": [
-        "About 410 published articles have slugs mangled by a past import; their public URLs will not match the WordPress originals at cutover.",
-        "Seven WordPress posts have no matching article row."
-      ],
-      "nextSteps": [
-        "Decide media destination and canonical article URL before the read-layer work.",
-        "Reconcile the mangled slugs and the seven unmatched posts as part of the URL phase."
+        "Reconcile the approximately 410 mangled Naira slugs and the seven unmatched WordPress posts as part of the URL phase.",
+        "Decide media destination and canonical article URL before the read-layer work."
       ]
     }
   ]
