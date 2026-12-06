@@ -4,6 +4,17 @@
   "note": "Source of truth for CHANGELOG.md. One row per shipped change: date + type are fields, not headings, so entries can be grouped, filtered and graphed. Rendered by scripts/docs.mjs.",
   "changelog": [
     {
+      "id": "CH-103",
+      "date": "2026-12-06",
+      "type": "docs",
+      "title": "Host merge planned as 24 machine-readable tasks",
+      "detail": "The directory and the news site are separate origins today, which is why sessions cannot cross and account links point away. `docs/plans/merge-hosts.jsonl` plans the merge after the WordPress cutover: pick the URL shape, inventory and generate the 301 map, replace middleware's host branch with a path table, resolve the five colliding paths, collapse account links to same-origin, unify sitemap and robots, move every absolute URL (Supabase auth, Paystack, Slack, emails, stored ad hrefs), then verify auth, money and ads before the domain flip. 24 tasks, ~73 engineer-hours; every task carries a rollback and the plan is explicitly blocked on cutover stability.",
+      "evidence": [
+        "docs/plans/merge-hosts.jsonl",
+        "docs/CUTOVER.md"
+      ]
+    },
+    {
       "id": "CH-102",
       "date": "2026-12-06",
       "type": "added",

@@ -29,6 +29,10 @@
 - **`text-accent` was white on white**: `--accent` was shadcn's neutral `oklch(0.97 0 0)`, so every accent link — including the firm card title and its View firm action on hover — disappeared. The accent is now Lawyard gold: `#a16207` in light mode (4.9:1 on white, and white text on the fill also clears 4.9:1) and `#e0b84c` with near-black ink in dark mode (9.6:1). Filter selections use a gold border and tint with foreground text so state is visible without low-contrast gold copy, and the directory header CTA now uses the same accent instead of the old bronze fill.
 - **The WordPress corpus is level again, and the sync can see past page one**: The WordPress-to-articles sync was removed on 21 November when the news site was split from the directory. Fifteen days later the corpus was 102 posts behind: Supabase stopped at 20 November while WordPress had published through 4 December. The sync is restored and now pages through WordPress instead of reading only page 1, which had silently capped every run at a hundred posts. A reconciliation run imported 99 missing articles with no failures. A slug comparison also surfaced two defects: roughly 410 articles carry a mangled Naira slug from an earlier import (percent-encoded characters stripped), and seven WordPress posts still have no matching row.
 
+### Docs
+
+- **Host merge planned as 24 machine-readable tasks**: The directory and the news site are separate origins today, which is why sessions cannot cross and account links point away. `docs/plans/merge-hosts.jsonl` plans the merge after the WordPress cutover: pick the URL shape, inventory and generate the 301 map, replace middleware's host branch with a path table, resolve the five colliding paths, collapse account links to same-origin, unify sitemap and robots, move every absolute URL (Supabase auth, Paystack, Slack, emails, stored ad hrefs), then verify auth, money and ads before the domain flip. 24 tasks, ~73 engineer-hours; every task carries a rollback and the plan is explicitly blocked on cutover stability.
+
 ## 2026-12-05
 
 ### Added

@@ -18,6 +18,12 @@ resumed without re-deriving anything:
   publish target off WordPress, preview host, rollback rehearsal, flip, 72-hour
   watch and a dated WordPress retirement.
 
+- `docs/plans/merge-hosts.jsonl` — 24 tasks: fold `directory.lawyard.org` into
+  `www.lawyard.org` once the cutover is stable — one origin, one session, one
+  sitemap, a permanent 301, and a decision on the five paths the two trees
+  currently share (`/`, `/about`, `/insights`, `/legislations`, `/search`).
+  **Blocked on the cutover by design:** `www` is WordPress until then.
+
 Each line is a JSON record with `id`, `phase`, `why`, `steps`, `acceptance`,
 `effort`, `risk`, `owner`, `depends_on` and `rollback`; filter with
 `jq -c 'select(.type=="task" and .phase=="2-migrate")'`.

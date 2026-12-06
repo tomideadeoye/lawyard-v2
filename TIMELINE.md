@@ -769,16 +769,17 @@ Published firms were absent from /search, firm posts had no dependable home, and
 ### What Changed
 - **Search reads firms**: `/search` fetched only `lawyers`, so a published chamber was invisible. It now fetches published firms too, with All / Lawyers / Law Firms tabs, a firm card, and practice-area matching through `chamber_specialties` instead of the free-text focus line.
 - **The filter rail works**: Inputs were white on near-white, Price Range sent currency glyphs to a value column, and Experience Level filtered a column that does not exist. Rebuilt on theme tokens with visible borders, focus states, a mobile disclosure and an active-filter count; removed the dead control and corrected the price values.
-- **A firm's posts reach its page**: Articles recorded `chamber_id` but podcasts had no firm column, and a firm-authored article was not reliably attached. Podcasts now carry `chamber_id`; both Publish forms offer Publish as, validated server-side; firm pages render published articles and podcasts; the firm dashboard lists Content Studio posts beside press releases.
+- **A firm's posts reach its page**: Articles recorded `chamber_id` but podcasts had no firm column, and a firm-authored article was not reliably attached. Podcasts now carry `chamber_id`; both Publish forms offer Publish as, validated server-side; firm pages render published articles and podcasts; the firm dashboard lists Content Studio posts beside press releases. Applied to production: the column and four partial indexes are live. The backfill matched no rows because the only firm is owned by the platform admin account, which is deliberately excluded.
 - **The accent is gold, not white**: `--accent` was shadcn's neutral `oklch(0.97 0 0)`, so every `text-accent` link disappeared on white — most visibly the firm card title and its View firm action on hover. Light mode is `#a16207` (4.9:1); dark mode is `#e0b84c` with near-black ink (9.6:1). The directory header CTA now uses the same accent.
 
 ### Next Steps
-1. Reconcile the approximately 410 mangled Naira slugs and the seven unmatched WordPress posts as part of the URL phase.
-2. Decide media destination and canonical article URL before the read-layer work.
+1. Deploy the accent and search changes to directory.lawyard.org.
+2. Publish future firm posts from the firm's own owner/admin account; historical posts by the shared platform account stay unattached unless attached deliberately.
 
 ### Verification
 - Locally, `/search` listed Bloomfield Law Practice and matching on corporate-law, energy-law and dispute-resolution-law succeeded while banking-finance did not. URL apply/reset was exercised in a browser.
 - The firm card title and View firm action were read back from computed styles in light and dark mode after the accent change; both resolve to a visible gold/foreground pair.
+- Both migrations were applied to production through the Supabase SQL editor: `podcasts.chamber_id` exists, all four indexes exist, both versions are recorded, and `chamber_id` is readable over the API.
 - `tsc`, targeted ESLint, `next build`, unit tests and the docs gate pass.
 
 ### Rationale
@@ -792,8 +793,6 @@ Published firms were absent from /search, firm posts had no dependable home, and
 - `app/directory/actions/content.ts` · `components/directory/forms/PublishPodcastForm.tsx`
 - `app/directory/chamber/[id]/page.tsx` · `app/directory/dashboard/chamber/page.tsx`
 - `app/globals.css` · `components/directory/Header.tsx` · `lib/sanitize.ts`
-
-> defects D28 D29
 
 ---
 

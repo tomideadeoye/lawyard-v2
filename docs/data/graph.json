@@ -199,6 +199,30 @@
       "detail": "Firms could publish, but not be found"
     },
     {
+      "id": "CH-103",
+      "type": "change",
+      "label": "Host merge planned as 24 machine-readable tasks",
+      "date": "2026-12-06",
+      "detail": "docs",
+      "status": "docs"
+    },
+    {
+      "id": "CH-102",
+      "type": "change",
+      "label": "Clients can attach documents when they reply",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
+      "id": "CH-101",
+      "type": "change",
+      "label": "Firm replies carry attachments, and every upload is inspected",
+      "date": "2026-12-06",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "CH-092",
       "type": "change",
       "label": "Clients can attach documents to a firm inquiry",
@@ -1550,6 +1574,13 @@
       "detail": "medium"
     },
     {
+      "id": "D30",
+      "type": "defect",
+      "label": "Slack approval publishes to WordPress before the database",
+      "status": "open",
+      "detail": "high"
+    },
+    {
       "id": "C01",
       "type": "changeset",
       "label": "Chambers subscribe — separate pricing",
@@ -1778,6 +1809,21 @@
     }
   ],
   "edges": [
+    {
+      "from": "CH-103",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-102",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-101",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
     {
       "from": "CH-092",
       "to": "S-2026-12-06-01",
@@ -2946,16 +2992,6 @@
     {
       "from": "S-2026-11-21-17",
       "to": "D14",
-      "kind": "found"
-    },
-    {
-      "from": "S-2026-12-06-01",
-      "to": "D28",
-      "kind": "found"
-    },
-    {
-      "from": "S-2026-12-06-01",
-      "to": "D29",
       "kind": "found"
     },
     {
