@@ -1401,6 +1401,23 @@
         "lib/api/email-layout.ts",
         "lib/api/invoice-pdf.tsx"
       ]
+    },
+    {
+      "id": "CH-115",
+      "date": "2026-12-06",
+      "type": "fixed",
+      "title": "Firm plan charged once, not per lawyer",
+      "detail": "The card read one annual fee of ₦1,000,000 for the firm, while checkout sent the 15-profile entitlement as a quantity and the server multiplied the plan price by it — ₦15,000,000. The amount is now the plan price; seats only set the entitlement, and a payment can no longer leave a firm with fewer seats than it lists. The two webhook paths also disagreed on the firm tier (one wrote `free` for a paid firm, the other `enterprise`); both now write `premium` for the firm plan.",
+      "evidence": [
+        "app/directory/actions/payments.ts",
+        "app/directory/api/webhooks/paystack/route.ts",
+        "app/api/webhooks/paystack/route.ts",
+        "lib/directory/seats.ts",
+        "components/directory/seat-checkout.tsx"
+      ],
+      "defects": [
+        "D32"
+      ]
     }
   ]
 }

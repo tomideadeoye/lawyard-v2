@@ -1139,6 +1139,14 @@
       "status": "fixed"
     },
     {
+      "id": "CH-115",
+      "type": "change",
+      "label": "Firm plan charged once, not per lawyer",
+      "date": "2026-12-06",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1726,6 +1734,13 @@
       "label": "Pricing CTA sent directory visitors to a 404",
       "status": "fixed",
       "detail": "medium"
+    },
+    {
+      "id": "D32",
+      "type": "defect",
+      "label": "The firm plan charged per seat: ₦15,000,000 for a ₦1,000,000 plan",
+      "status": "fixed",
+      "detail": "high"
     },
     {
       "id": "C01",
@@ -3515,6 +3530,36 @@
       "from": "CH-114",
       "to": "S-2026-12-06-05",
       "kind": "logged-in"
+    },
+    {
+      "from": "CH-115",
+      "to": "S-2026-12-06-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-115",
+      "to": "S-2026-12-06-02",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-115",
+      "to": "S-2026-12-06-03",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-115",
+      "to": "S-2026-12-06-04",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-115",
+      "to": "S-2026-12-06-05",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-115",
+      "to": "D32",
+      "kind": "fixes"
     },
     {
       "from": "S-2026-10-18-10",

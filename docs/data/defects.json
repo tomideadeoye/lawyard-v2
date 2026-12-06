@@ -432,6 +432,20 @@
         "app/directory/contact/page.tsx",
         "app/(main)/contact/page.tsx"
       ]
+    },
+    {
+      "id": "D32",
+      "title": "The firm plan charged per seat: ₦15,000,000 for a ₦1,000,000 plan",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "The pricing card showed one annual fee of ₦1,000,000 for the firm, but checkout sent the included seat count (15) and the server multiplied the plan price by it. A firm clicking 'Subscribe the firm' would have been charged ₦15,000,000.",
+      "fix": "Amount is the plan price; the seat count only sets the entitlement (15 profiles, PD-005). Verification and both webhooks now agree on the firm tier and the seat grant.",
+      "evidence": [
+        "app/directory/actions/payments.ts",
+        "app/directory/api/webhooks/paystack/route.ts",
+        "app/api/webhooks/paystack/route.ts",
+        "lib/directory/seats.ts"
+      ]
     }
   ]
 }

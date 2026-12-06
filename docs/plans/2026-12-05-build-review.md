@@ -32,7 +32,10 @@ Agreed in the follow-up session (the same meeting, after the break):
 - **Discovery only.** No client money held, no share of legal fees, no position
   between a lawyer and a client. Nigerian legal ethics forbid intermediation;
   the revenue is listing and subscription fees.
-- The firm plan stays at **₦1,000,000 a year**.
+- The firm plan stays at **₦1,000,000 a year, charged per firm and not per lawyer**,
+  covering up to 15 lawyer profiles (PD-005). The figure is due reconfirmation now
+  that the platform is not Nigeria-only, as is the currency a firm outside Nigeria
+  is quoted in.
 
 This replaces the earlier free-signup-and-verify model. It also conflicts with
 the booking fee currently charged on service requests (D25) and with the seeded
@@ -94,7 +97,7 @@ Caveats that decide the work:
   URL — it must point at the new domain, or every approval button 404s on cutover.
 - **Media:** whether images are uploaded to WordPress or passed as URLs.
 
-**What we need from Damola**
+**What we need from Daniel**
 
 - The legacy WordPress database export, the book database, and how staff writers
   publish directly, so those routes are reproduced rather than lost.
@@ -181,7 +184,7 @@ that actually appear, not a general-purpose CMS.
 | 7 | Build `POST /api/ingest/articles` and point Slack approval at it (D30) | Us | — | built and tested; Shefiu repoint pending |
 | 7a | Brevo: dedicated API key, list IDs, sending domain, consent basis | Shefiu + us | Shefiu's cooperation | blocked on access |
 | 7b | Repoint the Slack app's interactions URL at the new domain | Us + Shefiu | 7 | blocked on access |
-| 8 | Import legacy content, books and staff-writer posts; redirect map | Us + Damola | Damola's export | blocked on access |
+| 8 | Import legacy content, books and staff-writer posts; redirect map | Us + Daniel | Daniel's export | blocked on access |
 | 9 | Firm recruitment mode | Us | — | not started |
 | 10 | Corporate request-for-proposal workflow | Us | — | not started |
 | 11 | Jobs board scraper | Us | Daniel's source list | blocked on sources |
@@ -206,7 +209,7 @@ that actually appear, not a general-purpose CMS.
    at all, or only in-app messages that the client can send.
 4. **Naira pricing.** Confirm whether the naira figure is fixed or recalculated,
    and how it is displayed at checkout.
-5. **Access.** Shefiu's workflow documentation and Damola's database export.
+5. **Access.** Shefiu's workflow documentation and Daniel's database export.
 6. **Job sources.** Daniel's top-ten list per jurisdiction.
 7. **RFP revenue.** Agreed in principle in the first session, but a user fee on
    corporate posts sits close to the intermediation line that PD-029 draws.
@@ -217,7 +220,7 @@ that actually appear, not a general-purpose CMS.
 Tobi asked for every outstanding text, number and decision in one Google Doc and
 will edit it directly between Sunday evening and Monday afternoon. It is the
 blocking deliverable: pricing, tier features, copy and the open questions above
-all go in it, separated by who answers — Tobi, Shefiu or Damola.
+all go in it, separated by who answers — Tobi, Shefiu or Daniel.
 
 ## Suggested order
 
@@ -234,7 +237,7 @@ all go in it, separated by who answers — Tobi, Shefiu or Damola.
 5. **Per-area years and overview, and ranking by the searched area** (D27).
 6. **Ad slots, dimensions and the list to Tobi**; advertiser flow once prices
    come back.
-7. **Migration plumbing** with Shefiu and Damola, then cutover.
+7. **Migration plumbing** with Shefiu and Daniel, then cutover.
 8. **Recruitment mode, RFP (after the intermediation question), jobs board,
    copy editor.**
 9. **Seed the five firms** once their pages can be completed without our help.

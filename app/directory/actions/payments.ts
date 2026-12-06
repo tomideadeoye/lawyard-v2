@@ -4,7 +4,7 @@ import { createClient, createServiceRoleClient } from '@/lib/supabase/server'
 import { initializeTransaction, verifyTransaction } from '@/lib/api/paystack'
 import { revalidatePath } from 'next/cache'
 import { getPlanByName } from '@/app/directory/actions/plans'
-import { clampSeats } from '@/lib/directory/seats'
+import { clampSeats, FIRM_PLAN_INCLUDED_LAWYERS } from '@/lib/directory/seats'
 import { generatePaymentReference, getSiteUrl } from '@/lib/utils/payment'
 
 export async function createPayment(formData: FormData) {
@@ -32,8 +32,10 @@ export async function createPayment(formData: FormData) {
 
   const isChamber = planRole === 'chamber'
 
-  // C22: firm plans are billed per seat. The seat count is re-derived and clamped
-  // server-side — the browser only proposes a number.
+  // PD-005: the firm plan is one annual fee for the firm, covering up to 15
+  // lawyer profiles. The seat count is the entitlement, never the price.
+  // Multiplying by it charged N15,000,000 for a plan the page showed as
+  // N1,000,000 — the browser's seat count must not reach the amount.
   const seats = isChamber ? clampSeats(Number(seatsInput ?? 1)) : 1
 
   if (isChamber) {
@@ -63,7 +65,7 @@ export async function createPayment(formData: FormData) {
     if (!manages) return { error: 'You do not manage this firm' }
   }
 
-  const amount = dbPlan.price * seats
+  const amount = dbPlan.price
   const reference = generatePaymentReference('LWY')
 
   const { data: profile } = await supabase
@@ -203,8 +205,14 @@ export async function verifyPayment(reference: string) {
 
     // A paid chamber plan is the firm rung; the plan's own name is not a profile
     // tier, so it must not be mapped through the lawyer ladder.
+    // The firm plan is Premium; it must map to the same tier the webhook writes,
+    // or the two paths fight and the firm's tier flips on every event.
     const tier = isChamber
-      ? (tx.plan_role === 'chamber' && tx.plan_name !== 'Free' ? 'enterprise' : 'free')
+      ? tx.plan_name === 'Enterprise'
+        ? 'enterprise'
+        : tx.plan_name === 'Premium'
+          ? 'premium'
+          : 'free'
       : tierMap[tx.plan_name] || 'free'
 
     // Term follows the plan, not a hardcoded year: client plans run 90 days.
@@ -231,11 +239,24 @@ export async function verifyPayment(reference: string) {
         const start = stillRunning ? new Date(current!.subscription_expires_at as string) : new Date()
         const extended = new Date(start.getTime() + days * 24 * 60 * 60 * 1000).toISOString()
 
+        // The plan covers up to 15 profiles; a payment must never leave the firm
+        // with fewer seats than it already uses (PD-005).
+        const { data: seatRow } = await sbAdmin
+          .from('chambers')
+          .select('seat_limit')
+          .eq('id', chamberId)
+          .maybeSingle()
+        const granted = Math.max(
+          FIRM_PLAN_INCLUDED_LAWYERS,
+          Number(seatRow?.seat_limit ?? 0),
+          seats
+        )
+
         await sbAdmin.from('chambers').update({
           subscription_tier: tier,
           subscription_status: 'active',
           subscription_expires_at: extended,
-          seat_limit: seats,
+          seat_limit: granted,
           is_featured: true,
         }).eq('id', chamberId)
 

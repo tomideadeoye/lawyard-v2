@@ -12,6 +12,12 @@ import { TIER_RANK } from './publishing'
 /** A firm always has room for its owner. */
 export const MIN_SEAT_LIMIT = 1
 
+/**
+ * Lawyer profiles the firm plan covers (PD-005). The fee is for the firm, so
+ * this is an entitlement, never a multiplier on the price.
+ */
+export const FIRM_PLAN_INCLUDED_LAWYERS = 15
+
 /** Sanity bound so a typo in a checkout form cannot buy 10,000 seats. */
 export const MAX_SEATS_PER_FIRM = 200
 

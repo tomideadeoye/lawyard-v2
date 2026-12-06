@@ -2,7 +2,7 @@
 
 import { PaystackButton } from './paystack-button'
 import { CURRENCY } from '@/lib/currency'
-import { MAX_SEATS_PER_FIRM, MIN_SEAT_LIMIT } from '@/lib/directory/seats'
+import { FIRM_PLAN_INCLUDED_LAWYERS, MAX_SEATS_PER_FIRM, MIN_SEAT_LIMIT } from '@/lib/directory/seats'
 
 /**
  * Firm subscription checkout.
@@ -12,7 +12,7 @@ import { MAX_SEATS_PER_FIRM, MIN_SEAT_LIMIT } from '@/lib/directory/seats'
  * seats (the cap on how many lawyers can be listed under the firm); it is not a
  * unit price, so this deliberately does not multiply by seat count.
  */
-export const INCLUDED_SEATS = 15
+const INCLUDED_SEATS = FIRM_PLAN_INCLUDED_LAWYERS
 
 export function SeatCheckout({
   planName,

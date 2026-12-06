@@ -231,8 +231,13 @@ async function handleChamberSubscription(
   const days = planName === 'Enterprise' ? 365 : 365
   const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()
 
+  // Without the Premium entry a firm that paid for the firm plan was written to
+  // `free`, which is the one outcome the payment exists to prevent.
+  const firmTier =
+    planName === 'Enterprise' ? 'enterprise' : planName === 'Premium' ? 'premium' : 'free'
+
   await sbAdmin.from('chambers').update({
-    subscription_tier: planName === 'Enterprise' ? 'enterprise' : 'free',
+    subscription_tier: firmTier,
     subscription_status: 'active',
     subscription_expires_at: expiresAt,
     is_featured: true,

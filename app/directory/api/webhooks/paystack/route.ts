@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { FIRM_PLAN_INCLUDED_LAWYERS, clampSeats } from '@/lib/directory/seats'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(request: NextRequest) {
@@ -100,10 +101,25 @@ export async function POST(request: NextRequest) {
     if (isChamber) {
       const chamberId = meta?.chamber_id as string | null
       if (chamberId) {
+        // The firm plan covers up to 15 lawyer profiles (PD-005). Grant at least
+        // that, and never fewer than the firm already lists - a payment that
+        // shrinks a firm's team is worse than no payment.
+        const { data: chamber } = await sbAdmin
+          .from('chambers')
+          .select('seat_limit')
+          .eq('id', chamberId)
+          .maybeSingle()
+        const granted = Math.max(
+          FIRM_PLAN_INCLUDED_LAWYERS,
+          Number(chamber?.seat_limit ?? 0),
+          clampSeats(Number(meta?.seats ?? 1))
+        )
+
         await sbAdmin.from('chambers').update({
           subscription_tier: tier,
           subscription_status: 'active',
           subscription_expires_at: expiresAt,
+          seat_limit: granted,
           is_featured: true,
         }).eq('id', chamberId)
       }
