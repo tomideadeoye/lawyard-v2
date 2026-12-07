@@ -80,7 +80,10 @@ helpers so rendering code never hand-writes a path.
 `POST /api/upload/corporate-posts` is the route that wires these together. It
 requires an authenticated user, an `alt` description and an explicit `kind` plus
 its owner (`slug`, `adId`, `userId` or `firmId`) — an upload that does not know
-what it belongs to cannot be filed correctly.
+what it belongs to cannot be filed correctly. Verified against the live bucket
+on 2026-12-07: a 700×300 PNG produced `hero-1600` / `card-800` / `thumb-400`
+without upscaling, served `200 image/webp`, and a second identical POST reported
+`uploaded: 0, skipped: 3, bytesWritten: 0`.
 
 Rules that are cheap to follow now and expensive to break later:
 
