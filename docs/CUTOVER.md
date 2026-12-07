@@ -163,17 +163,21 @@ hash, so the duplicate is visible in the path:
   first attempt at this, made before the RLS fix, left exactly such an orphan
   (`ads/e7de5efa…`), which is how the leak was noticed.
 
-### Article covers (`M2.2`), running 2026-12-07
+### Article covers (`M2.2`), done 2026-12-07
 
-`scripts/migrate-media.ts` moves every cover still pointing at
-`www.lawyard.org/wp-content`. It is not a one-shot script; it is the operation:
+**Zero articles point at the WordPress host.** 9,755 covers moved to
+`media.lawyard.org` — 9,722 published and 33 not, because a draft published later
+would 404. The bucket holds **29,265 objects / 772 MB**: three derivatives per
+cover, content-addressed where the format allows.
+
+`scripts/migrate-media.ts` is the operation, not a one-shot:
 
 - **Selection is the state.** Rows are chosen by `featured_image like
   'https://www.lawyard.org%'`, so a finished row drops out of the next run's
   selection by definition. `data/media-migration/state.json` records what was
   done and why anything failed; both are safe to delete, because the database is
   the real ledger.
-- **Grouped by source URL.** 9,755 rows share 4,538 distinct images. Each URL is
+- **Grouped by source URL.** 9,755 rows shared 4,538 distinct images. Each URL is
   downloaded once; the derivatives are encoded once and re-keyed per slug, so a
   duplicate costs a HEAD and a row update, not another encode or download.
 - **Idempotent writes.** Every derivative is HEADed before it is PUT, so a
@@ -182,20 +186,43 @@ hash, so the duplicate is visible in the path:
 - **Throttled for Bluehost, overlapped for us.** Request *starts* are capped at
   5/s, but three downloads are in flight at once: a cover takes ~2.4s to arrive,
   so a strictly sequential loop runs at 0.4 URLs/s and the whole job at ~3 hours.
-- **Failures are itemised, never swallowed**: HTTP status, non-image bytes,
-  decode errors, empty slug, or a row that changed under it — each with the URL
-  and the article slug, in `data/media-migration/failures.json`.
+- **Failures are itemised, never swallowed**: HTTP status, truncated transfer,
+  non-image bytes, decode errors, empty slug, or a row that changed under it.
 - **Rollback:** `media_migration_backup` holds `id, slug, featured_image,
   content` as they were before the run (11,689 rows, ~40 MB). Restore
   `featured_image` from it by id; the WordPress originals stay live until `M4.2`.
+
+Four passes were needed, and each pass found a different failure:
+
+| Pass | Rate | Result | What it taught |
+|---|---|---|---|
+| 1 | 5/s | 8,802 moved, 962 recorded | Bluehost resets connections under sustained load; the failures were throttling, not missing files (24 sampled failed URLs all returned 200) |
+| 2 | 2/s | 9,684 moved, 71 recorded | `VipsJpeg: premature end of JPEG image` — truncated transfers were being read as corrupt images |
+| 3 | 1/s | 9,732 moved, 23 recorded | 48 recovered once a short body became a retry instead of a decode error |
+| 4 | 1/s | **9,755 moved, 0 remaining** | 22 rows needed a lenient decode; 1 BMP needed a format conversion |
 
 Two decisions inside it are worth remembering:
 
 - **GIF and BMP are now accepted** by the magic-byte gate (65 GIF covers, one
   BMP). Both are raster formats that decode to pixels; the derivatives are WebP,
   so an animation becomes its first frame. SVG stays refused.
-- **66 covers would otherwise have been permanent failures**, and "zero
-  WordPress covers" is the acceptance criterion.
+- **22 covers are truncated on the old host** — the JPEG ends before its
+  end-of-image marker. They render in a browser today, so `ingestImage` takes a
+  `failOn: "none"` option and the migration retries leniently, recording that it
+  did. A strict decoder would have made the migration the moment those images
+  disappeared.
+- **`Portrait.bmp` is 32-bit**, which libvips cannot read at all. ImageMagick
+  converted it to PNG (`scripts/repair-bmp.ts` does the ingest and the row
+  update); it is one file, so a general ImageMagick dependency was not worth
+  adding to the pipeline.
+
+**Verification:** a random sample of 25 migrated covers all return
+`200 image/webp`; the lenient and converted cases decode at their source
+dimensions (427×329 and 732×976); a live article page on `preview.lawyard.org`
+renders its cover from the media origin.
+
+**Still on the old host by choice:** 3 covers live on Supabase Storage, not
+WordPress. They keep working until `M2.4` moves profile, firm and listing assets.
 
 
 A migration script should be idempotent and report counts before/after; treat any

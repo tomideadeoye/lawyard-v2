@@ -351,6 +351,18 @@ async function main(): Promise<void> {
     if ((data ?? []).length < 1000) break;
   }
 
+  // A failure that a later pass fixed is not a failure. Anything recorded but no
+  // longer pointing at WordPress has been dealt with — drop it so the final
+  // report is the truth, not a history.
+  const stillPending = new Set(rows.map((row) => row.id));
+  const resolved = Object.keys(state.failed).filter((id) => !stillPending.has(id));
+  if (resolved.length) {
+    for (const id of resolved) delete state.failed[id];
+    console.log(`PRUNED ${resolved.length} failure(s) that a later pass resolved`);
+    saveState(state);
+  }
+
+
   if (rows.length === 0) {
     console.log("Nothing to do: no article points at the WordPress host.");
     return;
@@ -370,17 +382,6 @@ async function main(): Promise<void> {
     `ROWS  ${rows.length}  |  distinct URLs ${groups.size}  |  duplicates ${rows.length - groups.size}` +
       `  |  slugs normalised ${slugChanges.length}`
   );
-
-  // A failure that a later pass fixed is not a failure. Anything recorded but no
-  // longer pointing at WordPress has been dealt with — drop it so the final
-  // report is the truth, not a history.
-  const stillPending = new Set(rows.map((row) => row.id));
-  const resolved = Object.keys(state.failed).filter((id) => !stillPending.has(id));
-  if (resolved.length) {
-    for (const id of resolved) delete state.failed[id];
-    console.log(`PRUNED ${resolved.length} failure(s) that a later pass resolved`);
-    saveState(state);
-  }
 
   const queue = [...groups.entries()].slice(0, options.limit ?? groups.size);
 
