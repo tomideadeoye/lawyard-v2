@@ -22,6 +22,7 @@
     "docs:schema": "node scripts/schema-doc.mjs",
     "docs:schema:check": "node scripts/schema-doc.mjs --check",
     "migrations:push": "supabase db push",
+    "media:migrate": "node --experimental-strip-types --disable-warning=ExperimentalWarning --import ./scripts/ts-register.mjs scripts/migrate-media.ts",
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

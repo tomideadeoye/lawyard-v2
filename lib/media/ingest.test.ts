@@ -43,8 +43,22 @@ describe("detectFormat", () => {
 
   it("knows which declared types it will accept at all", () => {
     expect(isAcceptedMime("image/webp")).toBe(true);
-    expect(isAcceptedMime("image/gif")).toBe(false);
+    expect(isAcceptedMime("image/gif")).toBe(true);
+    expect(isAcceptedMime("image/bmp")).toBe(true);
+    expect(isAcceptedMime("image/svg+xml")).toBe(false);
     expect(isAcceptedMime("application/pdf")).toBe(false);
+  });
+
+  it("reads the legacy formats the archive actually contains", async () => {
+    const gif = await sharp({ create: { width: 120, height: 80, channels: 3, background: { r: 20, g: 120, b: 60 } } })
+      .gif()
+      .toBuffer();
+    expect(detectFormat(gif)?.format).toBe("gif");
+
+    // sharp reads BMP but will not write it, so the signature is built by hand:
+    // `BM`, file size, four reserved zero bytes, pixel-data offset.
+    const bmp = Buffer.from([0x42, 0x4d, 0x3a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x36, 0x00, 0x00, 0x00]);
+    expect(detectFormat(bmp)?.format).toBe("bmp");
   });
 });
 
@@ -134,6 +148,21 @@ describe("ingestImage", () => {
     });
     const manifest = ingested.manifest;
     expect(manifest.variants[0].key).toBe(`ads/${AD_ID}/creative-${manifest.sha1}.webp`);
+  });
+
+  it("flattens a GIF to its first frame as WebP", async () => {
+    const gif = await sharp({ create: { width: 900, height: 300, channels: 3, background: { r: 200, g: 40, b: 90 } } })
+      .gif()
+      .toBuffer();
+    const { manifest, objects } = await ingestImage({
+      bytes: gif,
+      declaredType: "image/gif",
+      alt: "Legacy banner",
+      target: { kind: "article-cover", slug: "legacy-banner" },
+    });
+    expect(manifest.sourceFormat).toBe("gif");
+    expect(objects).toHaveLength(3);
+    for (const object of objects) expect((await sharp(object.body).metadata()).format).toBe("webp");
   });
 
   it("gives the same bytes the same hash — the dedupe signal", async () => {

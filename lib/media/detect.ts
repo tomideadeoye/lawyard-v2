@@ -7,7 +7,7 @@
  * the single gate every upload passes before anything else looks at it.
  */
 
-export type MediaFormat = "jpeg" | "png" | "webp" | "avif";
+export type MediaFormat = "jpeg" | "png" | "webp" | "avif" | "gif" | "bmp";
 
 export interface DetectedFormat {
   format: MediaFormat;
@@ -19,6 +19,8 @@ const MIME: Record<MediaFormat, string> = {
   png: "image/png",
   webp: "image/webp",
   avif: "image/avif",
+  gif: "image/gif",
+  bmp: "image/bmp",
 };
 
 function startsWith(bytes: Uint8Array, signature: number[], offset = 0): boolean {
@@ -33,8 +35,13 @@ function ascii(bytes: Uint8Array, offset: number, length: number): string {
 
 /**
  * Identify an image from its leading bytes. Returns null for anything else,
- * including SVG (a script-carrying XML document, not a picture) and GIF (not in
- * the accepted set — animated banners came through as MP4/WebP in the archive).
+ * including SVG (a script-carrying XML document, not a picture).
+ *
+ * GIF and BMP are accepted because the archive contains them — 65 covers are
+ * GIF and one is BMP. Both are raster formats a decoder flattens to pixels; the
+ * derivatives are WebP, so an animated GIF becomes its first frame. What the
+ * gate refuses is anything that can carry executable behaviour: SVG, HTML,
+ * PDF, archives and binaries.
  */
 export function detectFormat(bytes: Uint8Array): DetectedFormat | null {
   if (!bytes || bytes.length < 12) return null;
@@ -58,6 +65,16 @@ export function detectFormat(bytes: Uint8Array): DetectedFormat | null {
     if (brand === "avif" || brand === "avis") return { format: "avif", mime: MIME.avif };
   }
 
+  // GIF: `GIF87a` or `GIF89a`.
+  const gifHeader = ascii(bytes, 0, 6);
+  if (gifHeader === "GIF87a" || gifHeader === "GIF89a") return { format: "gif", mime: MIME.gif };
+
+  // BMP: `BM`, then four zero bytes of reserved space. Two bytes alone are too
+  // weak a signature, so the reserved field has to be empty as well.
+  if (ascii(bytes, 0, 2) === "BM" && startsWith(bytes, [0, 0, 0, 0], 6)) {
+    return { format: "bmp", mime: MIME.bmp };
+  }
+
   return null;
 }
 
@@ -67,7 +84,6 @@ export function describeNonImage(bytes: Uint8Array): string | null {
   if (startsWith(bytes, [0x7f, 0x45, 0x4c, 0x46])) return "an ELF binary";
   if (startsWith(bytes, [0x50, 0x4b, 0x03, 0x04])) return "a ZIP archive";
   if (startsWith(bytes, [0x25, 0x50, 0x44, 0x46])) return "a PDF";
-  if (startsWith(bytes, [0x47, 0x49, 0x46, 0x38])) return "a GIF";
   const head = ascii(bytes, 0, 5).toLowerCase();
   if (head.startsWith("<?xml") || head.startsWith("<svg")) return "an SVG document";
   return null;

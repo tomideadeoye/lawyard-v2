@@ -133,7 +133,9 @@ export async function ingestImage(request: IngestRequest): Promise<IngestResult>
     const what = describeNonImage(bytes);
     throw new IngestError(
       "not-an-image",
-      what ? `That file is ${what}, not a JPEG, PNG, WebP or AVIF image` : "That file is not a JPEG, PNG, WebP or AVIF image"
+      what
+        ? `That file is ${what}, not a JPEG, PNG, WebP, AVIF, GIF or BMP image`
+        : "That file is not a JPEG, PNG, WebP, AVIF, GIF or BMP image"
     );
   }
 

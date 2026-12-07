@@ -105,7 +105,7 @@ function sign(method: "GET" | "HEAD" | "PUT", key: string, body: Buffer | null, 
 /** Does an object already sit at this key? Dedupe depends on this being exact. */
 export async function headObject(key: string): Promise<ObjectHead> {
   const { url, headers } = sign("HEAD", key, null);
-  const res = await fetch(url, { method: "HEAD", headers });
+  const res = await fetch(url, { method: "HEAD", headers, signal: AbortSignal.timeout(30_000) });
   if (res.status === 404) return { exists: false };
   if (!res.ok) throw new Error(`R2 HEAD ${key} failed: ${res.status} ${res.statusText}`);
   return {
@@ -118,11 +118,20 @@ export async function headObject(key: string): Promise<ObjectHead> {
 /** Write an object. Idempotent by content — the caller decides whether to skip. */
 export async function putObject(key: string, body: Buffer, contentType: string): Promise<void> {
   const { url, headers } = sign("PUT", key, body, contentType);
-  const res = await fetch(url, { method: "PUT", headers, body: new Uint8Array(body) });
+  const res = await fetch(url, {
+    method: "PUT",
+    headers,
+    body: new Uint8Array(body),
+    signal: AbortSignal.timeout(30_000),
+  });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw new Error(`R2 PUT ${key} failed: ${res.status} ${res.statusText}${detail ? ` — ${detail.slice(0, 200)}` : ""}`);
   }
+  // Drain the body. An unconsumed response keeps its socket checked out of the
+  // pool; a few hundred of those and the next request waits on a connection that
+  // will never be released.
+  await res.arrayBuffer();
 }
 
 /** True when the bucket credentials are present — lets a caller fail early with a clear message. */

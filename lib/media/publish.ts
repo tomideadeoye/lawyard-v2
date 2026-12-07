@@ -24,18 +24,24 @@ export interface PublishReport {
 }
 
 export async function publishObjects(objects: IngestObject[], store: ObjectStore): Promise<PublishReport> {
-  const report: PublishReport = { uploaded: [], skipped: [], bytesWritten: 0 };
+  // HEAD everything first, then PUT only what is missing. Three derivatives per
+  // cover means six sequential round trips per row if this loops; two parallel
+  // batches make a 9,755-row migration roughly three times faster for the same
+  // number of requests.
+  const heads = await Promise.all(objects.map((object) => store.head(object.key)));
 
-  for (const object of objects) {
-    const existing = await store.head(object.key);
-    if (existing.exists) {
+  const missing = objects.filter((_, index) => !heads[index].exists);
+  await Promise.all(missing.map((object) => store.put(object.key, object.body, object.contentType)));
+
+  const report: PublishReport = { uploaded: [], skipped: [], bytesWritten: 0 };
+  objects.forEach((object, index) => {
+    if (heads[index].exists) {
       report.skipped.push(object.key);
-      continue;
+    } else {
+      report.uploaded.push(object.key);
+      report.bytesWritten += object.body.length;
     }
-    await store.put(object.key, object.body, object.contentType);
-    report.uploaded.push(object.key);
-    report.bytesWritten += object.body.length;
-  }
+  });
 
   return report;
 }
