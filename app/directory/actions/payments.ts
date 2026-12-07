@@ -5,6 +5,7 @@ import { initializeTransaction, verifyTransaction } from '@/lib/api/paystack'
 import { revalidatePath } from 'next/cache'
 import { getPlanByName } from '@/app/directory/actions/plans'
 import { clampSeats, FIRM_PLAN_INCLUDED_LAWYERS } from '@/lib/directory/seats'
+import { getUsdNgnRate, nairaFromUsd } from '@/lib/pricing/fx'
 import { generatePaymentReference, getSiteUrl } from '@/lib/utils/payment'
 
 export async function createPayment(formData: FormData) {
@@ -26,8 +27,19 @@ export async function createPayment(formData: FormData) {
   if (!dbPlan) {
     return { error: 'Invalid plan selected' }
   }
-  if (dbPlan.price <= 0) {
-    return { error: 'This plan has no naira price yet. Pricing is under review.' }
+  // A dollar-priced plan is charged in naira at the stored rate (Tobi: users see
+  // the dollar figure and pay a naira equivalent). No rate, no sale — converting
+  // at a guessed number is how a ₦75,000 plan becomes ₦40,000 overnight.
+  let chargeNaira = dbPlan.price
+  if (chargeNaira <= 0 && dbPlan.priceUsd && dbPlan.priceUsd > 0) {
+    const rate = await getUsdNgnRate()
+    if (!rate) {
+      return { error: 'This plan has no naira price yet. Pricing is under review.' }
+    }
+    chargeNaira = nairaFromUsd(dbPlan.priceUsd, rate)
+  }
+  if (chargeNaira <= 0) {
+    return { error: 'This plan has no price yet. Pricing is under review.' }
   }
 
   const isChamber = planRole === 'chamber'
@@ -65,7 +77,7 @@ export async function createPayment(formData: FormData) {
     if (!manages) return { error: 'You do not manage this firm' }
   }
 
-  const amount = dbPlan.price
+  const amount = chargeNaira
   const reference = generatePaymentReference('LWY')
 
   const { data: profile } = await supabase

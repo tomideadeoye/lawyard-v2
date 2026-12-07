@@ -408,6 +408,20 @@
         "transactions",
         "app/directory/pricing"
       ]
+    },
+    {
+      "id": "PD-034",
+      "date": "2026-12-07",
+      "decision": "The firm plan stays at ₦1,000,000 a year; a firm outside Nigeria pays the dollar equivalent. Flutterwave is added alongside Paystack for dollar, sterling and Canadian cards, converted at one stored rate.",
+      "rationale": "Tobi, 2026-12-07: \"You can implement no 3 if easier. Yes, still use N1m and let a foreign firm pay the Dollar equivalent.\" Paystack rejects USD on the account (tested), so a second rail is required to collect anything but naira.",
+      "status": "active",
+      "decided_by": "Tobi",
+      "affects": [
+        "plans",
+        "app_settings",
+        "app/directory/pricing",
+        "lib/pricing/fx"
+      ]
     }
   ]
 }

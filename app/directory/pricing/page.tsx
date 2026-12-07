@@ -9,6 +9,7 @@ import { CURRENCY, formatNGN, parseAmount } from "@/lib/currency";
 import { TERMS } from "@/lib/constants";
 import { PaystackButton } from "@/components/directory/paystack-button";
 import { SeatCheckout } from "@/components/directory/seat-checkout";
+import { getUsdNgnRate, nairaFromUsd, usdFromNaira } from "@/lib/pricing/fx";
 import { PaymentMessage } from "./payment-message";
 import { PlanFeatures } from "./plan-features";
 import Link from "next/link";
@@ -118,7 +119,7 @@ const FALLBACK_PLANS: Record<string, any[]> = {
   ]
 };
 
-function Price({ price, usd, pending, period, name, role }: { price: string; usd?: number | null; pending?: boolean; period: string; name: string; role?: string }) {
+function Price({ price, usd, pending, period, name, role, equivalent }: { price: string; usd?: number | null; pending?: boolean; period: string; name: string; role?: string; equivalent?: string | null }) {
   const amount = parseAmount(price)
   const subtext =
     pending
@@ -126,7 +127,7 @@ function Price({ price, usd, pending, period, name, role }: { price: string; usd
       : role === 'chamber'
       ? amount === 0
         ? 'Owner seat included'
-        : 'Per seat / year'
+        : 'Per firm / year'
       : role === 'client'
         ? amount === 0
           ? 'Free to browse'
@@ -149,6 +150,9 @@ function Price({ price, usd, pending, period, name, role }: { price: string; usd
           <span className="text-xs font-medium text-muted-foreground">{period}</span>
         )}
       </div>
+      {equivalent && (
+        <span className="text-[11px] font-medium text-muted-foreground tabular-nums">{equivalent}</span>
+      )}
       <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         {subtext}
       </span>
@@ -162,12 +166,20 @@ function Price({ price, usd, pending, period, name, role }: { price: string; usd
 // plan stays visible, but it cannot be bought. Real prices flip it back on.
 const PRICE_PLACEHOLDER_FLOOR = 1000
 
-function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any; role: string; collapseFrom?: 'sm' | 'lg'; firm?: FirmSeats | null; memberFirm?: { name: string; chamberId: string } | null }) {
+function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate }: { tier: any; role: string; collapseFrom?: 'sm' | 'lg'; firm?: FirmSeats | null; memberFirm?: { name: string; chamberId: string } | null; fxRate: number | null }) {
   const amount = parseAmount(tier.price)
   const priceUsd = typeof tier.priceUsd === 'number' && tier.priceUsd > 0 ? tier.priceUsd : null
+
+  // The dollar tiers are charged in naira at the stored rate; the firm plan is
+  // priced in naira and its dollar equivalent is what a firm abroad pays.
+  const nairaAmount = amount > 0 ? amount : priceUsd && fxRate ? nairaFromUsd(priceUsd, fxRate) : 0
+  const usdEquivalent = !priceUsd && amount > 0 && fxRate ? usdFromNaira(amount, fxRate) : null
+
   const priceUnset =
-    Boolean(tier.pricePending) || (amount > 0 && amount < PRICE_PLACEHOLDER_FLOOR) || (priceUsd != null && amount <= 0)
-  const isPaid = amount > 0 && !priceUnset
+    Boolean(tier.pricePending) ||
+    (amount > 0 && amount < PRICE_PLACEHOLDER_FLOOR) ||
+    (priceUsd != null && amount <= 0 && !fxRate)
+  const isPaid = nairaAmount > 0 && !priceUnset
 
   // The action sits directly under the positioning line, before the feature list —
   // the order OpenAI, Stripe and Notion all use. A button at the bottom of a
@@ -235,7 +247,7 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any
       </Link>
     )
   ) : isPaid ? (
-    <PaystackButton amount={amount} planName={tier.name} planRole={role} recommended={tier.recommended} />
+    <PaystackButton amount={nairaAmount} planName={tier.name} planRole={role} recommended={tier.recommended} />
   ) : (
     <Link
       href={role === 'chamber' ? '/dashboard/chamber' : '/dashboard'}
@@ -283,7 +295,21 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any
           ) : priceUnset && !priceUsd ? (
             <span className="text-xl font-semibold tracking-tight text-stone-500 dark:text-neutral-400">Pricing under review</span>
           ) : (
-            <Price price={tier.price} usd={priceUsd} pending={priceUnset} period={tier.period} name={tier.name} role={role} />
+            <Price
+              price={tier.price}
+              usd={priceUsd}
+              pending={priceUnset}
+              period={tier.period}
+              name={tier.name}
+              role={role}
+              equivalent={
+                priceUsd && fxRate
+                  ? `\u2248 ${CURRENCY.symbol}${nairaFromUsd(priceUsd, fxRate).toLocaleString(CURRENCY.locale)}`
+                  : usdEquivalent
+                    ? `\u2248 $${usdEquivalent.toLocaleString('en-US')} equivalent`
+                    : null
+              }
+            />
           )}
         </div>
 
@@ -310,6 +336,7 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm }: { tier: any
 
 export default async function PricingPage() {
   const pricingData = await getPlans()
+  const fxRate = await getUsdNgnRate()
 
   // Firm plans are sold per seat against an existing firm listing, so the page
   // needs to know whether this visitor already has one.
@@ -445,7 +472,7 @@ export default async function PricingPage() {
                             id: dbPlan.id,
                             price: dbPlan.price,
                             priceUsd: dbPlan.priceUsd ?? fallbackPlan.priceUsd,
-                            pricePending: dbPlan.pricePending ?? false,
+                            pricePending: r.value === 'client' ? (dbPlan.pricePending ?? false) : fxRate ? false : (dbPlan.pricePending ?? false),
                             period: dbPlan.period,
                             recommended: dbPlan.recommended ?? fallbackPlan.recommended,
                           };
@@ -457,7 +484,7 @@ export default async function PricingPage() {
                         name: dbPlan.name,
                         price: dbPlan.price,
                         priceUsd: dbPlan.priceUsd ?? null,
-                        pricePending: dbPlan.pricePending ?? false,
+                        pricePending: r.value === 'client' ? (dbPlan.pricePending ?? false) : fxRate ? false : (dbPlan.pricePending ?? false),
                         period: dbPlan.period,
                         recommended: dbPlan.recommended ?? false,
                         desc: dbPlan.description ?? '',
@@ -491,6 +518,7 @@ export default async function PricingPage() {
                           role={r.value}
                           firm={firm}
                           memberFirm={memberFirm}
+                          fxRate={fxRate}
                           collapseFrom={buyableTiers.length > 2 ? 'lg' : 'sm'}
                         />
                       ))}

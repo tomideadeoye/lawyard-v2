@@ -7,6 +7,12 @@
 > and appear as nodes in `docs/data/graph.json` — nothing is retyped into a second place.
 > **Newest first.** Add an entry to the JSON; it lands under the right date by itself.
 
+## 2026-12-07
+
+### Added
+
+- **Both currencies convert through one stored rate**: The lawyer tiers are priced in dollars and charged in naira; the firm plan is priced in naira and a firm outside Nigeria pays the dollar equivalent. That needs one number in both directions, so the rate lives in `app_settings`, is editable from the admin settings screen, and is read on each render — a stale rate is a wrong charge. Empty means the sale is blocked, which is the honest state until Tobi picks the rate. The firm card now reads 'Per firm / year' rather than 'Per seat / year'.
+
 ## 2026-12-06
 
 ### Added

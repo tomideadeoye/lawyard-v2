@@ -1,3 +1,4 @@
+import { updateTag } from 'next/cache';
 import { getAdminClient } from '@/lib/supabase/admin-auth';
 
 export interface AdminStats {
@@ -369,6 +370,11 @@ export async function updateArticleAction(id: string, updates: Record<string, an
   const { supabase } = await getAdminClient();
   const { error } = await supabase.from('articles').update(updates).eq('id', id);
   if (error) throw new Error(error.message);
+
+  // Settings that prices depend on must not wait out a cache window: a new FX
+  // rate has to be the rate the next checkout uses.
+  updateTag('pricing-rate')
+  updateTag('plans')
   return { success: true };
 }
 

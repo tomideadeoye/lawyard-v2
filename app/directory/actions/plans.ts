@@ -95,12 +95,12 @@ export const getPlans = unstable_cache(
 export async function getPlanByName(
   name: string,
   role: string
-): Promise<{ price: number; period: string } | null> {
+): Promise<{ price: number; priceUsd: number | null; period: string } | null> {
   const supabase = await createClient()
 
   const { data, error } = await supabase
     .from('plans')
-    .select('price, period')
+    .select('price, price_usd, period')
     .eq('name', name)
     .eq('role', role)
     .single()
@@ -109,6 +109,7 @@ export async function getPlanByName(
 
   return {
     price: Number(data.price),
+    priceUsd: data.price_usd == null ? null : Number(data.price_usd),
     period: data.period,
   }
 }

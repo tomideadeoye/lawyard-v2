@@ -938,6 +938,38 @@ Discovery-only is a rule, not a preference: taking a client's money to connect t
 
 ---
 
+## 2026-12-07 — One rate, both directions
+
+### Focus
+Tobi approved Flutterwave for dollar cards and kept the firm plan at ₦1,000,000, with a firm outside Nigeria paying the dollar equivalent. That made a single naira-per-dollar rate the hinge of both price lists, so it was built as one stored setting rather than two hardcoded conversions.
+
+### What Changed
+- **A rate, stored once**: `app_settings.usd_ngn_rate` holds naira per dollar, editable from the admin settings screen and read on every render. Empty blocks the sale; no conversion is guessed.
+- **Both price lists convert**: The lawyer tiers show $50 and $100 with the naira the card will actually charge; the firm plan shows ₦1,000,000 with the dollar equivalent a firm abroad pays. The firm unit reads 'Per firm / year', not per seat.
+- **The charge is resolved server-side**: Checkout converts a dollar price at the stored rate; the browser cannot propose an amount.
+
+### Next Steps
+1. Tobi picks which rate (official or market) and how often it is refreshed
+2. Flutterwave keys, then the dollar rail itself
+
+### Verification
+- With no rate set: both lawyer tiers read 'Naira price pending' and no checkout button renders
+- With a test rate: '$50 ≈ ₦77,500', '$100 ≈ ₦155,000', firm '₦1,000,000 … ≈ $645 equivalent', CTAs switched from 'Contact sales' to checkout
+- Rate cleared again afterwards, so no invented price is live
+
+### Rationale
+A conversion in two places drifts: the page and the charge would disagree the first time one was edited. One rate, one read, one amount.
+
+### Related Files
+- lib/pricing/fx.ts
+- app/directory/pricing/page.tsx
+- app/directory/actions/payments.ts
+- app/directory/actions/plans.ts
+- lib/admin/api.ts
+- supabase/migrations/20261207000001_usd_ngn_rate.sql
+
+---
+
 ## Maintenance
 
 - **Never edit this file.** Add or change a session in `docs/data/timeline.json`, then run `pnpm run docs:render`.

@@ -227,6 +227,13 @@
       "detail": "Discovery, not intermediation"
     },
     {
+      "id": "S-2026-12-07-01",
+      "type": "session",
+      "label": "Tobi approved Flutterwave for dollar cards and kept the firm plan at ₦1,000,000, with a…",
+      "date": "2026-12-07",
+      "detail": "One rate, both directions"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1153,6 +1160,14 @@
       "date": "2026-12-06",
       "detail": "fixed",
       "status": "fixed"
+    },
+    {
+      "id": "CH-117",
+      "type": "change",
+      "label": "Both currencies convert through one stored rate",
+      "date": "2026-12-07",
+      "detail": "added",
+      "status": "added"
     },
     {
       "id": "F-01",
@@ -3629,6 +3644,11 @@
       "from": "CH-116",
       "to": "D33",
       "kind": "fixes"
+    },
+    {
+      "from": "CH-117",
+      "to": "S-2026-12-07-01",
+      "kind": "logged-in"
     },
     {
       "from": "S-2026-10-18-10",
