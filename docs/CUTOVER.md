@@ -163,6 +163,40 @@ hash, so the duplicate is visible in the path:
   first attempt at this, made before the RLS fix, left exactly such an orphan
   (`ads/e7de5efa…`), which is how the leak was noticed.
 
+### Article covers (`M2.2`), running 2026-12-07
+
+`scripts/migrate-media.ts` moves every cover still pointing at
+`www.lawyard.org/wp-content`. It is not a one-shot script; it is the operation:
+
+- **Selection is the state.** Rows are chosen by `featured_image like
+  'https://www.lawyard.org%'`, so a finished row drops out of the next run's
+  selection by definition. `data/media-migration/state.json` records what was
+  done and why anything failed; both are safe to delete, because the database is
+  the real ledger.
+- **Grouped by source URL.** 9,755 rows share 4,538 distinct images. Each URL is
+  downloaded once; the derivatives are encoded once and re-keyed per slug, so a
+  duplicate costs a HEAD and a row update, not another encode or download.
+- **Idempotent writes.** Every derivative is HEADed before it is PUT, so a
+  restart writes nothing twice. The row update is conditional on the row still
+  holding the URL that was read — a manual edit during the run wins.
+- **Throttled for Bluehost, overlapped for us.** Request *starts* are capped at
+  5/s, but three downloads are in flight at once: a cover takes ~2.4s to arrive,
+  so a strictly sequential loop runs at 0.4 URLs/s and the whole job at ~3 hours.
+- **Failures are itemised, never swallowed**: HTTP status, non-image bytes,
+  decode errors, empty slug, or a row that changed under it — each with the URL
+  and the article slug, in `data/media-migration/failures.json`.
+- **Rollback:** `media_migration_backup` holds `id, slug, featured_image,
+  content` as they were before the run (11,689 rows, ~40 MB). Restore
+  `featured_image` from it by id; the WordPress originals stay live until `M4.2`.
+
+Two decisions inside it are worth remembering:
+
+- **GIF and BMP are now accepted** by the magic-byte gate (65 GIF covers, one
+  BMP). Both are raster formats that decode to pixels; the derivatives are WebP,
+  so an animation becomes its first frame. SVG stays refused.
+- **66 covers would otherwise have been permanent failures**, and "zero
+  WordPress covers" is the acceptance criterion.
+
 
 A migration script should be idempotent and report counts before/after; treat any
 remaining `www.lawyard.org` image reference as a release blocker:

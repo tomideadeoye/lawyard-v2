@@ -68,7 +68,10 @@ helpers so rendering code never hand-writes a path.
 
 1. `detect.ts` reads the magic bytes. `File.type` is a claim by the client; a
    renamed executable sent as `image/jpeg` is rejected here, and so is SVG — it
-   is a document that can carry script, not a picture.
+   is a document that can carry script, not a picture. GIF and BMP are accepted
+   because the archive contains 65 GIF covers and one BMP; both flatten to
+   pixels, and the derivatives are WebP, so an animated GIF becomes its first
+   frame.
 2. `ingest.ts` auto-orients, strips all metadata (EXIF, GPS, camera tags), and
    encodes WebP derivatives at the widths the key names. It returns a manifest —
    key, dimensions, byte size and variants — never a bare URL.

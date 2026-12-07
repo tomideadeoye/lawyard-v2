@@ -427,14 +427,14 @@ async function main(): Promise<void> {
   let bytesWritten = 0;
   let failed = 0;
 
-  for (const [source, group] of queue) {
+  const processGroup = async ([source, group]: [string, ArticleRow[]]): Promise<void> => {
     processed += 1;
 
     const pending = group.filter((row) => {
       const done = state.done[row.id];
       return !(done && done.url === source);
     });
-    if (pending.length === 0) continue;
+    if (pending.length === 0) return;
 
     const result = await download(source, gate);
     if (!result.ok) {
@@ -451,7 +451,7 @@ async function main(): Promise<void> {
         failed += 1;
       }
       saveState(state);
-      continue;
+      return;
     }
 
     state.totals.downloaded += 1;
@@ -472,7 +472,7 @@ async function main(): Promise<void> {
         failed += 1;
       }
       saveState(state);
-      continue;
+      return;
     }
 
     let encoded: Awaited<ReturnType<typeof ingestImage>>;
@@ -495,7 +495,7 @@ async function main(): Promise<void> {
         failed += 1;
       }
       saveState(state);
-      continue;
+      return;
     }
 
     const hero = encoded.manifest.variants[0];
@@ -581,7 +581,12 @@ async function main(): Promise<void> {
           `  ${(bytesWritten / 1048576).toFixed(1)}MB  ~${Math.round(remaining / 60)}min left`
       );
     }
-  }
+  };
+
+  // A download from Bluehost takes ~2.4s but the throttle only caps the rate of
+  // starts. Three groups in flight overlaps the transfer without asking the host
+  // for more requests per second.
+  await mapLimit(queue, 3, processGroup);
 
   saveState(state);
 
