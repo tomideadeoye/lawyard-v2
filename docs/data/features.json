@@ -814,6 +814,19 @@
         "app/directory/help/page.tsx"
       ],
       "note": "Client-side search over the 25 guides (no model, no network), plus a yes/no 'Did this answer it?' on each article. Settled queries and votes post once to /api/help-signal, which logs a structured line (no IP, no user id) — the stopgap until an events table exists, and the backlog that decides whether a model is worth adding."
+    },
+    {
+      "id": "F-67",
+      "name": "Opt-in retired assistant (easter egg)",
+      "status": "shipped",
+      "area": "directory",
+      "evidence": [
+        "components/directory/Assistant1997.tsx",
+        "lib/assistant-lines.ts",
+        "lib/assistant-lines.test.ts",
+        "app/directory/layout.tsx"
+      ],
+      "note": "Hidden at ?clippy=1 and killed permanently by ?clippy=0. No model, no key, no network: the line is chosen from the pathname plus two greps of the rendered page (no-result searches, profiles with no reviews, 404s). Never renders in the dashboard, checkout, inquiry or auth routes. Returning after dismissal every third visit, silently."
     }
   ],
   "launch_checklist": [

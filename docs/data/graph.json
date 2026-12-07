@@ -1566,6 +1566,12 @@
       "status": "shipped"
     },
     {
+      "id": "F-67",
+      "type": "feature",
+      "label": "Opt-in retired assistant (easter egg)",
+      "status": "shipped"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",
@@ -4373,6 +4379,11 @@
     {
       "from": "S-2026-11-22-01",
       "to": "F-65",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-22-01",
+      "to": "F-67",
       "kind": "touches"
     },
     {
