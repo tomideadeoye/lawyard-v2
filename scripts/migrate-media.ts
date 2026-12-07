@@ -255,6 +255,12 @@ async function attemptDownload(url: string, signal: AbortSignal): Promise<Downlo
   if (bytes.length > MAX_UPLOAD_BYTES) {
     return { ok: false, kind: "too-large", detail: `${bytes.length} bytes, cap is ${MAX_UPLOAD_BYTES}` };
   }
+  // A body that ends early is a truncated transfer, not a corrupt image. Without
+  // this check the truncated bytes reach sharp and surface as "premature end of
+  // JPEG image", which reads like a bad file on the source and is not retried.
+  if (declared && Number(declared) !== bytes.length) {
+    return { ok: false, kind: "truncated", detail: `expected ${declared} bytes, received ${bytes.length}` };
+  }
   return { ok: true, bytes, contentType: response.headers.get("content-type") };
 }
 
