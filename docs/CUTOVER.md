@@ -138,6 +138,31 @@ hash, so the duplicate is visible in the path:
   `lawyard.org/wp-content` URL is refused on both create and update with a
   visible banner. Creating a slot by upload generates the row id first, then
   keys the object by it, so a slot never exists without a usable creative.
+- **The ads admin had never been able to write.** `ad_slots` carried
+  `FOR ALL TO authenticated USING (auth.role() = 'service_role')`, which can
+  never be true: a JWT that reaches the policy is `authenticated`, and
+  `service_role` bypasses RLS instead of passing through it. Every create,
+  edit, pause and delete failed as an RLS violation that logged as `{}` — the
+  page just re-rendered unchanged. The three seed rows exist only because the
+  migration ran as the table owner. Fixed in
+  `20261207000002_ad_slots_admin_write.sql`, which replaces the policy with the
+  same `profiles.role = 'admin'` test every other table uses, and lets an admin
+  see paused and out-of-window creatives (the old read policy hid them from the
+  dashboard that manages them).
+- **Proven through the UI, not just compiled** (2026-12-07): with a minted
+  admin session, upload → create wrote row `7f711fd1…` with `700×300` taken
+  from the manifest and served `200 image/webp`; replace → `400×400`, new hash,
+  alt updated; a `wp-content` URL in the edit form redirected to
+  `?blocked=hotlink` with the banner and left the row unchanged; pausing the
+  slot removed it from the anonymous read while it stayed visible to the admin.
+  The test row and its objects were then deleted — the bucket is back to the
+  three live creatives.
+- **One tradeoff to know:** create-by-upload stores the objects before the row
+  is inserted, so a failed insert leaves an orphan object under a generated id.
+  Content-addressed keys make that ~1KB of dead weight, not a wrong image. The
+  first attempt at this, made before the RLS fix, left exactly such an orphan
+  (`ads/e7de5efa…`), which is how the leak was noticed.
+
 
 A migration script should be idempotent and report counts before/after; treat any
 remaining `www.lawyard.org` image reference as a release blocker:
