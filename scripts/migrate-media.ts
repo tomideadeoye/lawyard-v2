@@ -209,8 +209,22 @@ async function updateRow(
       .eq("featured_image", source)
       .select("id");
 
-    if (!error) return { ok: true, changed: (data ?? []).length > 0 };
-    detail = error.message;
+    if (!error) {
+      if ((data ?? []).length > 0) return { ok: true, changed: true };
+
+      // Zero rows updated means the row no longer held `source`. That is either
+      // another worker of this run getting there first — in which case the value
+      // is already right — or a real manual edit, which must be respected.
+      const { data: current } = await supabase
+        .from("articles")
+        .select("featured_image")
+        .eq("id", id)
+        .maybeSingle();
+      if (current?.featured_image === heroUrl) return { ok: true, changed: true };
+      if (current?.featured_image !== source) return { ok: true, changed: false };
+    } else {
+      detail = error.message;
+    }
     await sleep(500 * attempt);
   }
   return { ok: false, detail };
