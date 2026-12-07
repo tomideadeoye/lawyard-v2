@@ -1580,6 +1580,12 @@
       "status": "shipped"
     },
     {
+      "id": "F-68",
+      "type": "feature",
+      "label": "Front-page ad placements",
+      "status": "partial"
+    },
+    {
       "id": "D1",
       "type": "defect",
       "label": "Plans still seeded in USD but formatted as NGN",
@@ -4325,6 +4331,11 @@
       "kind": "touches"
     },
     {
+      "from": "S-2026-11-09-16",
+      "to": "F-68",
+      "kind": "touches"
+    },
+    {
       "from": "S-2026-11-21-17",
       "to": "F-27",
       "kind": "touches"
@@ -4342,6 +4353,11 @@
     {
       "from": "S-2026-11-21-17",
       "to": "F-56",
+      "kind": "touches"
+    },
+    {
+      "from": "S-2026-11-21-17",
+      "to": "F-68",
       "kind": "touches"
     },
     {

@@ -7,7 +7,6 @@ import { getChamberById } from '@/lib/directory/api';
 import { derivePracticeAreas, type PracticeArea } from '@/lib/directory/practice-areas';
 import { chamberPublishCheck, chamberIndexCheck } from '@/lib/directory/publishability';
 import { ListingAvatar } from '@/components/directory/ListingAvatar';
-import RequestSeat from '@/components/directory/request-seat';
 import ChamberInquiryForm from '@/components/directory/ChamberInquiryForm';
 import FirmMatters, { type MatterRow } from '@/components/directory/FirmMatters';
 import JsonLd from '@/components/directory/JsonLd';
@@ -124,24 +123,9 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
     .limit(6);
   reportQuery('firm page podcasts', firmPodcastsError, { chamberId: id });
 
-  // Join state for the viewer, so the firm page can offer "request to join"
-  // without a second round trip on the client.
-  const { data: { user } } = await supabase.auth.getUser()
-  let seatState: 'guest' | 'eligible' | 'pending' | 'member' = 'guest'
-  if (user) {
-    const { data: seat } = await supabase
-      .from('chamber_members')
-      .select('status')
-      .eq('chamber_id', id)
-      .eq('lawyer_id', user.id)
-      .in('status', ['pending', 'active'])
-      .maybeSingle()
-
-    seatState = seat?.status === 'active' ? 'member' : seat?.status === 'pending' ? 'pending' : 'eligible'
-  }
-
   // Who is looking decides what the page tells them: an owner gets the way to
   // finish the listing, everyone else gets a claim route.
+  const { data: { user } } = await supabase.auth.getUser()
   let canEdit = false
   if (user) {
     if (chamber.user_id === user.id) {
@@ -297,8 +281,8 @@ export default async function ChamberPage({ params }: { params: Promise<{ id: st
               )}
             </div>
 
-            <div className="mt-4">
-              <RequestSeat chamberId={id} state={seatState} />
+            <div className="mt-4 text-xs text-muted-foreground">
+              Team members are added by the firm from its dashboard.
             </div>
           </div>
         </div>

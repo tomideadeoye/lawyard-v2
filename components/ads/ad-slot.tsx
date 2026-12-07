@@ -20,8 +20,14 @@ interface AdSlotProps {
 const FRAME: Record<AdPlacement, string> = {
   'article-before': 'mx-auto max-w-[460px]',
   'article-after': 'mx-auto max-w-[460px]',
+  'article-bottom': 'mx-auto max-w-[728px]',
   'footer-banner': 'w-full',
   sidebar: 'w-full',
+  'home-header': 'mx-auto w-full max-w-[728px]',
+  'home-vertical-1': 'w-full',
+  'home-vertical-2': 'w-full',
+  'home-vertical-3': 'w-full',
+  'home-strip': 'mx-auto w-full max-w-[970px]',
 }
 
 export default async function AdSlot({ placement, className }: AdSlotProps) {

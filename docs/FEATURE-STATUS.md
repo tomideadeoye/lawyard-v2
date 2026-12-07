@@ -87,6 +87,7 @@
 | Calendly removal | UI is gone (column kept by decision), but dead state/type fields remain. See D6. |
 | Verified badge at profile level + Claim Badge flow | Card-level done; profile-level badge and claim flow unconfirmed. |
 | Error boundaries on all routes | No app/admin/error.tsx and no dashboard-level boundary. See D9. |
+| Front-page ad placements |  |
 
 ## 3. Scaffolded but empty 🟦
 

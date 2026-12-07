@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  AD_PLACEMENTS,
   isAdLive,
   safeDestination,
   pickAd,
@@ -82,14 +83,21 @@ describe('pickAd', () => {
 })
 
 describe('isAdPlacement', () => {
-  it('accepts the four known placements', () => {
-    for (const p of ['article-before', 'article-after', 'footer-banner', 'sidebar']) {
+  it('accepts every sellable placement', () => {
+    for (const p of AD_PLACEMENTS) {
+      expect(isAdPlacement(p)).toBe(true)
+    }
+  })
+
+  it('covers the front page slots the 5 December review asked for', () => {
+    for (const p of ['home-header', 'home-vertical-1', 'home-vertical-2', 'home-vertical-3', 'home-strip']) {
       expect(isAdPlacement(p)).toBe(true)
     }
   })
 
   it('rejects anything else', () => {
     expect(isAdPlacement('article-middle')).toBe(false)
+    expect(isAdPlacement('home-vertical-4')).toBe(false)
     expect(isAdPlacement(undefined)).toBe(false)
   })
 })

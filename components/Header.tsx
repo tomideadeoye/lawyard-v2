@@ -106,7 +106,7 @@ function CartIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
-export default function Header() {
+export default function Header({ adSlot }: { adSlot?: React.ReactNode } = {}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [mediaOpen, setMediaOpen] = useState(false)
@@ -300,6 +300,14 @@ export default function Header() {
           </div>
         </div>
       </div>
+
+      {/* Advertiser banner. Sits under the logo row rather than squeezing the
+          centred logo, which is the only centred thing in the header. */}
+      {adSlot && (
+        <div className={`w-full px-6 py-2 border-t ${scrolled ? 'border-white/10' : 'border-border/20'}`}>
+          <div className="max-w-7xl mx-auto">{adSlot}</div>
+        </div>
+      )}
 
       {/* Row 2: Main Navigation Menu or NOW READING bar */}
       <div className={`w-full py-3.5 px-6 hidden md:block border-t transition-all duration-300 ${scrolled ? 'border-white/10' : 'border-border/20'}`}>

@@ -1,0 +1,180 @@
+/* The law shelf.
+ *
+ * Replaces react-fast-marquee, which rendered nothing at all under React 19 —
+ * the shelf had been silently empty. A CSS animation keeps the drift, renders
+ * the titles on the server (so they are indexable) and needs no client JS.
+ */
+
+.shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 0;
+  overflow: hidden;
+  position: relative;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+
+.row {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: scroll-left 70s linear infinite;
+}
+
+.trackReverse {
+  composes: track;
+  animation-name: scroll-right;
+}
+
+.row:hover .track,
+.row:focus-within .track {
+  animation-play-state: paused;
+}
+
+.card {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background: #12102b;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  text-decoration: none;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: scale(1.03);
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Full shelf: the original shelf size, used anywhere with room. */
+.cardFull {
+  composes: card;
+  width: 240px;
+  height: 288px;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+}
+
+/* Compact shelf: the front page, where the space belongs to advertisers.
+   A small chip, not a shrunken book — empty dark space is still space that
+   was supposed to be sold. */
+.cardCompact {
+  composes: card;
+  width: 132px;
+  height: 84px;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  justify-content: center;
+}
+
+.mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.markRing {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.markWord {
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.25em;
+  line-height: 1;
+}
+
+.title {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.9);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.titleFull {
+  composes: title;
+  font-size: 9px;
+  padding-top: 1rem;
+  -webkit-line-clamp: 3;
+}
+
+.titleCompact {
+  composes: title;
+  font-size: 7px;
+  padding-top: 0;
+  border-top: 0;
+  -webkit-line-clamp: 3;
+}
+
+@keyframes scroll-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-right {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .trackReverse {
+    animation: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .cardFull {
+    width: 280px;
+    height: 336px;
+  }
+  .cardCompact {
+    width: 148px;
+    height: 92px;
+  }
+  .titleFull {
+    font-size: 10px;
+  }
+  .titleCompact {
+    font-size: 8px;
+  }
+}

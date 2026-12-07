@@ -4,6 +4,7 @@ import { coverSrc } from "@/lib/images"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import NewsletterBanner from "@/components/NewsletterBanner"
+import AdSlot from "@/components/ads/ad-slot"
 
 export const dynamic = "force-dynamic"
 
@@ -137,28 +138,8 @@ export default async function CategoryPage({
           </button>
         </div>
 
-        {/* Ad Banner block */}
-        <div className="w-full max-w-4xl mx-auto bg-[#7f7f7f] text-white rounded-md p-8 sm:p-12 relative overflow-hidden flex flex-col justify-center items-center text-center shadow-inner min-h-[220px] mb-16">
-          {/* Logo on top-left */}
-          <div className="absolute top-4 left-6 opacity-85">
-            <img 
-              src="/logo-white.png" 
-              alt="Lawyard Logo" 
-              className="h-5 w-auto object-contain"
-            />
-          </div>
-
-          <h4 className="text-2xl sm:text-4xl font-serif font-bold tracking-wide mb-6">
-            Place your Ad here!
-          </h4>
-          
-          <Link
-            href="/contact"
-            className="bg-white hover:bg-white/90 text-zinc-900 font-extrabold text-xs uppercase tracking-widest px-8 py-3 rounded-full shadow-md transition-all no-underline"
-          >
-            Contact Us!
-          </Link>
-        </div>
+        {/* Sold placement, not a grey placeholder. An empty slot collapses. */}
+        <AdSlot placement="footer-banner" className="mb-16" />
 
         {/* NEXT SECTION AFTER ADS: more from this category (real rows only) */}
         {finalArticles.length > 1 && (

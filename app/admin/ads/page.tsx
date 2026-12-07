@@ -7,10 +7,16 @@ import { AdCreativeUpload } from '@/components/admin/ad-creative-upload'
 export const dynamic = 'force-dynamic'
 
 const PLACEMENT_LABELS: Record<string, string> = {
-  'article-before': 'Article — above the body',
-  'article-after': 'Article — below the body',
+  'article-before': 'Article — above the body (460 wide)',
+  'article-after': 'Article — below the body (460 wide)',
+  'article-bottom': 'Article — under the comments (728 wide)',
+  sidebar: 'Article — sidebar (300 wide)',
+  'home-header': 'Site header — banner under the logo row (728×90)',
+  'home-vertical-1': 'Homepage — shelf slot 1, left (300×250)',
+  'home-vertical-2': 'Homepage — shelf slot 2, middle (300×250)',
+  'home-vertical-3': 'Homepage — shelf slot 3, right (300×250)',
+  'home-strip': 'Homepage — strip between sections (970×90)',
   'footer-banner': 'Full-width strip under the article',
-  sidebar: 'Sidebar',
 }
 
 function isoDaysAgo(days: number) {

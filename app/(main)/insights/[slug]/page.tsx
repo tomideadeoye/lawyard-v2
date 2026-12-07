@@ -7,6 +7,7 @@ import LegislationCarousel from '@/components/LegislationCarousel'
 import ShareBar from '@/components/ShareBar'
 import ArticleComments from '@/components/ArticleComments'
 import SidebarLegislations from '@/components/SidebarLegislations'
+import AdSlot from '@/components/ads/ad-slot'
 
 export async function generateMetadata({
   params,
@@ -163,6 +164,10 @@ export default async function ArticlePage({
               </div>
             )}
 
+            {/* Paid placement above the body. A booked creative only — an
+                empty slot must not push the article down. */}
+            <AdSlot placement="article-before" className="pt-2" />
+
             {/* Main Rich Text Content */}
             <div 
               className="prose prose-lg dark:prose-invert max-w-none font-serif leading-relaxed text-foreground/90 py-6 border-b border-border/10"
@@ -211,6 +216,10 @@ export default async function ArticlePage({
 
             {/* Article Comments */}
             <ArticleComments articleSlug={articleData.slug} />
+
+            {/* Bottom strip: after the discussion, where Tobi wanted it, and
+                deliberately the last thing on the page rather than an interruption. */}
+            <AdSlot placement="article-bottom" className="mt-10" />
 
           </article>
 

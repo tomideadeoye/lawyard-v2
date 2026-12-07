@@ -4,6 +4,7 @@ import { categoryCandidates, getPublishedArticles } from "@/lib/api/articles"
 import { coverSrc, videoThumb, youtubeId } from "@/lib/images"
 import NewsletterBanner from "@/components/NewsletterBanner"
 import LegislationsCarousel from "@/components/LegislationsCarousel"
+import AdSlot from "@/components/ads/ad-slot"
 
 export const dynamic = "force-dynamic"
 
@@ -291,28 +292,6 @@ export default async function HomePage() {
           </button>
         </div>
 
-        {/* First Ad Banner block */}
-        <div className="w-full max-w-4xl mx-auto bg-[#7f7f7f] text-white rounded-md p-8 sm:p-12 relative overflow-hidden flex flex-col justify-center items-center text-center shadow-inner min-h-[220px] mb-16">
-          <div className="absolute top-4 left-6 opacity-85">
-            <img 
-              src="/logo-white.png" 
-              alt="Lawyard Logo" 
-              className="h-5 w-auto object-contain"
-            />
-          </div>
-
-          <h4 className="text-2xl sm:text-4xl font-serif font-bold tracking-wide mb-6">
-            Place your Ad here!
-          </h4>
-          
-          <Link
-            href="/contact"
-            className="bg-white hover:bg-white/90 text-zinc-900 font-extrabold text-xs uppercase tracking-widest px-8 py-3 rounded-full shadow-md transition-all no-underline"
-          >
-            Contact Us!
-          </Link>
-        </div>
-
         {/* SECTION 5: Regulatory Updates — only when there are rows */}
 
         {regulatoryFeatured && (
@@ -505,27 +484,10 @@ export default async function HomePage() {
           )}
         </div>
 
-        {/* Second Ad Banner block */}
-        <div className="w-full max-w-4xl mx-auto bg-[#7f7f7f] text-white rounded-md p-8 sm:p-12 relative overflow-hidden flex flex-col justify-center items-center text-center shadow-inner min-h-[220px] mb-16">
-          <div className="absolute top-4 left-6 opacity-85">
-            <img 
-              src="/logo-white.png" 
-              alt="Lawyard Logo" 
-              className="h-5 w-auto object-contain"
-            />
-          </div>
-
-          <h4 className="text-2xl sm:text-4xl font-serif font-bold tracking-wide mb-6">
-            Place your Ad here!
-          </h4>
-          
-          <Link
-            href="/contact"
-            className="bg-white hover:bg-white/90 text-zinc-900 font-extrabold text-xs uppercase tracking-widest px-8 py-3 rounded-full shadow-md transition-all no-underline"
-          >
-            Contact Us!
-          </Link>
-        </div>
+        {/* Strip between the TV shelf and the trending section. A booked
+            creative sells the space; when none is booked the slot renders
+            nothing rather than a grey rectangle pretending to be an ad. */}
+        <AdSlot placement="home-strip" className="mb-16" />
 
         {/* SECTION 7: TRENDING NEWS (Brackets header & 3-column cards grid) */}
         <div className="flex items-center justify-center gap-6 mt-16 mb-6 w-full pt-8 border-t border-border/20">
@@ -592,9 +554,17 @@ export default async function HomePage() {
           <div className="h-px bg-border flex-1 hidden sm:block" />
         </div>
 
+        {/* Three sellable slots in the space the law shelf used to occupy.
+            Empty slots collapse, so the row only appears when there is copy. */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <AdSlot placement="home-vertical-1" />
+          <AdSlot placement="home-vertical-2" />
+          <AdSlot placement="home-vertical-3" />
+        </div>
+
         {/* Legislations Carousel with Fading Transition */}
         <div className="mb-20">
-          <LegislationsCarousel />
+          <LegislationsCarousel compact />
         </div>
 
         {/* SECTION 9: Newsletter subscription banner */}

@@ -9,11 +9,29 @@ import { createClient } from '@/lib/supabase/server'
  * shift when the image finally arrives.
  */
 
+/**
+ * Every place an advertiser can buy. The name is the contract: the admin screen,
+ * the render sites and the price list all read this list, so a slot cannot exist
+ * in the sales sheet and nowhere on the page.
+ *
+ * The homepage slots are the ones Tobi specified on 5 December — one banner in
+ * the header row, three across above the legislations shelf, one strip between
+ * sections, and one under a post — so each can carry its own price.
+ */
 export const AD_PLACEMENTS = [
+  // Article pages
   'article-before',
   'article-after',
-  'footer-banner',
+  'article-bottom',
   'sidebar',
+  // Front page
+  'home-header',
+  'home-vertical-1',
+  'home-vertical-2',
+  'home-vertical-3',
+  'home-strip',
+  // Site-wide
+  'footer-banner',
 ] as const
 
 export type AdPlacement = (typeof AD_PLACEMENTS)[number]
