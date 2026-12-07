@@ -1,6 +1,6 @@
 import crypto from 'crypto'
 import { createServiceRoleClient } from '@/lib/supabase/server'
-import { FIRM_PLAN_INCLUDED_LAWYERS, clampSeats } from '@/lib/directory/seats'
+import { grantPlan } from '@/lib/directory/entitlement-grant'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(request: NextRequest) {
@@ -38,9 +38,6 @@ export async function POST(request: NextRequest) {
     }).eq('reference', reference)
 
     const meta = tx.metadata as Record<string, unknown> | null
-    const isChamber = meta?.type === 'chamber_subscription'
-    const days = 365
-    const expiresAt = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString()
 
     // C05: extra-post purchase → grant a post credit (idempotent by reference).
     if (meta?.type === 'extra_post') {
@@ -89,53 +86,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ status: 'ok' })
     }
 
-    const tierMap: Record<string, string> = {
-      Basic: 'basic',
-      Premium: 'premium',
-      'Premium (Package)': 'premium_package',
-      'Premium (Single)': 'premium_single',
-      Enterprise: 'enterprise',
-    }
-    const tier = tierMap[tx.plan_name] || 'free'
-
-    if (isChamber) {
-      const chamberId = meta?.chamber_id as string | null
-      if (chamberId) {
-        // The firm plan covers up to 15 lawyer profiles (PD-005). Grant at least
-        // that, and never fewer than the firm already lists - a payment that
-        // shrinks a firm's team is worse than no payment.
-        const { data: chamber } = await sbAdmin
-          .from('chambers')
-          .select('seat_limit')
-          .eq('id', chamberId)
-          .maybeSingle()
-        const granted = Math.max(
-          FIRM_PLAN_INCLUDED_LAWYERS,
-          Number(chamber?.seat_limit ?? 0),
-          clampSeats(Number(meta?.seats ?? 1))
-        )
-
-        await sbAdmin.from('chambers').update({
-          subscription_tier: tier,
-          subscription_status: 'active',
-          subscription_expires_at: expiresAt,
-          seat_limit: granted,
-          is_featured: true,
-        }).eq('id', chamberId)
-      }
-    } else {
-      await sbAdmin.from('profiles').update({
-        subscription_tier: tier,
-        subscription_status: 'active',
-        subscription_expires_at: expiresAt,
-        updated_at: new Date().toISOString(),
-      }).eq('id', tx.user_id)
-
-      await sbAdmin.from('lawyers').update({
-        listing_type: 'featured',
-        is_featured: true,
-      }).eq('id', tx.user_id)
-    }
+    // One grant path for every rail: the tier a plan buys, the featured rule,
+    // the firm's seat entitlement and the renewal extension all live in
+    // grantPlan. Copies drifted before — a paid firm was written as `free` here
+    // and `enterprise` there.
+    await grantPlan(sbAdmin, {
+      userId: tx.user_id,
+      planName: tx.plan_name,
+      planRole: tx.plan_role,
+      chamberId: (meta?.chamber_id as string) ?? null,
+      days: 365,
+      seats: Number(meta?.seats ?? 1),
+    })
   }
 
   return NextResponse.json({ status: 'ok' })

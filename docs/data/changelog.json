@@ -1447,6 +1447,21 @@
         "supabase/migrations/20261207000001_usd_ngn_rate.sql"
       ],
       "defects": []
+    },
+    {
+      "id": "CH-118",
+      "date": "2026-12-07",
+      "type": "added",
+      "title": "A dollar card rail, and one grant path behind it",
+      "detail": "Flutterwave is wired as the dollar side of the firm plan: initialise with our own reference, verify by reference, and a v3 webhook that compares `verif-hash` in constant time before it parses anything. It fails closed — no keys means the button is hidden and the endpoint answers 503. Only after re-verifying that the paid amount and currency match our transaction row does it grant. The grant itself now lives in one function used by both rails, because copies had drifted: a paid firm was written as `free` by one webhook and `enterprise` by the other, and any purchase set featured placement, which is a Premium entitlement.",
+      "evidence": [
+        "lib/api/flutterwave.ts",
+        "app/api/webhooks/flutterwave/route.ts",
+        "lib/directory/entitlement-grant.ts",
+        "app/directory/actions/payments.ts",
+        "components/directory/international-pay-button.tsx"
+      ],
+      "defects": []
     }
   ]
 }

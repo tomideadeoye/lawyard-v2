@@ -396,3 +396,11 @@ should point at whichever host currently serves the news site.
 - **Firm plan — ₦1,000,000 a year, per firm.** The fee covers up to 15 lawyer profiles and is never multiplied by the number of lawyers (PD-005). `seat_limit` is the entitlement, not the price; a payment must never leave a firm with fewer seats than it already uses.
 - **No booking fee.** Service requests are created as `requested` with no transaction. A legacy `pending_payment` row still resolves through the old verify path.
 - **Practice areas.** `lawyer_specialties` stores `years_experience` and `overview` for up to three areas per lawyer; search ranks by years in the matched area, and unstated years rank below stated ones.
+
+## Flutterwave (dollar cards)
+
+- **Why it exists:** Paystack rejects USD on this account, and the firm plan is priced in naira with a dollar equivalent for firms abroad (PD-034).
+- **Keys:** `FLUTTERWAVE_PUBLIC_KEY`, `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH`. All three are required; with any missing the pricing page hides the card option and `/api/webhooks/flutterwave` answers 503. Never ship with only some of them set — a missing hash would mean an unverified webhook.
+- **Webhook:** register `https://directory.lawyard.org/api/webhooks/flutterwave`. v3 sends the secret hash in `verif-hash`; the route compares it in constant time before parsing, then re-verifies the transaction by our reference and refuses if the amount or currency differs from our row. Duplicate deliveries return 200 without granting twice.
+- **Currency:** collections are initialised in USD. Flutterwave settles per the account's own arrangement — confirm whether settlement is USD or converted to naira before quoting a dollar figure to a firm.
+- **Granting:** `lib/directory/entitlement-grant.ts` is the single place a completed payment becomes a tier. Both rails call it; do not add another copy.

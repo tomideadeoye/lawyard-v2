@@ -9,6 +9,8 @@ import { CURRENCY, formatNGN, parseAmount } from "@/lib/currency";
 import { TERMS } from "@/lib/constants";
 import { PaystackButton } from "@/components/directory/paystack-button";
 import { SeatCheckout } from "@/components/directory/seat-checkout";
+import { InternationalPayButton } from "@/components/directory/international-pay-button";
+import { isFlutterwaveConfigured } from "@/lib/api/flutterwave";
 import { getUsdNgnRate, nairaFromUsd, usdFromNaira } from "@/lib/pricing/fx";
 import { PaymentMessage } from "./payment-message";
 import { PlanFeatures } from "./plan-features";
@@ -166,7 +168,7 @@ function Price({ price, usd, pending, period, name, role, equivalent }: { price:
 // plan stays visible, but it cannot be bought. Real prices flip it back on.
 const PRICE_PLACEHOLDER_FLOOR = 1000
 
-function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate }: { tier: any; role: string; collapseFrom?: 'sm' | 'lg'; firm?: FirmSeats | null; memberFirm?: { name: string; chamberId: string } | null; fxRate: number | null }) {
+function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate, cardRail }: { tier: any; role: string; collapseFrom?: 'sm' | 'lg'; firm?: FirmSeats | null; memberFirm?: { name: string; chamberId: string } | null; fxRate: number | null; cardRail: boolean }) {
   const amount = parseAmount(tier.price)
   const priceUsd = typeof tier.priceUsd === 'number' && tier.priceUsd > 0 ? tier.priceUsd : null
 
@@ -214,14 +216,29 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate }: { t
     // no firm there is nothing to upgrade — sending them to Paystack would take
     // money and provision nothing.
     firm ? (
-      <SeatCheckout
-        planName={tier.name}
-        seatPrice={amount}
-        chamberId={firm.chamberId}
-        currentSeats={firm.seatLimit}
-        usedSeats={firm.seatsUsed}
-        recommended={tier.recommended}
-      />
+      <div className="space-y-3">
+        <SeatCheckout
+          planName={tier.name}
+          seatPrice={amount}
+          chamberId={firm.chamberId}
+          currentSeats={firm.seatLimit}
+          usedSeats={firm.seatsUsed}
+          recommended={tier.recommended}
+        />
+        {cardRail && usdEquivalent && (
+          <div className="space-y-2 border-t border-stone-200/80 pt-3 dark:border-white/10">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Outside Nigeria? Pay the dollar equivalent by card.
+            </p>
+            <InternationalPayButton
+              planName={tier.name}
+              chamberId={firm.chamberId}
+              amountUsd={usdEquivalent}
+              recommended={false}
+            />
+          </div>
+        )}
+      </div>
     ) : memberFirm ? (
       // A seated lawyer cannot buy the firm's plan — the firm buys seats. Sending
       // them to Paystack would take their money and upgrade nothing.
@@ -339,6 +356,7 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate }: { t
 export default async function PricingPage() {
   const pricingData = await getPlans()
   const fxRate = await getUsdNgnRate()
+  const cardRail = isFlutterwaveConfigured()
 
   // Firm plans are sold per seat against an existing firm listing, so the page
   // needs to know whether this visitor already has one.
@@ -521,6 +539,7 @@ export default async function PricingPage() {
                           firm={firm}
                           memberFirm={memberFirm}
                           fxRate={fxRate}
+                          cardRail={cardRail}
                           collapseFrom={buyableTiers.length > 2 ? 'lg' : 'sm'}
                         />
                       ))}

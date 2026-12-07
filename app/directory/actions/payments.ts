@@ -5,7 +5,13 @@ import { initializeTransaction, verifyTransaction } from '@/lib/api/paystack'
 import { revalidatePath } from 'next/cache'
 import { getPlanByName } from '@/app/directory/actions/plans'
 import { clampSeats, FIRM_PLAN_INCLUDED_LAWYERS } from '@/lib/directory/seats'
-import { getUsdNgnRate, nairaFromUsd } from '@/lib/pricing/fx'
+import { getUsdNgnRate, nairaFromUsd, usdFromNaira } from '@/lib/pricing/fx'
+import {
+  FLUTTERWAVE_CURRENCIES,
+  initializeFlutterwavePayment,
+  isFlutterwaveConfigured,
+  type FlutterwaveCurrency,
+} from '@/lib/api/flutterwave'
 import { generatePaymentReference, getSiteUrl } from '@/lib/utils/payment'
 
 export async function createPayment(formData: FormData) {
@@ -295,4 +301,116 @@ export async function verifyPayment(reference: string) {
   revalidatePath('/dashboard')
 
   return { success: isSuccess, status: verification.data.status }
+}
+
+/**
+ * The dollar equivalent of the firm plan, for a firm outside Nigeria.
+ *
+ * Paystack cannot take dollars on this account, so this is the only way to bill
+ * a firm in its own currency. It is deliberately limited to the firm plan: the
+ * lawyer tiers are charged in naira, and one rail taking money is enough to get
+ * wrong without two.
+ */
+export async function createInternationalPayment(formData: FormData) {
+  if (!isFlutterwaveConfigured()) {
+    return { error: 'Card payment in dollars is not set up yet.' }
+  }
+
+  const supabase = await createClient()
+  const { data: { user }, error: authError } = await supabase.auth.getUser()
+  if (authError || !user) return { error: 'Sign in first, then pay for the firm.' }
+
+  const planName = formData.get('plan_name') as string
+  const chamberId = formData.get('chamber_id') as string | null
+  const requested = String(formData.get('currency') ?? 'USD').toUpperCase()
+
+  if (!planName || !chamberId) {
+    return { error: 'Choose a firm listing first.' }
+  }
+  if (!FLUTTERWAVE_CURRENCIES.includes(requested as FlutterwaveCurrency)) {
+    return { error: 'That currency is not supported.' }
+  }
+
+  const dbPlan = await getPlanByName(planName, 'chamber')
+  if (!dbPlan || dbPlan.price <= 0) {
+    return { error: 'This plan has no price yet. Pricing is under review.' }
+  }
+
+  const rate = await getUsdNgnRate()
+  if (!rate) {
+    return { error: 'The naira rate is not set yet, so the dollar equivalent cannot be quoted.' }
+  }
+
+  const { data: chamber } = await supabase
+    .from('chambers')
+    .select('id, user_id')
+    .eq('id', chamberId)
+    .maybeSingle()
+
+  let manages = chamber?.user_id === user.id
+  if (!manages) {
+    const { data: adminRow } = await supabase
+      .from('chamber_admins')
+      .select('role')
+      .eq('chamber_id', chamberId)
+      .eq('user_id', user.id)
+      .maybeSingle()
+    manages = Boolean(adminRow)
+  }
+  if (!manages) return { error: 'You do not manage this firm' }
+
+  const amount = usdFromNaira(dbPlan.price, rate)
+  const reference = generatePaymentReference('LWY')
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', user.id)
+    .single()
+
+  const init = await initializeFlutterwavePayment({
+    txRef: reference,
+    amount,
+    currency: requested as FlutterwaveCurrency,
+    email: user.email!,
+    name: profile?.full_name ?? undefined,
+    redirectUrl: `${getSiteUrl()}/pricing?payment=completed&provider=flutterwave`,
+    title: `${planName} firm plan - Lawyard`,
+    meta: {
+      type: 'chamber_subscription',
+      user_id: user.id,
+      plan_name: planName,
+      plan_role: 'chamber',
+      chamber_id: chamberId,
+      seats: FIRM_PLAN_INCLUDED_LAWYERS,
+    },
+  })
+
+  if (!init.status || !init.data?.link) {
+    return { error: init.message || 'Could not start the card payment.' }
+  }
+
+  // The row is written after the link exists: a transaction with no way to pay
+  // is noise in the ledger, and the webhook looks the row up by this reference.
+  const { error: dbError } = await createServiceRoleClient()
+    .from('transactions')
+    .insert({
+      user_id: user.id,
+      reference,
+      amount,
+      currency: requested,
+      plan_name: planName,
+      plan_role: 'chamber',
+      status: 'pending',
+      metadata: {
+        type: 'chamber_subscription',
+        chamber_id: chamberId,
+        seats: FIRM_PLAN_INCLUDED_LAWYERS,
+        provider: 'flutterwave',
+      },
+    })
+
+  if (dbError) return { error: 'Failed to record transaction' }
+
+  return { authorization_url: init.data.link, reference }
 }

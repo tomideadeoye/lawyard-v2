@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import crypto from 'crypto'
 import { createServiceRoleClient } from '@/lib/supabase/server'
+import { planGrantsFeatured } from '@/lib/directory/entitlement-grant'
 import { verifyTransaction } from '@/lib/api/paystack'
 import { sendPaymentConfirmation, sendShopOrderConfirmation } from '@/lib/api/email'
 
@@ -197,10 +198,14 @@ async function handleSubscription(
     updated_at: new Date().toISOString(),
   }).eq('id', userId)
 
-  await sbAdmin.from('lawyers').update({
-    listing_type: 'featured',
-    is_featured: true,
-  }).eq('id', userId)
+  // Featured placement is a Premium entitlement, not a side effect of paying:
+  // a Basic buyer used to receive it.
+  if (planGrantsFeatured(tier)) {
+    await sbAdmin.from('lawyers').update({
+      listing_type: 'featured',
+      is_featured: true,
+    }).eq('id', userId)
+  }
 
   return Response.json({ status: 'success' })
 }

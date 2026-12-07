@@ -1170,6 +1170,14 @@
       "status": "added"
     },
     {
+      "id": "CH-118",
+      "type": "change",
+      "label": "A dollar card rail, and one grant path behind it",
+      "date": "2026-12-07",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -3653,6 +3661,11 @@
     },
     {
       "from": "CH-117",
+      "to": "S-2026-12-07-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-118",
       "to": "S-2026-12-07-01",
       "kind": "logged-in"
     },

@@ -16,10 +16,12 @@ export const TIER_LABELS: Record<string, string> = {
 /** Ladder rank — used for upgrade/downgrade decisions. */
 export const TIER_RANK: Record<string, number> = {
   free: 0,
-  silver: 1,
-  premium_single: 2,
-  premium_package: 3,
-  enterprise: 4,
+  basic: 1,
+  silver: 2,
+  premium_single: 3,
+  premium: 4,
+  premium_package: 5,
+  enterprise: 6,
 }
 
 /** Any tier other than 'free' is a paid tier. */
