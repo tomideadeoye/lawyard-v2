@@ -64,6 +64,8 @@ interface DoneRecord {
   key: string;
   sha1: string;
   bytes: number;
+  /** True when the source needed a lenient decode (truncated JPEG). */
+  lenient?: boolean;
   at: string;
 }
 
@@ -496,26 +498,39 @@ async function main(): Promise<void> {
     }
 
     let encoded: Awaited<ReturnType<typeof ingestImage>>;
+    let lenient = false;
+    const alt = (seed.title || slugify(seed.slug)).slice(0, 300);
+    const target = { kind: "article-cover" as const, slug: slugify(seed.slug) };
+
     try {
-      encoded = await ingestImage({
-        bytes: result.bytes,
-        alt: (seed.title || slugify(seed.slug)).slice(0, 300),
-        target: { kind: "article-cover", slug: slugify(seed.slug) },
-      });
-    } catch (error) {
-      for (const row of pending) {
-        state.failed[row.id] = {
-          id: row.id,
-          slug: row.slug,
-          url: source,
-          kind: "ingest",
-          detail: error instanceof Error ? error.message : String(error),
-          at: new Date().toISOString(),
-        };
-        failed += 1;
+      encoded = await ingestImage({ bytes: result.bytes, alt, target });
+    } catch (strictError) {
+      // 22 covers on the old host end before their end-of-image marker. They
+      // render in a browser today; a decoder that refuses them would make the
+      // migration the moment they vanish. Decode leniently, and say so.
+      try {
+        encoded = await ingestImage({ bytes: result.bytes, alt, target, failOn: "none" });
+        lenient = true;
+        console.error(
+          `      lenient decode  ${source.split("/").pop()}  (${
+            strictError instanceof Error ? strictError.message : String(strictError)
+          })`
+        );
+      } catch (error) {
+        for (const row of pending) {
+          state.failed[row.id] = {
+            id: row.id,
+            slug: row.slug,
+            url: source,
+            kind: "ingest",
+            detail: error instanceof Error ? error.message : String(error),
+            at: new Date().toISOString(),
+          };
+          failed += 1;
+        }
+        saveState(state);
+        return;
       }
-      saveState(state);
-      return;
     }
 
     const hero = encoded.manifest.variants[0];
@@ -574,6 +589,7 @@ async function main(): Promise<void> {
           key: heroUrl.replace("https://media.lawyard.org/", ""),
           sha1: encoded.manifest.sha1,
           bytes: hero.bytes,
+          lenient,
           at: new Date().toISOString(),
         };
         delete state.failed[row.id];

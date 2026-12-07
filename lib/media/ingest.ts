@@ -46,6 +46,14 @@ export interface IngestRequest {
   declaredType?: string | null;
   alt: string;
   target: IngestTarget;
+  /**
+   * How strict the decoder is. `error` (the default) refuses a source libvips
+   * considers damaged; `none` accepts it, which is what a browser does. The
+   * migration needs the lenient setting for 22 covers whose JPEGs on the old
+   * host end before their end-of-image marker — they render today, and moving
+   * them must not be the moment they disappear.
+   */
+  failOn?: "error" | "none";
 }
 
 export interface MediaVariant {
@@ -111,8 +119,12 @@ function requireAlt(alt: unknown): string {
  * and then discards it; sharp drops all other metadata unless `withMetadata()`
  * is called, so the output carries no camera, GPS or software tags.
  */
-async function encode(source: Buffer, width: number): Promise<{ body: Buffer; width: number; height: number }> {
-  const { data, info } = await sharp(source, { failOn: "error" })
+async function encode(
+  source: Buffer,
+  width: number,
+  failOn: "error" | "none"
+): Promise<{ body: Buffer; width: number; height: number }> {
+  const { data, info } = await sharp(source, { failOn })
     .rotate()
     .resize({ width, withoutEnlargement: true })
     .webp(WEBP)
@@ -122,6 +134,7 @@ async function encode(source: Buffer, width: number): Promise<{ body: Buffer; wi
 
 export async function ingestImage(request: IngestRequest): Promise<IngestResult> {
   const { bytes } = request;
+  const failOn = request.failOn ?? "error";
 
   if (!bytes || bytes.length === 0) throw new IngestError("empty", "No file provided");
   if (bytes.length > MAX_UPLOAD_BYTES) {
@@ -149,7 +162,7 @@ export async function ingestImage(request: IngestRequest): Promise<IngestResult>
 
   let sourceMeta: { width?: number; height?: number };
   try {
-    sourceMeta = await sharp(bytes, { failOn: "error" }).metadata();
+    sourceMeta = await sharp(bytes, { failOn }).metadata();
   } catch {
     throw new IngestError("unreadable", "The image could not be decoded");
   }
@@ -175,28 +188,28 @@ export async function ingestImage(request: IngestRequest): Promise<IngestResult>
   switch (request.target.kind) {
     case "article-cover": {
       for (const variant of Object.keys(COVER_VARIANTS) as CoverVariant[]) {
-        const encoded = await encode(bytes, COVER_VARIANTS[variant]);
+        const encoded = await encode(bytes, COVER_VARIANTS[variant], failOn);
         push(variant, articleCoverKey(request.target.slug, variant), encoded);
       }
       break;
     }
     case "article-inline": {
-      const encoded = await encode(bytes, SINGLE_WIDTH["article-inline"]);
+      const encoded = await encode(bytes, SINGLE_WIDTH["article-inline"], failOn);
       push("inline", articleInlineKey(request.target.slug, sha1), encoded);
       break;
     }
     case "ad-creative": {
-      const encoded = await encode(bytes, SINGLE_WIDTH["ad-creative"]);
+      const encoded = await encode(bytes, SINGLE_WIDTH["ad-creative"], failOn);
       push("creative", adCreativeKey(request.target.adId, sha1), encoded);
       break;
     }
     case "profile-avatar": {
-      const encoded = await encode(bytes, SINGLE_WIDTH["profile-avatar"]);
+      const encoded = await encode(bytes, SINGLE_WIDTH["profile-avatar"], failOn);
       push("avatar", profileAvatarKey(request.target.userId), encoded);
       break;
     }
     case "firm-gallery": {
-      const encoded = await encode(bytes, SINGLE_WIDTH["firm-gallery"]);
+      const encoded = await encode(bytes, SINGLE_WIDTH["firm-gallery"], failOn);
       push("gallery", firmGalleryKey(request.target.firmId, sha1), encoded);
       break;
     }

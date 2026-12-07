@@ -150,8 +150,29 @@ describe("ingestImage", () => {
     expect(manifest.variants[0].key).toBe(`ads/${AD_ID}/creative-${manifest.sha1}.webp`);
   });
 
-  it("flattens a GIF to its first frame as WebP", async () => {
-    const gif = await sharp({ create: { width: 900, height: 300, channels: 3, background: { r: 200, g: 40, b: 90 } } })
+  it("refuses a truncated JPEG by default, accepts it when told to", async () => {
+    const full = await sharp({ create: { width: 400, height: 300, channels: 3, background: { r: 90, g: 20, b: 20 } } })
+      .jpeg()
+      .toBuffer();
+    // Drop the end-of-image marker and a little more: exactly the defect in 22
+    // covers on the old host, which browsers render anyway.
+    const truncated = full.subarray(0, full.length - 8);
+
+    await expect(
+      ingestImage({ bytes: truncated, declaredType: "image/jpeg", alt: "Truncated", target })
+    ).rejects.toBeTruthy();
+
+    const lenient = await ingestImage({
+      bytes: truncated,
+      declaredType: "image/jpeg",
+      alt: "Truncated",
+      target,
+      failOn: "none",
+    });
+    expect(lenient.objects).toHaveLength(3);
+  });
+
+  it("flattens a GIF to its first frame as WebP", async () => {    const gif = await sharp({ create: { width: 900, height: 300, channels: 3, background: { r: 200, g: 40, b: 90 } } })
       .gif()
       .toBuffer();
     const { manifest, objects } = await ingestImage({
