@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="90" viewBox="0 0 970 90" role="img" aria-label="Advertise on Lawyard">
+  <rect width="970" height="90" fill="#12102b"/>
+  <rect x="0" y="0" width="6" height="90" fill="#a77c5c"/>
+  <text x="40" y="42" fill="#ffffff" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="700">YOUR BRAND HERE</text>
+  <text x="40" y="66" fill="#b9b7c9" font-family="Helvetica, Arial, sans-serif" font-size="12" letter-spacing="1.4">REACH LAWYERS, IN-HOUSE TEAMS AND LAW FIRMS · LAWYARD</text>
+  <g>
+    <rect x="760" y="26" width="170" height="38" rx="19" fill="#a77c5c"/>
+    <text x="845" y="50" fill="#12102b" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1" text-anchor="middle">ADVERTISE</text>
+  </g>
+  <text x="760" y="76" fill="#8d8aa3" font-family="Helvetica, Arial, sans-serif" font-size="9" letter-spacing="0.8">lawyard.org/contact</text>
+</svg>

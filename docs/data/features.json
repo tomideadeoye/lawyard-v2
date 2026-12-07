@@ -831,7 +831,7 @@
     {
       "id": "F-68",
       "name": "Front-page ad placements",
-      "status": "partial",
+      "status": "shipped",
       "area": "revenue",
       "evidence": [
         "lib/ads.ts",
@@ -839,9 +839,10 @@
         "components/Header.tsx",
         "app/(main)/page.tsx",
         "app/(main)/insights/[slug]/page.tsx",
-        "supabase/migrations/20261207000003_ad_slot_placements.sql"
+        "supabase/migrations/20261207000003_ad_slot_placements.sql",
+        "public/ads"
       ],
-      "note": "Header banner, three slots above the law shelf, a strip between sections and one under the comments, each sold separately. The shelf is now server-rendered CSS chips — react-fast-marquee rendered nothing under React 19. Blocked: ad_slots.placement still CHECKs the original four; the widening migration is written but cannot be applied here."
+      "note": "Header banner, three slots above the law shelf, a strip between sections and one under the comments, each sold separately. Constraint applied and house creatives booked. The shelf is server-rendered CSS chips — react-fast-marquee rendered nothing under React 19. Still unbuilt: category targeting and self-serve advertiser payment."
     }
   ],
   "launch_checklist": [

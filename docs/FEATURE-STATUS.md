@@ -75,6 +75,7 @@
 | Schema.org structured data | `lib/structured-data.ts` · `components/directory/JsonLd.tsx` · `app/directory/layout.tsx` · `app/directory/lawyer/[id]/page.tsx` · `app/directory/chamber/[id]/page.tsx` · `app/directory/help/[slug]/page.tsx` — Organization and WebSite with a SearchAction on the directory layout; Attorney plus BreadcrumbList and a FAQPage on lawyer profiles; LegalService for published firms; Article on help guides; ItemList on search results and the help index. Contact details appear only when the page shows them, so a Basic listing's email and phone never reach the markup, and ratings are deliberately unmarked. |
 | Help search and demand signal | `components/directory/HelpSearch.tsx` · `components/directory/HelpFeedback.tsx` · `app/api/help-signal/route.ts` · `app/directory/help/page.tsx` — Client-side search over the 25 guides (no model, no network), plus a yes/no 'Did this answer it?' on each article. Settled queries and votes post once to /api/help-signal, which logs a structured line (no IP, no user id) — the stopgap until an events table exists, and the backlog that decides whether a model is worth adding. |
 | Opt-in retired assistant (easter egg) | `components/directory/Assistant1997.tsx` · `lib/assistant-lines.ts` · `lib/assistant-lines.test.ts` · `app/directory/layout.tsx` — Hidden at ?clippy=1 and killed permanently by ?clippy=0. No model, no key, no network: the line is chosen from the pathname plus two greps of the rendered page (no-result searches, profiles with no reviews, 404s). Never renders in the dashboard, checkout, inquiry or auth routes. Returning after dismissal every third visit, silently. |
+| Front-page ad placements | `lib/ads.ts` · `components/ads/ad-slot.tsx` · `components/Header.tsx` · `app/(main)/page.tsx` · `app/(main)/insights/[slug]/page.tsx` · `supabase/migrations/20261207000003_ad_slot_placements.sql` · `public/ads` — Header banner, three slots above the law shelf, a strip between sections and one under the comments, each sold separately. Constraint applied and house creatives booked. The shelf is server-rendered CSS chips — react-fast-marquee rendered nothing under React 19. Still unbuilt: category targeting and self-serve advertiser payment. |
 
 ## 2. Partial 🟡
 
@@ -87,7 +88,6 @@
 | Calendly removal | UI is gone (column kept by decision), but dead state/type fields remain. See D6. |
 | Verified badge at profile level + Claim Badge flow | Card-level done; profile-level badge and claim flow unconfirmed. |
 | Error boundaries on all routes | No app/admin/error.tsx and no dashboard-level boundary. See D9. |
-| Front-page ad placements |  |
 
 ## 3. Scaffolded but empty 🟦
 
@@ -130,7 +130,7 @@ Agreed with Tobi on 2026-09-12. Full context: `HANDOFF.md` §6. Item-by-item wal
 
 ## 6. Known defects (9 open)
 
-Found by the 2026-12-06 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
+Found by the 2026-12-07 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
 
 | # | Defect | Severity | Impact | Evidence |
 |---|---|---|---|---|
@@ -167,6 +167,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 | D31 | Pricing CTA sent directory visitors to a 404 | medium | On the directory host, 'Contact sales' and the help/search contact links pointed at /contact, which the middleware rewrites to /directory/contact — a route that did not exist. | `app/directory/contact/page.tsx` · `app/(main)/contact/page.tsx` |
 | D32 | The firm plan charged per seat: ₦15,000,000 for a ₦1,000,000 plan | high | The pricing card showed one annual fee of ₦1,000,000 for the firm, but checkout sent the included seat count (15) and the server multiplied the plan price by it. A firm clicking 'Subscribe the firm' would have been charged ₦15,000,000. | `app/directory/actions/payments.ts` · `app/directory/api/webhooks/paystack/route.ts` · `app/api/webhooks/paystack/route.ts` · `lib/directory/seats.ts` |
 | D33 | The Clients tab on pricing was empty | medium | The page drew only tiers that had hand-written copy in the file, so the client role - which had database rows but no copy - rendered no cards at all. A visitor switching to Clients saw a blank panel. | `app/directory/pricing/page.tsx` · `app/directory/actions/plans.ts` · `supabase/migrations/20261206000008_client_plans.sql` |
+| D34 | A paid firm could be written as free because the update failed silently | high | The chambers tier check only allowed free, premium_package and enterprise, so 'premium' was rejected. The update ignored the error: the webhook answered 200, the transaction read completed, and the firm stayed on free with one seat. | `supabase/migrations/20261207000002_chamber_tier_values.sql` · `lib/directory/entitlement-grant.ts` |
 
 **Fix notes**
 
@@ -203,6 +204,7 @@ Found by the 2026-12-06 code verification. Security findings are **not** duplica
 - **D31** — Added a directory contact page that reuses the existing form and inbox, so the link resolves on the directory host and the news host.
 - **D32** — Amount is the plan price; the seat count only sets the entitlement (15 profiles, PD-005). Verification and both webhooks now agree on the firm tier and the seat grant.
 - **D33** — Plans come from the database; hand-written copy is merged in where it exists. Client plans are now Free and Premium, with the premium amount flagged pending because Tobi has not set it.
+- **D34** — The constraint now lists the tiers the product has, and every grant checks the write and throws, so a rejected update cannot look like success.
 
 ## 7. Must-do before public launch
 
