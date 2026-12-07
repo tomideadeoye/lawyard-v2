@@ -197,15 +197,17 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate }: { t
       Browse the directory
     </Link>
   ) : priceUnset ? (
+    // Never "Contact sales": the plan and its features are already on the page,
+    // so the useful action is to start the profile while the last number is set.
     <Link
-      href="/contact"
+      href={role === 'chamber' ? '/dashboard/chamber' : `/signup?plan=${encodeURIComponent(tier.name)}`}
       className={
         tier.recommended
           ? 'block w-full rounded-lg border border-transparent bg-brand py-3 text-center text-sm font-semibold text-brand-foreground transition-colors hover:bg-brand/90'
           : 'block w-full rounded-lg border border-stone-300 py-3 text-center text-sm font-semibold text-stone-700 transition-colors hover:border-brand hover:text-brand-muted dark:border-white/15 dark:text-neutral-300 dark:hover:border-brand-muted dark:hover:text-brand-muted'
       }
     >
-      Contact sales
+      {role === 'chamber' ? 'Create your firm page' : 'Start your profile'}
     </Link>
   ) : isPaid && role === 'chamber' ? (
     // A firm plan upgrades an existing firm listing and is priced per seat. With
