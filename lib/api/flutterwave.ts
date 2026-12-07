@@ -12,7 +12,9 @@ import crypto from 'crypto'
  * fail closed: an unset secret would otherwise mean an unverified webhook.
  */
 
-const FLW_API = 'https://api.flutterwave.com/v3'
+// Overridable so the rail can be exercised end to end against a stub. In
+// production the variable is unset and this is Flutterwave.
+const FLW_API = process.env.FLUTTERWAVE_API_BASE || 'https://api.flutterwave.com/v3'
 
 export const FLUTTERWAVE_CURRENCIES = ['USD', 'GBP', 'CAD', 'EUR'] as const
 export type FlutterwaveCurrency = (typeof FLUTTERWAVE_CURRENCIES)[number]

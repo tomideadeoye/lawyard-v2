@@ -14,6 +14,10 @@
 - **Both currencies convert through one stored rate**: The lawyer tiers are priced in dollars and charged in naira; the firm plan is priced in naira and a firm outside Nigeria pays the dollar equivalent. That needs one number in both directions, so the rate lives in `app_settings`, is editable from the admin settings screen, and is read on each render — a stale rate is a wrong charge. Empty means the sale is blocked, which is the honest state until Tobi picks the rate. The firm card now reads 'Per firm / year' rather than 'Per seat / year'.
 - **A dollar card rail, and one grant path behind it**: Flutterwave is wired as the dollar side of the firm plan: initialise with our own reference, verify by reference, and a v3 webhook that compares `verif-hash` in constant time before it parses anything. It fails closed — no keys means the button is hidden and the endpoint answers 503. Only after re-verifying that the paid amount and currency match our transaction row does it grant. The grant itself now lives in one function used by both rails, because copies had drifted: a paid firm was written as `free` by one webhook and `enterprise` by the other, and any purchase set featured placement, which is a Premium entitlement.
 
+### Fixed
+
+- **The dollar rail was granting nothing, and saying it had**: Exercised end to end against a stub: pay $645.16, and the firm came out on free with one seat while the webhook answered 200. The chambers tier check constraint did not allow 'premium', and the grant ignored the error. The constraint now lists the tiers the product actually has, every grant checks its write and throws, and the same run shows a completed transaction, a firm on premium with 15 seats, an unchanged expiry on a duplicate delivery, and a 400 with the transaction marked failed when the amount does not match.
+
 ## 2026-12-06
 
 ### Added

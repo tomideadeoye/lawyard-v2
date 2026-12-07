@@ -1178,6 +1178,14 @@
       "status": "added"
     },
     {
+      "id": "CH-119",
+      "type": "change",
+      "label": "The dollar rail was granting nothing, and saying it had",
+      "date": "2026-12-07",
+      "detail": "fixed",
+      "status": "fixed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1583,7 +1591,7 @@
       "id": "F-68",
       "type": "feature",
       "label": "Front-page ad placements",
-      "status": "partial"
+      "status": "shipped"
     },
     {
       "id": "D1",
@@ -1815,6 +1823,13 @@
       "label": "The Clients tab on pricing was empty",
       "status": "fixed",
       "detail": "medium"
+    },
+    {
+      "id": "D34",
+      "type": "defect",
+      "label": "A paid firm could be written as free because the update failed silently",
+      "status": "fixed",
+      "detail": "high"
     },
     {
       "id": "C01",
@@ -3674,6 +3689,16 @@
       "from": "CH-118",
       "to": "S-2026-12-07-01",
       "kind": "logged-in"
+    },
+    {
+      "from": "CH-119",
+      "to": "S-2026-12-07-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-119",
+      "to": "D34",
+      "kind": "fixes"
     },
     {
       "from": "S-2026-10-18-10",

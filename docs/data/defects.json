@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/defects.schema.json",
   "schema": 1,
-  "verified": "2026-12-06",
+  "verified": "2026-12-07",
   "note": "Known product defects found by code verification. Rendered into docs/FEATURE-STATUS.md §6. Security findings stay in docs/AUDIT-2026-10-20.md.",
   "defects": [
     {
@@ -457,6 +457,18 @@
         "app/directory/pricing/page.tsx",
         "app/directory/actions/plans.ts",
         "supabase/migrations/20261206000008_client_plans.sql"
+      ]
+    },
+    {
+      "id": "D34",
+      "title": "A paid firm could be written as free because the update failed silently",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "The chambers tier check only allowed free, premium_package and enterprise, so 'premium' was rejected. The update ignored the error: the webhook answered 200, the transaction read completed, and the firm stayed on free with one seat.",
+      "fix": "The constraint now lists the tiers the product has, and every grant checks the write and throws, so a rejected update cannot look like success.",
+      "evidence": [
+        "supabase/migrations/20261207000002_chamber_tier_values.sql",
+        "lib/directory/entitlement-grant.ts"
       ]
     }
   ]

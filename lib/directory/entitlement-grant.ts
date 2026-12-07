@@ -73,7 +73,7 @@ export async function grantPlan(
     const start = running ? new Date(current!.subscription_expires_at as string) : now
     const expiresAt = new Date(start.getTime() + input.days * 24 * 60 * 60 * 1000).toISOString()
 
-    await sbAdmin
+    const { error } = await sbAdmin
       .from('chambers')
       .update({
         subscription_tier: tier,
@@ -88,12 +88,16 @@ export async function grantPlan(
       })
       .eq('id', input.chamberId)
 
+    // A constraint that rejects the tier used to be swallowed, so a firm could
+    // pay and stay on `free` while the webhook answered 200.
+    if (error) throw new Error(`Could not apply the firm plan: ${error.message}`)
+
     return tier
   }
 
   const expiresAt = new Date(now.getTime() + input.days * 24 * 60 * 60 * 1000).toISOString()
 
-  await sbAdmin
+  const { error: profileError } = await sbAdmin
     .from('profiles')
     .update({
       subscription_tier: tier,
@@ -103,11 +107,15 @@ export async function grantPlan(
     })
     .eq('id', input.userId)
 
+  if (profileError) throw new Error(`Could not apply the plan: ${profileError.message}`)
+
   if (featured) {
-    await sbAdmin
+    const { error: featuredError } = await sbAdmin
       .from('lawyers')
       .update({ listing_type: 'featured', is_featured: true })
       .eq('id', input.userId)
+
+    if (featuredError) throw new Error(`Could not apply featured placement: ${featuredError.message}`)
   }
 
   return tier
