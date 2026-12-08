@@ -12,6 +12,7 @@ import DeleteAccountDialog from '@/components/directory/dashboard/DeleteAccountD
 import EmailChangeDialog from '@/components/directory/dashboard/EmailChangeDialog'
 import { getPreferences } from '@/app/directory/actions/preferences'
 import { getPlans } from '@/app/directory/actions/plans'
+import { getUsdNgnRate } from '@/lib/pricing/fx'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 
@@ -87,6 +88,17 @@ export default async function SettingsPage({
     }
   } catch {
     plans = {}
+  }
+
+  // The dollar-priced tiers need the stored rate to show a naira figure here,
+  // the same way /pricing does. Without it the card read "₦0".
+  let fxRate: number | null = null
+  if (activeTab === 'billing') {
+    try {
+      fxRate = await getUsdNgnRate()
+    } catch {
+      fxRate = null
+    }
   }
 
   return (
@@ -253,6 +265,7 @@ export default async function SettingsPage({
                   currentTier={profile?.subscription_tier || 'free'}
                   userRole={profile?.role || 'client'}
                   plans={plans}
+                  fxRate={fxRate}
                 />
                 <PaymentHistoryTable transactions={billingData} />
               </div>
