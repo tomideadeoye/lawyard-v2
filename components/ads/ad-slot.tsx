@@ -14,6 +14,8 @@ import { AdBeacon } from '@/components/ads/ad-beacon'
 
 interface AdSlotProps {
   placement: AdPlacement
+  /** Section slug, when the page belongs to one. Omit on the front page. */
+  category?: string | null
   className?: string
 }
 
@@ -30,8 +32,8 @@ const FRAME: Record<AdPlacement, string> = {
   'home-strip': 'mx-auto w-full max-w-[970px]',
 }
 
-export default async function AdSlot({ placement, className }: AdSlotProps) {
-  const ad = await getAd(placement)
+export default async function AdSlot({ placement, category, className }: AdSlotProps) {
+  const ad = await getAd(placement, category)
   if (!ad) return null
 
   const destination = safeDestination(ad.href)

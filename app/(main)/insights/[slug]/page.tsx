@@ -71,6 +71,10 @@ export default async function ArticlePage({
     }
   }
 
+  // A booking can target the section this article sits in. The column is a
+  // TEXT[] of display labels, so take the first one — it is the primary section.
+  const adCategory = Array.isArray(articleData.category) ? articleData.category[0] : articleData.category
+
   // 2. Navigation logic for next / prev articles
   const mockKeys = Object.keys(MOCK_ARTICLES_DATA)
   const currentIndex = mockKeys.indexOf(slug)
@@ -166,7 +170,7 @@ export default async function ArticlePage({
 
             {/* Paid placement above the body. A booked creative only — an
                 empty slot must not push the article down. */}
-            <AdSlot placement="article-before" className="pt-2" />
+            <AdSlot placement="article-before" category={adCategory} className="pt-2" />
 
             {/* Main Rich Text Content */}
             <div 
@@ -219,7 +223,7 @@ export default async function ArticlePage({
 
             {/* Bottom strip: after the discussion, where Tobi wanted it, and
                 deliberately the last thing on the page rather than an interruption. */}
-            <AdSlot placement="article-bottom" className="mt-10" />
+            <AdSlot placement="article-bottom" category={adCategory} className="mt-10" />
 
           </article>
 

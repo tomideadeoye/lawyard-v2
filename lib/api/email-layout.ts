@@ -250,6 +250,39 @@ export function shopOrderConfirmation(params: {
 ${footerNote()}`)
 }
 
+/**
+ * The receipt an advertiser gets the moment they pay. It is the only artefact
+ * they hold, so it carries everything a finance person would ask for: what was
+ * bought, the size, the amount, the reference — and the private report link,
+ * because an advertiser who cannot see delivery does not book twice.
+ */
+export function adBookingReceipt(params: {
+  name: string
+  reference: string
+  amount: number
+  placementLabel: string
+  size: string
+  reportUrl: string
+}) {
+  const fmtAmount = `₦${params.amount.toLocaleString()}`
+  return emailLayout('Ad booking received', `
+<p>Hi ${escapeHtml(params.name)},</p>
+<p style="color:#475569;font-size:13px;">Your payment of <strong>${fmtAmount}</strong> was received. The creative goes to review now; the 30-day flight starts the day it is approved.</p>
+<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:16px;">
+  <tr><td style="padding:8px 0;color:#64748B;">Placement</td><td style="padding:8px 0;text-align:right;font-weight:600;">${escapeHtml(params.placementLabel)}</td></tr>
+  <tr><td style="padding:8px 0;color:#64748B;border-top:1px solid #e2e8f0;">Creative size</td><td style="padding:8px 0;text-align:right;border-top:1px solid #e2e8f0;">${escapeHtml(params.size)}</td></tr>
+  <tr><td style="padding:8px 0;color:#64748B;border-top:1px solid #e2e8f0;">Reference</td><td style="padding:8px 0;text-align:right;border-top:1px solid #e2e8f0;font-family:monospace;">${escapeHtml(params.reference)}</td></tr>
+  <tr><td style="padding:8px 0;color:#64748B;border-top:1px solid #e2e8f0;">Paid</td><td style="padding:8px 0;text-align:right;font-weight:800;border-top:1px solid #e2e8f0;">${fmtAmount}</td></tr>
+</table>
+<div style="background:#f8fafc;border-radius:8px;padding:16px;margin-top:24px;font-size:13px;color:#475569;">
+  <p style="margin:0 0 8px;font-weight:600;">Your report</p>
+  <p style="margin:0;">Impressions and clicks for this booking are counted on our server. Bookmark your private report:<br/>
+  <a href="${escapeHtml(params.reportUrl)}" style="color:${BRAND_COLOR};font-weight:600;word-break:break-all;">${escapeHtml(params.reportUrl)}</a></p>
+  <p style="margin:12px 0 0;">Keep this link private — anyone who has it can read the numbers.</p>
+</div>
+${footerNote()}`)
+}
+
 export function adminNewSubmission(params: { brandName: string; title: string }) {
   return emailLayout('New Submission', `
 <p><strong>Brand:</strong> ${escapeHtml(params.brandName)}</p>

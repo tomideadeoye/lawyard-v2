@@ -1,7 +1,16 @@
 import type React from 'react'
 import { getAdminClient } from '@/lib/supabase/admin-auth'
-import { createAdSlot, updateAdSlot, toggleAdSlot, deleteAdSlot } from '../actions'
-import { AD_PLACEMENTS, summariseAdEvents, ctr, type Ad, type AdEventTotals } from '@/lib/ads'
+import {
+  createAdSlot,
+  updateAdSlot,
+  toggleAdSlot,
+  deleteAdSlot,
+  updateAdPlacement,
+  approveAdBooking,
+  rejectAdBooking,
+} from '../actions'
+import { AD_PLACEMENTS, AD_PLACEMENT_SPECS, getAdPlacements, summariseAdEvents, ctr, type Ad, type AdEventTotals } from '@/lib/ads'
+import { formatNGN } from '@/lib/currency'
 import { AdCreativeUpload } from '@/components/admin/ad-creative-upload'
 
 export const dynamic = 'force-dynamic'
@@ -95,8 +104,12 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
 
   const grouped = AD_PLACEMENTS.map((placement) => ({
     placement,
-    items: ads.filter((ad) => ad.placement === placement),
+    items: ads.filter((ad) => ad.placement === placement && ad.review_status !== 'pending'),
   }))
+
+  const pending = ads.filter((ad) => ad.review_status === 'pending')
+  const placements = await getAdPlacements()
+  const onSale = placements.filter((p) => p.is_sellable && p.price_ngn)
 
   return (
     <div className="p-4 md:p-8 max-w-5xl">
@@ -131,6 +144,124 @@ export default async function AdsPage({ searchParams }: { searchParams: Promise<
           )}
         </div>
       ) : null}
+
+      <section className="mb-12">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600 mb-1">Awaiting review</h2>
+        <p className="text-xs text-slate-500 mb-4">
+          Paid submissions that are not live yet. Approving starts the 30-day flight that day — a slow
+          review never eats the advertiser&apos;s days. Rejecting keeps the payment reference for the refund.
+        </p>
+
+        {pending.length === 0 ? (
+          <p className="text-sm text-slate-400 border border-dashed border-slate-200 rounded-lg p-4">
+            Nothing waiting. Self-serve bookings land here after they are paid.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {pending.map((ad) => (
+              <article key={ad.id} className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col md:flex-row gap-4">
+                <img src={ad.image_url} alt="" className="h-24 w-auto rounded border border-slate-100 object-contain bg-slate-50" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-slate-900">
+                    {ad.advertiser_name ?? 'Unknown advertiser'}{' '}
+                    <span className="font-normal text-slate-500">&lt;{ad.advertiser_email ?? 'no email'}&gt;</span>
+                  </p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {AD_PLACEMENT_SPECS[ad.placement]?.label ?? ad.placement}
+                    {ad.category ? ` · only in ${ad.category}` : ' · all pages'}
+                  </p>
+                  <p className="text-xs mt-1">
+                    {ad.paid_at ? (
+                      <span className="text-emerald-700 font-semibold">
+                        Paid {formatNGN(ad.price_paid_ngn ?? 0)} on{' '}
+                        {new Date(ad.paid_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                      </span>
+                    ) : (
+                      <span className="text-amber-700 font-semibold">No payment recorded</span>
+                    )}
+                  </p>
+                  <p className="text-[11px] font-mono text-slate-400 mt-1 break-all">
+                    {ad.payment_reference ?? '—'}
+                  </p>
+                  <a
+                    href={ad.image_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:text-slate-900"
+                  >
+                    Open full creative
+                  </a>
+                </div>
+                <div className="flex md:flex-col gap-2">
+                  <form action={approveAdBooking}>
+                    <input type="hidden" name="id" value={ad.id} />
+                    <button
+                      type="submit"
+                      disabled={!ad.paid_at}
+                      className="rounded-lg bg-slate-900 text-white text-xs font-semibold px-3 py-2 w-full disabled:opacity-40"
+                    >
+                      Approve &amp; start flight
+                    </button>
+                  </form>
+                  <form action={rejectAdBooking}>
+                    <input type="hidden" name="id" value={ad.id} />
+                    <button type="submit" className="rounded-lg border border-red-200 text-red-600 text-xs font-semibold px-3 py-2 w-full">
+                      Reject
+                    </button>
+                  </form>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mb-12">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600 mb-1">For sale</h2>
+        <p className="text-xs text-slate-500 mb-4">
+          The price the public form charges, in naira for 30 days. A placement with no price cannot be
+          switched on — the form refuses it, so &quot;free&quot; is never one blank field away.
+          {onSale.length > 0 ? ` ${onSale.length} on sale.` : ' Nothing is on sale yet.'}
+        </p>
+
+        <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100">
+          {placements.map((p) => (
+            <form key={p.placement} action={updateAdPlacement} className="grid grid-cols-1 md:grid-cols-[1fr_150px_120px_90px] gap-3 items-end p-4">
+              <div>
+                <p className="text-sm font-semibold text-slate-900">{p.label}</p>
+                <p className="text-xs text-slate-500">
+                  {p.width} × {p.height} px
+                </p>
+              </div>
+              <div>
+                <label className={label} htmlFor={`price-${p.placement}`}>
+                  Price (₦)
+                </label>
+                <input
+                  id={`price-${p.placement}`}
+                  name="price_ngn"
+                  type="number"
+                  min="1"
+                  step="1000"
+                  defaultValue={p.price_ngn ?? ''}
+                  placeholder="Not set"
+                  className={input}
+                />
+              </div>
+              <label className="flex items-center gap-2 text-xs font-semibold text-slate-600 pb-2">
+                <input type="checkbox" name="is_sellable" defaultChecked={p.is_sellable} />
+                On sale
+              </label>
+              <div className="flex gap-2">
+                <input type="hidden" name="placement" value={p.placement} />
+                <button type="submit" className="rounded-lg border border-slate-200 text-xs font-semibold px-3 py-2 w-full">
+                  Save
+                </button>
+              </div>
+            </form>
+          ))}
+        </div>
+      </section>
 
       <section className="mb-12 rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="text-sm font-bold uppercase tracking-wide text-slate-600 mb-4">New creative</h2>

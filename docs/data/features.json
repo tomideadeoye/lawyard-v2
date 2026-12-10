@@ -858,6 +858,22 @@
         "app/directory/about/page.tsx"
       ],
       "note": "Five public lines — directory hero subtitle, About intro, footer paragraph, newsletter heading and subheading — read from a `site_text` table and edit at /admin/site-text. Defaults live in code, so a missing or failed row renders the shipped sentence, never a blank. A key is wired by hand: adding one does nothing until a page reads it, and the screen says so."
+    },
+    {
+      "id": "F-70",
+      "name": "Self-serve advertising",
+      "status": "shipped",
+      "area": "revenue",
+      "evidence": [
+        "app/(main)/advertise/page.tsx",
+        "app/(main)/advertise/actions.ts",
+        "app/(main)/advertise/callback/page.tsx",
+        "app/(main)/advertise/report/[reference]/page.tsx",
+        "lib/ads.ts",
+        "app/admin/ads/page.tsx",
+        "supabase/migrations/20261210000001_ad_booking.sql"
+      ],
+      "note": "An advertiser picks a placement, uploads a creative at that slot's exact size, pays and lands in a review queue; approving starts a 30-day flight. Sizes are code; prices and the on/off switch are data, so nothing is sold until Tobi sets a number. A wrong shape is refused before payment. Bookings can target a section. The receipt carries a report link by payment reference."
     }
   ],
   "launch_checklist": [

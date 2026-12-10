@@ -1,9 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import {
   AD_PLACEMENTS,
+  AD_PLACEMENT_SPECS,
   isAdLive,
   safeDestination,
   pickAd,
+  pickAdFor,
+  checkCreativeSpec,
+  categorySlug,
   isAdPlacement,
   summariseAdEvents,
   ctr,
@@ -137,5 +141,79 @@ describe('adClickPath', () => {
     expect(adClickPath('c1f4a3d2-0000-4000-8000-000000000000')).toBe(
       '/ads/click/c1f4a3d2-0000-4000-8000-000000000000'
     )
+  })
+})
+
+describe('checkCreativeSpec', () => {
+  const header = { width: 728, height: 90 }
+
+  it('accepts the exact size', () => {
+    expect(checkCreativeSpec(728, 90, header)).toEqual({ ok: true })
+  })
+
+  it('accepts a larger file of the same shape', () => {
+    // 2× the spec, same ratio: sharper on retina, still fits the box.
+    expect(checkCreativeSpec(1456, 180, header).ok).toBe(true)
+  })
+
+  it('tolerates a rounding pixel in the export', () => {
+    expect(checkCreativeSpec(728, 91, header).ok).toBe(true)
+  })
+
+  it('rejects a different shape — it would letterbox', () => {
+    const result = checkCreativeSpec(1200, 400, header)
+    expect(result.ok).toBe(false)
+    expect(result.reason).toContain('728×90')
+  })
+
+  it('rejects an image too small to fill the slot', () => {
+    // Same ratio, but 364 wide: upscaled to 728 it goes soft.
+    const result = checkCreativeSpec(364, 45, header)
+    expect(result.ok).toBe(false)
+    expect(result.reason).toContain('upscaled')
+  })
+
+  it('rejects nonsense dimensions', () => {
+    expect(checkCreativeSpec(0, 0, header).ok).toBe(false)
+    expect(checkCreativeSpec(Number.NaN, 90, header).ok).toBe(false)
+  })
+})
+
+describe('categorySlug', () => {
+  it('makes one slug out of the three spellings in the data', () => {
+    expect(categorySlug('Regulatory Updates')).toBe('regulatory-updates')
+    expect(categorySlug('regulatory_updates')).toBe('regulatory-updates')
+    expect(categorySlug('  Regulatory  Updates ')).toBe('regulatory-updates')
+    expect(categorySlug(null)).toBe('')
+  })
+})
+
+describe('pickAdFor', () => {
+  const ads = [
+    { id: 'general', category: null, weight: 100, created_at: '2026-12-01' },
+    { id: 'news-only', category: 'news', weight: 10, created_at: '2026-12-02' },
+    { id: 'opinions-only', category: 'Opinions', weight: 5, created_at: '2026-12-03' },
+  ]
+
+  it('serves the section booking on that section, even below a heavier general ad', () => {
+    expect(pickAdFor(ads, 'news')?.id).toBe('news-only')
+  })
+
+  it('falls back to general inventory when nobody targeted the section', () => {
+    expect(pickAdFor(ads, 'judgements')?.id).toBe('general')
+  })
+
+  it('never serves another section’s booking', () => {
+    const onlyTargeted = ads.filter((ad) => ad.category)
+    expect(pickAdFor(onlyTargeted, 'judgements')).toBeNull()
+  })
+
+  it('uses only untargeted inventory when no section is given', () => {
+    expect(pickAdFor(ads, null)?.id).toBe('general')
+    expect(pickAdFor(ads, '')?.id).toBe('general')
+  })
+
+  it('has a spec for every placement, and no orphan specs', () => {
+    expect(Object.keys(AD_PLACEMENT_SPECS).sort()).toEqual([...AD_PLACEMENTS].sort())
   })
 })

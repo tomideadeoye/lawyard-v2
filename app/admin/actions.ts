@@ -540,3 +540,94 @@ export async function deleteAdSlot(formData: FormData) {
   revalidatePath('/admin/ads', 'layout');
   revalidatePath('/', 'layout');
 }
+
+/**
+ * Set what a placement sells for.
+ *
+ * A placement with no price cannot be sellable: the public form refuses it, and
+ * "free" is not a thing we want one blank field away from being offered. Clearing
+ * the price therefore switches the slot off in the same write.
+ */
+export async function updateAdPlacement(formData: FormData) {
+  const placement = String(formData.get('placement') ?? '');
+  if (!placement) return;
+  const { supabase } = await getAdminClient();
+
+  const price = optionalInt(formData.get('price_ngn'));
+  const wantsSale = formData.get('is_sellable') !== null;
+  const is_sellable = Boolean(price && price > 0 && wantsSale);
+
+  const { error } = await supabase
+    .from('ad_placements')
+    .update({ price_ngn: price && price > 0 ? price : null, is_sellable, updated_at: new Date().toISOString() })
+    .eq('placement', placement);
+
+  if (error) console.error('Failed to update ad placement:', error);
+  revalidatePath('/admin/ads', 'layout');
+  revalidatePath('/advertise');
+}
+
+const FLIGHT_DAYS = 30;
+
+/**
+ * Turn a paid submission into a live ad.
+ *
+ * Refuses an unpaid row — approval is the moment money and creative meet, and
+ * skipping the check would publish an ad nobody paid for. The flight starts now,
+ * not at payment, so a slow review is Lawyard's cost, not the advertiser's.
+ */
+export async function approveAdBooking(formData: FormData) {
+  const id = String(formData.get('id') ?? '');
+  if (!id) return;
+  const { supabase } = await getAdminClient();
+
+  const { data: booking, error: readError } = await supabase
+    .from('ad_slots')
+    .select('id, paid_at, payment_reference')
+    .eq('id', id)
+    .single();
+
+  if (readError || !booking) {
+    console.error('Failed to read ad booking:', readError);
+    return;
+  }
+  if (!booking.paid_at || !booking.payment_reference) {
+    console.error('Refusing to approve an unpaid ad booking:', id);
+    return;
+  }
+
+  const start = new Date();
+  const end = new Date(start.getTime() + FLIGHT_DAYS * 24 * 60 * 60 * 1000);
+
+  const { error } = await supabase
+    .from('ad_slots')
+    .update({
+      review_status: 'approved',
+      is_active: true,
+      starts_at: start.toISOString(),
+      ends_at: end.toISOString(),
+      weight: 50,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', id);
+
+  if (error) console.error('Failed to approve ad booking:', error);
+  revalidatePath('/admin/ads', 'layout');
+  revalidatePath('/', 'layout');
+}
+
+/** Reject keeps the row (and the payment reference) so a refund can be traced. */
+export async function rejectAdBooking(formData: FormData) {
+  const id = String(formData.get('id') ?? '');
+  if (!id) return;
+  const { supabase } = await getAdminClient();
+
+  const { error } = await supabase
+    .from('ad_slots')
+    .update({ review_status: 'rejected', is_active: false, updated_at: new Date().toISOString() })
+    .eq('id', id);
+
+  if (error) console.error('Failed to reject ad booking:', error);
+  revalidatePath('/admin/ads', 'layout');
+  revalidatePath('/', 'layout');
+}

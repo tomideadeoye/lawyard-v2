@@ -7,6 +7,7 @@ import {
   threadNotice,
   corporatePostInvoice,
   shopOrderConfirmation,
+  adBookingReceipt,
   adminNewSubmission,
 } from './email-layout'
 import { sendTransactionalEmail } from './brevo'
@@ -149,6 +150,29 @@ export async function sendAdminNewSubmission(brandName: string, title: string) {
     to: [{ email: process.env.ADMIN_EMAIL || 'contact@lawyard.org' }],
     subject: `New Corporate Post Submission — ${brandName}`,
     htmlContent: adminNewSubmission({ brandName, title }),
+  })
+}
+
+export async function sendAdBookingReceipt(params: {
+  email: string
+  name: string
+  reference: string
+  amount: number
+  placementLabel: string
+  size: string
+  reportUrl: string
+}) {
+  return sendTransactionalEmail({
+    to: [{ email: params.email }],
+    subject: `Ad booking received — ${params.reference}`,
+    htmlContent: adBookingReceipt({
+      name: params.name,
+      reference: params.reference,
+      amount: params.amount,
+      placementLabel: params.placementLabel,
+      size: params.size,
+      reportUrl: params.reportUrl,
+    }),
   })
 }
 

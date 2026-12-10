@@ -141,7 +141,7 @@ export default async function CategoryPage({
         </div>
 
         {/* Sold placement, not a grey placeholder. An empty slot collapses. */}
-        <AdSlot placement="footer-banner" className="mb-16" />
+        <AdSlot placement="footer-banner" category={slug} className="mb-16" />
 
         {/* NEXT SECTION AFTER ADS: more from this category (real rows only) */}
         {finalArticles.length > 1 && (

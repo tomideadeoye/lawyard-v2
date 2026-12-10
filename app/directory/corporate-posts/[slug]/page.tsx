@@ -132,14 +132,14 @@ export default async function CorporatePostPage({ params }: PageProps) {
               </figure>
             )}
 
-            <AdSlot placement="article-before" className="pt-2" />
+            <AdSlot placement="article-before" category="corporate-post" className="pt-2" />
 
             <div
               className="prose prose-lg dark:prose-invert max-w-none leading-relaxed py-6 border-b border-border/10 dropcap"
               dangerouslySetInnerHTML={{ __html: content }}
             />
 
-            <AdSlot placement="article-after" className="pt-2" />
+            <AdSlot placement="article-after" category="corporate-post" className="pt-2" />
 
             <p className="text-xs text-muted-foreground leading-relaxed">
               This is a paid corporate announcement published by {post.brand_name ?? 'the advertiser'}.
@@ -245,13 +245,13 @@ export default async function CorporatePostPage({ params }: PageProps) {
               </Link>
             </div>
 
-            <AdSlot placement="sidebar" />
+            <AdSlot placement="sidebar" category="corporate-post" />
 
           </aside>
 
         </div>
 
-        <AdSlot placement="footer-banner" className="mt-16" />
+        <AdSlot placement="footer-banner" category="corporate-post" className="mt-16" />
 
       </div>
     </div>
