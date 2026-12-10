@@ -11,7 +11,25 @@
  */
 
 import crypto from "node:crypto";
-import sharp from "sharp";
+/**
+ * sharp is a native module: its binary and the libvips shared object it loads
+ * are platform-specific, and importing it eagerly means every server entry that
+ * touches this file pays for that load — including pages that only re-export an
+ * upload action. A missing binary then turns a marketing page into a 500.
+ *
+ * Loading it on first use keeps that failure where it belongs: at upload time,
+ * with a message about the file, not about the platform.
+ */
+type Sharp = typeof import("sharp").default;
+let sharpInstance: Sharp | null = null;
+
+async function loadSharp(): Promise<Sharp> {
+  if (!sharpInstance) {
+    const loaded = await import("sharp");
+    sharpInstance = (loaded.default ?? loaded) as Sharp;
+  }
+  return sharpInstance;
+}
 
 import { detectFormat, describeNonImage, mimeFor, type MediaFormat } from "./detect";
 import {
@@ -124,7 +142,7 @@ async function encode(
   width: number,
   failOn: "error" | "none"
 ): Promise<{ body: Buffer; width: number; height: number }> {
-  const { data, info } = await sharp(source, { failOn })
+  const { data, info } = await (await loadSharp())(source, { failOn })
     .rotate()
     .resize({ width, withoutEnlargement: true })
     .webp(WEBP)
@@ -162,7 +180,7 @@ export async function ingestImage(request: IngestRequest): Promise<IngestResult>
 
   let sourceMeta: { width?: number; height?: number };
   try {
-    sourceMeta = await sharp(bytes, { failOn }).metadata();
+    sourceMeta = await (await loadSharp())(bytes, { failOn }).metadata();
   } catch {
     throw new IngestError("unreadable", "The image could not be decoded");
   }

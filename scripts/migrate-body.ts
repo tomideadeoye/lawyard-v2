@@ -270,71 +270,84 @@ async function main(): Promise<void> {
       continue;
     }
 
-    let next = content;
-    let imageCount = 0;
-    let documentCount = 0;
+    try {
+      let next = content;
+      let imageCount = 0;
+      let documentCount = 0;
 
-    // Images: one object per (article, image), because the key embeds the slug.
-    for (const tag of [...content.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0])) {
-      const source = imageSource(tag);
-      if (!source || !OLD_HOST.test(source)) continue;
+      // Images: one object per (article, image), because the key embeds the slug.
+      for (const tag of [...content.matchAll(/<img\b[^>]*>/gi)].map((match) => match[0])) {
+        const source = imageSource(tag);
+        if (!source || !OLD_HOST.test(source)) continue;
 
-      const body = await fetchBytes(source);
-      if (!body) continue;
+        const body = await fetchBytes(source);
+        if (!body) continue;
 
-      try {
-        const { objects, manifest } = await ingestImage({
-          bytes: body,
-          alt: attribute(tag, "alt") || "article image",
-          target: { kind: "article-inline", slug },
-          failOn: "none",
-        });
-        const report = await publishObjects(objects, store);
-        stored += report.uploaded.length;
-        next = next.split(tag).join(cleanImageTag(mediaUrl(articleInlineKey(slug, manifest.sha1)), tag));
-        imageCount += 1;
-      } catch (error) {
-        console.error(`      image failed  ${error instanceof Error ? error.message : String(error)}  ${source.split("/").pop()}`);
+        try {
+          const { objects, manifest } = await ingestImage({
+            bytes: body,
+            alt: attribute(tag, "alt") || "article image",
+            target: { kind: "article-inline", slug },
+            failOn: "none",
+          });
+          const report = await publishObjects(objects, store);
+          stored += report.uploaded.length;
+          next = next.split(tag).join(cleanImageTag(mediaUrl(articleInlineKey(slug, manifest.sha1)), tag));
+          imageCount += 1;
+        } catch (error) {
+          console.error(`      image failed  ${error instanceof Error ? error.message : String(error)}  ${source.split("/").pop()}`);
+        }
       }
-    }
 
-    // Everything else that points at the old host: attachments, videos, and any
-    // URL that survived the image rewrite (a link that wraps an image, for one).
-    for (const url of [...new Set([...next.matchAll(URL_PATTERN)].map((match) => match[0]))]) {
-      if (!OLD_HOST.test(url)) continue;
-      const mapped = await documentUrl(url);
-      if (!mapped) continue;
-      next = next.split(url).join(mapped);
-      documentCount += 1;
-    }
+      // Everything else that points at the old host: attachments, videos, and any
+      // URL that survived the image rewrite (a link that wraps an image, for one).
+      for (const url of [...new Set([...next.matchAll(URL_PATTERN)].map((match) => match[0]))]) {
+        if (!OLD_HOST.test(url)) continue;
+        const mapped = await documentUrl(url);
+        if (!mapped) continue;
+        next = next.split(url).join(mapped);
+        documentCount += 1;
+      }
 
-    if (next === content) continue;
+      if (next === content) continue;
 
-    // The optimistic guard cannot ride in the filter: a 60 KB article in the
-    // query string is rejected outright. Re-read the row instead, so a manual
-    // edit in the last few seconds is still noticed, then write by id.
-    const { data: current } = await supabase.from("articles").select("content").eq("id", row.id).maybeSingle();
-    if (!current || (current.content ?? "") !== content) {
-      state.failed[row.id] = { slug: row.slug, kind: "row-changed", detail: "content differed at update time", at: new Date().toISOString() };
+      // The optimistic guard cannot ride in the filter: a 60 KB article in the
+      // query string is rejected outright. Re-read the row instead, so a manual
+      // edit in the last few seconds is still noticed, then write by id.
+      const { data: current } = await supabase.from("articles").select("content").eq("id", row.id).maybeSingle();
+      if (!current || (current.content ?? "") !== content) {
+        state.failed[row.id] = { slug: row.slug, kind: "row-changed", detail: "content differed at update time", at: new Date().toISOString() };
+        failures += 1;
+        continue;
+      }
+
+      const { error } = await supabase.from("articles").update({ content: next }).eq("id", row.id);
+
+      if (error) {
+        state.failed[row.id] = { slug: row.slug, kind: "update", detail: error.message, at: new Date().toISOString() };
+        failures += 1;
+        continue;
+      }
+
+      state.done[row.id] = { images: imageCount, documents: documentCount, at: new Date().toISOString() };
+      delete state.failed[row.id];
+      updated += 1;
+      saveState(state);
+
+      if (updated % 10 === 0) {
+        console.log(`  ${updated}/${queue.length} articles  |  ${stored} files stored  |  ${failures} failed`);
+      }
+  
+    } catch (error) {
+      // One bad object must not end a 393-article run. Anything already
+      // published stays published — the key is content-addressed, so the
+      // retry overwrites rather than duplicates — and the row is left as it
+      // was, which means the next pass picks it up.
+      const detail = error instanceof Error ? error.message : String(error);
+      state.failed[row.id] = { slug: row.slug, kind: "exception", detail, at: new Date().toISOString() };
       failures += 1;
-      continue;
-    }
-
-    const { error } = await supabase.from("articles").update({ content: next }).eq("id", row.id);
-
-    if (error) {
-      state.failed[row.id] = { slug: row.slug, kind: "update", detail: error.message, at: new Date().toISOString() };
-      failures += 1;
-      continue;
-    }
-
-    state.done[row.id] = { images: imageCount, documents: documentCount, at: new Date().toISOString() };
-    delete state.failed[row.id];
-    updated += 1;
-    saveState(state);
-
-    if (updated % 10 === 0) {
-      console.log(`  ${updated}/${queue.length} articles  |  ${stored} files stored  |  ${failures} failed`);
+      saveState(state);
+      console.error(`      article failed  ${detail}  ${row.slug.slice(0, 50)}`);
     }
   }
 
