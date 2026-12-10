@@ -1,5 +1,6 @@
 import React from 'react'
 import { Document, Page, View, Text, StyleSheet, renderToBuffer } from '@react-pdf/renderer'
+import { getBankDetails } from '@/lib/billing/bank-details'
 
 const accent = '#a77c5c'
 const dark = '#1e293b'
@@ -132,6 +133,7 @@ function InvoicePDF({ contactName, brandName, tierName, amount, reference }: {
     month: 'long', day: 'numeric', year: 'numeric',
   })
   const fmtAmount = `₦${amount.toLocaleString()}`
+  const bank = getBankDetails()
 
   return (
     <Document>
@@ -167,15 +169,19 @@ function InvoicePDF({ contactName, brandName, tierName, amount, reference }: {
           <Text style={styles.totalValue}>{fmtAmount}</Text>
         </View>
 
-        <View style={styles.bankBox}>
-          <Text style={styles.bankTitle}>Payment Instructions</Text>
-          <Text style={styles.bankText}>Bank transfer to:</Text>
-          <Text style={styles.bankText}>Lawyard Publishing Ltd</Text>
-          <Text style={styles.bankText}>GTBank · 0123456789</Text>
-          <Text style={styles.bankNote}>
-            Use reference {reference} as payment narration.
-          </Text>
-        </View>
+        {bank ? (
+          <View style={styles.bankBox}>
+            <Text style={styles.bankTitle}>Payment Instructions</Text>
+            <Text style={styles.bankText}>Bank transfer to:</Text>
+            <Text style={styles.bankText}>{bank.company}</Text>
+            <Text style={styles.bankText}>
+              {bank.bank} · {bank.account}
+            </Text>
+            <Text style={styles.bankNote}>
+              Use reference {reference} as payment narration.
+            </Text>
+          </View>
+        ) : null}
 
         <Text style={styles.footer}>Lawyard.org — Legal news and insights</Text>
       </Page>

@@ -405,3 +405,9 @@ should point at whichever host currently serves the news site.
 - **Currency:** collections are initialised in USD. Flutterwave settles per the account's own arrangement — confirm whether settlement is USD or converted to naira before quoting a dollar figure to a firm.
 - **Granting:** `lib/directory/entitlement-grant.ts` is the single place a completed payment becomes a tier. Both rails call it; do not add another copy. Every write is checked and throws — a rejected update must never look like a grant.
 - **Tested 7 Dec 2026 against a stub** (`FLUTTERWAVE_API_BASE`): a $645.16 payment completed the transaction, put the firm on `premium` with 15 seats and a one-year term; a duplicate delivery returned 200 without moving the expiry; a payment whose amount differed was refused with 400 and the transaction marked failed. That run is what caught D34 — the chamber tier constraint rejected `premium` and the grant had been swallowing the error.
+
+## Invoice bank details
+
+- Invoices and invoice emails print transfer instructions only when these are set: `INVOICE_BANK_NAME`, `INVOICE_ACCOUNT_NUMBER`, and optionally `INVOICE_COMPANY_NAME` (the registered entity name).
+- With any missing, the invoice omits the transfer block entirely. It must never fall back to a placeholder — a wrong account number on an invoice is worse than no instruction.
+

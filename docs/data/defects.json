@@ -1,7 +1,7 @@
 {
   "$schema": "./schema/defects.schema.json",
   "schema": 1,
-  "verified": "2026-12-07",
+  "verified": "2026-12-10",
   "note": "Known product defects found by code verification. Rendered into docs/FEATURE-STATUS.md §6. Security findings stay in docs/AUDIT-2026-10-20.md.",
   "defects": [
     {
@@ -469,6 +469,19 @@
       "evidence": [
         "supabase/migrations/20261207000002_chamber_tier_values.sql",
         "lib/directory/entitlement-grant.ts"
+      ]
+    },
+    {
+      "id": "D35",
+      "title": "Invoices asked for payment into a placeholder account",
+      "severity": "high",
+      "status": "fixed",
+      "impact": "Every invoice email and PDF printed 'Lawyard Publishing Ltd, GTBank 0123456789' — a placeholder that reads as a real account. A client following it would send money nowhere, and the entity name was never confirmed.",
+      "fix": "The block renders only when INVOICE_BANK_NAME and INVOICE_ACCOUNT_NUMBER are set, and the legal entity comes from INVOICE_COMPANY_NAME. Unset means no transfer instruction, never a fabricated one.",
+      "evidence": [
+        "lib/billing/bank-details.ts",
+        "lib/api/email-layout.ts",
+        "lib/api/invoice-pdf.tsx"
       ]
     }
   ]

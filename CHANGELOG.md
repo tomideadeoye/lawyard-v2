@@ -7,6 +7,12 @@
 > and appear as nodes in `docs/data/graph.json` — nothing is retyped into a second place.
 > **Newest first.** Add an entry to the JSON; it lands under the right date by itself.
 
+## 2026-12-10
+
+### Fixed
+
+- **Invoices stopped asking for money to a fake account**: Invoice emails and PDFs carried a hard-coded 'Lawyard Publishing Ltd · GTBank · 0123456789'. The account number is a placeholder, and the company name was never confirmed against the register, yet both appeared on a document whose whole purpose is telling someone where to send money. The transfer block now renders only when the bank and account are configured, and the entity name comes from configuration too; with nothing set, an invoice simply carries no transfer instruction rather than an invented one.
+
 ## 2026-12-07
 
 ### Added

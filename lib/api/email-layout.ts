@@ -1,3 +1,5 @@
+import { getBankDetails } from '@/lib/billing/bank-details'
+
 const BRAND_COLOR = '#a77c5c'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://directory.lawyard.org'
 const LOGO_URL = 'https://www.lawyard.org/wp-content/uploads/2026/07/logo-blue.png'
@@ -188,6 +190,7 @@ export function corporatePostInvoice(params: {
     month: 'long', day: 'numeric', year: 'numeric',
   })
   const fmtAmount = `₦${params.amount.toLocaleString()}`
+  const bank = getBankDetails()
   return emailLayout('INVOICE', `
 <table style="width:100%;border-collapse:collapse;font-size:14px;">
   <tr><td style="padding:6px 0;color:#64748B;width:100px;">Issued</td><td style="padding:6px 0;font-weight:600;">${issuedDate}</td></tr>
@@ -211,8 +214,8 @@ export function corporatePostInvoice(params: {
 </div>
 <div style="background:#f8fafc;border-radius:8px;padding:16px;margin-top:24px;font-size:13px;color:#475569;">
   <p style="margin:0 0 8px;font-weight:600;">Payment Instructions</p>
-  <p style="margin:0 0 4px;">Bank transfer to:</p>
-  <p style="margin:0;font-family:monospace;font-weight:600;">Lawyard Publishing Ltd<br/>GTBank · 0123456789</p>
+  ${bank ? `<p style="margin:0 0 4px;">Bank transfer to:</p>
+  <p style="margin:0;font-family:monospace;font-weight:600;">${escapeHtml(bank.company)}<br/>${escapeHtml(bank.bank)} · ${escapeHtml(bank.account)}</p>` : `<p style="margin:0;color:#64748B;">Your invoice will be issued with payment instructions.</p>`}
   <p style="margin:12px 0 0;font-size:12px;color:#94a3b8;">Use reference <strong>${escapeHtml(params.reference)}</strong> as payment narration.</p>
 </div>
 ${footerNote()}`)
