@@ -16,6 +16,7 @@ const navItems = [
   { href: '/admin/settings', label: 'Settings' },
   { href: '/admin/coupons', label: 'Coupons' },
   { href: '/admin/ads', label: 'Ads' },
+  { href: '/admin/site-text', label: 'Site text' },
 ]
 
 export function Sidebar() {

@@ -3,7 +3,13 @@
 import * as React from "react"
 import { subscribeToNewsletter } from "@/app/actions/newsletter"
 
-export default function NewsletterBanner() {
+export default function NewsletterBanner({
+  title = "Subscribe to Lawyard Newsletter",
+  subtitle = "Receive a weekly brief on legal, regulatory and policy developments.",
+}: {
+  title?: string
+  subtitle?: string
+} = {}) {
   const [status, setStatus] = React.useState<{ success?: boolean; message?: string; error?: string }>({})
   const [loading, setLoading] = React.useState(false)
 
@@ -36,10 +42,10 @@ export default function NewsletterBanner() {
         LAWYARD WEEKLY NEWSLETTER
       </span>
       <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0f172a] dark:text-white font-sans tracking-tight mb-2">
-        Subscribe to Lawyard Newsletter
+        {title}
       </h3>
       <p className="text-muted-foreground text-sm mb-8">
-        Receive a weekly brief on legal, regulatory and policy developments.
+        {subtitle}
       </p>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">

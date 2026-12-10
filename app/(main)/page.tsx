@@ -5,6 +5,7 @@ import { coverSrc, videoThumb, youtubeId } from "@/lib/images"
 import NewsletterBanner from "@/components/NewsletterBanner"
 import LegislationsCarousel from "@/components/LegislationsCarousel"
 import AdSlot from "@/components/ads/ad-slot"
+import { getSiteText } from "@/lib/site-text"
 
 export const dynamic = "force-dynamic"
 
@@ -27,6 +28,7 @@ const CATEGORY_CARDS = [
 ]
 
 export default async function HomePage() {
+  const siteText = await getSiteText()
   const supabase = await createClient()
 
   // The whole front page is driven by the database. The old mock arrays were a
@@ -568,7 +570,10 @@ export default async function HomePage() {
         </div>
 
         {/* SECTION 9: Newsletter subscription banner */}
-        <NewsletterBanner />
+        <NewsletterBanner
+          title={siteText["newsletter.title"]}
+          subtitle={siteText["newsletter.subtitle"]}
+        />
 
       </div>
     </div>

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getSiteText } from "@/lib/site-text"
 
 // Custom SVGs for social media icons
 function FacebookIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -46,7 +47,8 @@ function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   )
 }
 
-export default function Footer() {
+export default async function Footer() {
+  const text = await getSiteText()
   return (
     <footer className="w-full bg-background border-t border-border mt-auto">
       {/* Upper Footer: 3 Columns Grid */}
@@ -72,7 +74,7 @@ export default function Footer() {
             />
           </div>
           <p className="text-muted-foreground text-xs leading-relaxed max-w-sm">
-            Lawyard is a legal media and services platform that provides enlightenment and access to legal services to members of the public (individuals and businesses) while also assisting lawyers of needed information on new trends and resources in various areas of practice.
+            {text["footer.about"]}
           </p>
         </div>
 

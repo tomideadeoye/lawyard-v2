@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import styles from "./about.module.css";
+import { getSiteText } from "@/lib/site-text";
 
 export const metadata: Metadata = {
   title: "About Lawyard",
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
  * fictional "Chief Legal Engineer" and promised AI in the legal workflow; a
  * directory that is paid for by lawyers cannot open with invented staff.
  */
-export default function AboutPage() {
+export default async function AboutPage() {
+  const text = await getSiteText();
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
@@ -22,8 +24,7 @@ export default function AboutPage() {
           Legal news worth reading, and <span className="gradient-text">lawyers worth finding</span>.
         </h1>
         <p className={styles.subtitle}>
-          Lawyard is a legal media and services platform. We publish legal news, analysis and
-          interviews, and we run a directory where clients can find lawyers and law firms.
+          {text["about.intro"]}
         </p>
       </section>
 

@@ -843,6 +843,21 @@
         "public/ads"
       ],
       "note": "Header banner, three slots above the law shelf, a strip between sections and one under the comments, each sold separately. Constraint applied and house creatives booked. The shelf is server-rendered CSS chips — react-fast-marquee rendered nothing under React 19. Still unbuilt: category targeting and self-serve advertiser payment."
+    },
+    {
+      "id": "F-69",
+      "name": "Editable site text",
+      "status": "shipped",
+      "area": "content",
+      "evidence": [
+        "lib/site-text.ts",
+        "app/admin/site-text/page.tsx",
+        "app/admin/site-text/actions.ts",
+        "supabase/migrations/20261208000001_site_text.sql",
+        "components/Footer.tsx",
+        "app/directory/about/page.tsx"
+      ],
+      "note": "Five public lines — directory hero subtitle, About intro, footer paragraph, newsletter heading and subheading — read from a `site_text` table and edit at /admin/site-text. Defaults live in code, so a missing or failed row renders the shipped sentence, never a blank. A key is wired by hand: adding one does nothing until a page reads it, and the screen says so."
     }
   ],
   "launch_checklist": [

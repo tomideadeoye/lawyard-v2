@@ -7,10 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import { HeroSearchBar } from "@/components/directory/HeroSearchBar";
 import { ListingAvatar } from "@/components/directory/ListingAvatar";
 import { LawyerCard } from "@/components/directory/LawyerCard";
+import { getSiteText } from "@/lib/site-text";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
+  const text = await getSiteText();
   let specialties: Specialty[] = [];
   let lawyers: Lawyer[] = [];
   let chambers: Chamber[] = [];
@@ -77,7 +79,7 @@ export default async function Home() {
           </h1>
 
           <p className="text-base md:text-lg text-white/80 max-w-2xl leading-relaxed">
-            Your trusted legal directory. Find verified {TERMS.lawyer.lowerPlural}, distinguished {TERMS.firm.lowerPlural}, and trusted counsel across every practice area.
+            {text["directory.hero.subtitle"]}
           </p>
 
           {/* Search Tabs */}

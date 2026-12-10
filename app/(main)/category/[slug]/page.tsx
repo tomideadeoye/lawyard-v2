@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import NewsletterBanner from "@/components/NewsletterBanner"
 import AdSlot from "@/components/ads/ad-slot"
+import { getSiteText } from "@/lib/site-text"
 
 export const dynamic = "force-dynamic"
 
@@ -23,6 +24,7 @@ export default async function CategoryPage({
 }) {
   const { slug } = await params
   const supabase = await createClient()
+  const siteText = await getSiteText()
   let dbArticles: any[] = []
 
   try {
@@ -242,7 +244,10 @@ export default async function CategoryPage({
         </div>
 
         {/* Newsletter Banner at the end of category page */}
-        <NewsletterBanner />
+        <NewsletterBanner
+          title={siteText["newsletter.title"]}
+          subtitle={siteText["newsletter.subtitle"]}
+        />
       </div>
 
       {/* Floating Vertical Scroll to Top (Positioned absolute or sticky) */}
