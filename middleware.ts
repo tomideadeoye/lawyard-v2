@@ -24,6 +24,13 @@ export async function middleware(request: NextRequest) {
     forwardedHost.includes('directory.lawyard.org')
   const isLocalDev = host.startsWith('localhost')
 
+  // One canonical hostname. WordPress canonicalised on `www` and that is what
+  // the index holds; serving the apex as well would split every article across
+  // two URLs at the exact moment we are trying to consolidate them.
+  if (!isLocalDev && (host === 'lawyard.org' || forwardedHost === 'lawyard.org')) {
+    return NextResponse.redirect(`https://www.lawyard.org${pathname}${search}`, 308)
+  }
+
   // Any host that is not a canonical public address must stay out of the index:
   // a review copy of the news site competing with WordPress is duplicate content.
   const isReviewHost = isPreviewHost || host.endsWith('.vercel.app') || forwardedHost.endsWith('.vercel.app')

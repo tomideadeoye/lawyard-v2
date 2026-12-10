@@ -38,6 +38,7 @@ import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import { ingestImage, MAX_UPLOAD_BYTES } from "../lib/media/ingest";
+import { createThrottle, downloadRemote, sleep } from "../lib/media/remote";
 import { publishObjects, type ObjectStore } from "../lib/media/publish";
 import { headObject, isConfigured, putObject } from "../lib/media/r2";
 import { articleCoverKey, mediaUrl, type CoverVariant } from "../lib/media-paths";
@@ -49,7 +50,6 @@ const STATE_FILE = join(STATE_DIR, "state.json");
 const FAILURE_FILE = join(STATE_DIR, "failures.json");
 
 const WP_COVER = /^https?:\/\/(www\.)?lawyard\.org\/wp-content\//i;
-const USER_AGENT = "LawyardMediaMigration/1.0 (+https://lawyard.org; media@lawyard.org)";
 
 interface ArticleRow {
   id: string;
@@ -163,18 +163,6 @@ function saveState(state: State): void {
 
 // ------------------------------------------------------------------ throttle
 
-function throttled(rate: number): () => Promise<void> {
-  const interval = 1000 / rate;
-  let next = 0;
-  return async () => {
-    const now = Date.now();
-    const wait = Math.max(0, next - now);
-    next = Math.max(now, next) + interval;
-    if (wait > 0) await new Promise((done) => setTimeout(done, wait));
-  };
-}
-
-const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /** Run `fn` over `items`, `limit` at a time, preserving nothing but completion. */
 async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
@@ -234,87 +222,6 @@ async function updateRow(
 
 // ------------------------------------------------------------------ download
 
-type Download = { ok: true; bytes: Buffer; contentType: string | null } | { ok: false; kind: string; detail: string };
-
-/** A single request. The signal is aborted by the caller's hard timeout. */
-async function attemptDownload(url: string, signal: AbortSignal): Promise<Download> {
-  const response = await fetch(url, {
-    redirect: "follow",
-    signal,
-    headers: { "user-agent": USER_AGENT, accept: "image/*,*/*;q=0.8" },
-  });
-
-  if (!response.ok) {
-    return { ok: false, kind: `http-${response.status}`, detail: response.statusText || "no status text" };
-  }
-
-  const declared = response.headers.get("content-length");
-  if (declared && Number(declared) > MAX_UPLOAD_BYTES) {
-    return { ok: false, kind: "too-large", detail: `${declared} bytes, cap is ${MAX_UPLOAD_BYTES}` };
-  }
-
-  const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length > MAX_UPLOAD_BYTES) {
-    return { ok: false, kind: "too-large", detail: `${bytes.length} bytes, cap is ${MAX_UPLOAD_BYTES}` };
-  }
-  // A body that ends early is a truncated transfer, not a corrupt image. Without
-  // this check the truncated bytes reach sharp and surface as "premature end of
-  // JPEG image", which reads like a bad file on the source and is not retried.
-  if (declared && Number(declared) !== bytes.length) {
-    return { ok: false, kind: "truncated", detail: `expected ${declared} bytes, received ${bytes.length}` };
-  }
-  return { ok: true, bytes, contentType: response.headers.get("content-type") };
-}
-
-const ATTEMPT_TIMEOUT_MS = 45_000;
-
-/**
- * Download with retries. The timeout is a wall-clock race, not just an abort
- * signal: on 2026-12-07 a stalled connection to the WordPress host sat inside
- * `await` for seven minutes with the signal already fired, and a migration that
- * can hang is a migration that never finishes.
- */
-async function download(url: string, gate: () => Promise<void>): Promise<Download> {
-  let last: Download = { ok: false, kind: "network", detail: "never attempted" };
-
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
-    await gate();
-
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    try {
-      const hardStop = new Promise<Download>((done) => {
-        timer = setTimeout(
-          () => done({ ok: false, kind: "timeout", detail: `no complete response in ${ATTEMPT_TIMEOUT_MS}ms` }),
-          ATTEMPT_TIMEOUT_MS
-        );
-        timer.unref?.();
-      });
-
-      const result = await Promise.race([attemptDownload(url, controller.signal), hardStop]);
-      if (result.ok) return result;
-
-      last = result;
-      // A 4xx other than 429 is permanent; retrying only annoys the host.
-      if (result.kind.startsWith("http-") && !["http-429", "http-500", "http-502", "http-503", "http-504"].includes(result.kind)) {
-        return last;
-      }
-      console.error(`      retry ${attempt}/3  ${result.kind}  ${url.split("/").pop()}`);
-      await sleep(1000 * 3 ** (attempt - 1));
-    } catch (error) {
-      last = { ok: false, kind: "network", detail: error instanceof Error ? error.message : String(error) };
-      console.error(`      retry ${attempt}/3  ${last.detail}`);
-      await sleep(1000 * 3 ** (attempt - 1));
-    } finally {
-      controller.abort();
-      if (timer) clearTimeout(timer);
-    }
-  }
-
-  return last;
-}
-
 // --------------------------------------------------------------------- main
 
 async function main(): Promise<void> {
@@ -328,7 +235,7 @@ async function main(): Promise<void> {
   const supabase = createClient(url, key, { auth: { persistSession: false } });
 
   const state = loadState();
-  const gate = throttled(options.rate);
+  const gate = createThrottle(options.rate);
   const store: ObjectStore = { head: headObject, put: putObject };
 
   console.log(options.apply ? "MODE  apply" : "MODE  dry run (nothing is written)");
@@ -396,7 +303,7 @@ async function main(): Promise<void> {
     for (const [source, group] of sample) {
       const row = group[0];
       const slug = slugify(row.slug);
-      const result = await download(source, gate);
+      const result = await downloadRemote(source, { gate, cap: MAX_UPLOAD_BYTES, label: source.split("/").pop() });
       if (!result.ok) {
         console.log(`  FAIL  ${slug}  ${result.kind}  ${result.detail}`);
         continue;
@@ -459,7 +366,7 @@ async function main(): Promise<void> {
     });
     if (pending.length === 0) return;
 
-    const result = await download(source, gate);
+    const result = await downloadRemote(source, { gate, cap: MAX_UPLOAD_BYTES, label: source.split("/").pop() });
     if (!result.ok) {
       for (const row of pending) {
         state.failed[row.id] = {

@@ -103,6 +103,20 @@ export function firmGalleryKey(firmId: string, sha1: string): string {
   return `firms/${requireUuid(firmId, "firm id")}/gallery-${requireSha1(sha1, "gallery image hash")}.webp`;
 }
 
+/**
+ * `documents/<sha1>.<ext>` — an attachment linked from an article body: a PDF, a
+ * Word document, an MP4. Content-addressed because the same file is often linked
+ * from several articles, and a document is never transformed the way an image is,
+ * so the hash alone identifies it.
+ */
+export function documentKey(sha1: string, extension: string): string {
+  const ext = (extension ?? "").trim().toLowerCase().replace(/^\./, "");
+  if (!/^[a-z0-9]{1,8}$/.test(ext)) {
+    throw new MediaKeyError(`document extension must be 1-8 alphanumeric characters, got ${JSON.stringify(extension)}`);
+  }
+  return `documents/${requireSha1(sha1, "document hash")}.${ext}`;
+}
+
 /** Public URL for a key. Encodes each path segment; keys never contain reserved characters. */
 export function mediaUrl(key: string): string {
   const clean = (key ?? "").replace(/^\/+/, "");
