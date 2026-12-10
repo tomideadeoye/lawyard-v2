@@ -3,6 +3,11 @@ import { getPublishedArticles, getPublishedPodcasts } from '@/lib/api/articles'
 
 export const dynamic = 'force-dynamic'
 
+// The feed is read by people and machines that keep the URL for years. It has
+// always lived on the site at www; the apex redirects there, so pointing at the
+// apex would put a hop inside every item link.
+const NEWS = (process.env.NEXT_PUBLIC_NEWS_URL || 'https://www.lawyard.org').trim().replace(/\/+$/, '')
+
 export async function GET() {
   const supabase = await createClient()
   const articles = await getPublishedArticles(supabase, { limit: 50 })
@@ -32,15 +37,15 @@ export async function GET() {
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Lawyard — Legal News, Analysis and a Trusted Directory</title>
-    <link>https://lawyard.org</link>
+    <link>${NEWS}</link>
     <description>Legal news, opinions, analysis, and podcasts from a premium legal media and services platform.</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
-    <atom:link href="https://lawyard.org/feed.xml" rel="self" type="application/rss+xml"/>
+    <atom:link href="${NEWS}/feed.xml" rel="self" type="application/rss+xml"/>
     ${items.map(item => `    <item>
       <title><![CDATA[${item.title}]]></title>
-      <link>https://lawyard.org${item.link}</link>
-      <guid>https://lawyard.org${item.link}</guid>
+      <link>${NEWS}${item.link}</link>
+      <guid>${NEWS}${item.link}</guid>
       <description><![CDATA[${item.description}]]></description>
       <pubDate>${item.pubDate.toUTCString()}</pubDate>
       <category>${item.category}</category>

@@ -27,6 +27,12 @@ const nextConfig = {
       { source: '/feed', destination: '/feed.xml', permanent: true },
       { source: '/rss', destination: '/feed.xml', permanent: true },
       { source: '/rss.xml', destination: '/feed.xml', permanent: true },
+      { source: '/comments/feed', destination: '/feed.xml', permanent: true },
+      // SEO plugins published several sitemap names over the years; every one of
+      // them is in Search Console as a submitted sitemap.
+      { source: '/sitemap_index.xml', destination: '/sitemap.xml', permanent: true },
+      { source: '/wp-sitemap.xml', destination: '/sitemap.xml', permanent: true },
+      { source: '/sitemap-index.xml', destination: '/sitemap.xml', permanent: true },
       // Author archives were a WordPress surface; the new site has no author
       // pages, and every one of these is a crawl trap once the content is gone.
       { source: '/author/:slug', destination: '/insights', permanent: true },

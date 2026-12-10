@@ -42,6 +42,24 @@ export async function middleware(request: NextRequest) {
 
   if (STATIC_EXT.test(pathname)) return NextResponse.next()
 
+  // Search-engine files belong to a host, not to the build. One deployment does
+  // two jobs: the directory answers on its own origin, the reader answers here.
+  // `app/robots.ts` and `app/sitemap.ts` describe the directory, so the news host
+  // is rewritten to its own pair. Without this, www publishes the marketplace's
+  // sitemap and eleven thousand articles look deleted.
+  if (!isDirectoryHost && !isLocalDev) {
+    if (pathname === '/robots.txt') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/robots-news.txt'
+      return noIndex(NextResponse.rewrite(url))
+    }
+    if (pathname === '/sitemap.xml') {
+      const url = request.nextUrl.clone()
+      url.pathname = '/sitemap-news.xml'
+      return noIndex(NextResponse.rewrite(url))
+    }
+  }
+
   if (isDirectoryHost || isLocalDev) {
     if (NON_DIRECTORY_PREFIXES.some(p => pathname.startsWith(p))) return noIndex(NextResponse.next())
     const url = request.nextUrl.clone()
