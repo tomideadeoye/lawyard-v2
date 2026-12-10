@@ -23,6 +23,15 @@ const nextConfig = {
       // still in the index and in old links.
       { source: '/blog-articles', destination: '/insights', permanent: true },
       { source: '/blog-articles/:slug', destination: '/news/:slug', permanent: true },
+      // Permalinks from earlier eras: the post still exists, the prefix it was
+      // filed under does not. Each of these prefixes was a WordPress category
+      // that articles linked to before the URL scheme settled on /news/.
+      ...['blog', 'events', 'features', 'judgements', 'legal-articles', 'legal-advice', 'lawyard-journal', 'lawyard-spotlight', 'opinions', 'downloads', 'cases'].map(
+        (prefix) => ({ source: `/${prefix}/:slug`, destination: '/news/:slug', permanent: true })
+      ),
+      // The oldest scheme of all: /2020/12/09/post-name/.
+      { source: '/:year(\\d{4})/:month(\\d{2})/:day(\\d{2})/:slug', destination: '/news/:slug', permanent: true },
+      { source: '/:year(\\d{4})/:month(\\d{2})/:slug', destination: '/news/:slug', permanent: true },
       // The WordPress feed. The reader now publishes one feed at /feed.xml.
       { source: '/feed', destination: '/feed.xml', permanent: true },
       { source: '/rss', destination: '/feed.xml', permanent: true },
