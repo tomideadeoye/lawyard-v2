@@ -331,28 +331,36 @@ Administrators so the account is not single-person.
 
 | Item | Where | Notes |
 |---|---|---|
-| Sitemap | `/sitemap.xml` (`app/sitemap.ts`) | Articles, podcasts and static routes; regenerated every 15 min |
-| Robots | `/robots.txt` (`app/robots.ts`) | Allows public routes, disallows `/admin`, `/dashboard`, `/api/`, `/checkout`, `/cart`, auth pages |
-| Canonicals | `app/(main)/insights/[slug]` metadata | Must emit `https://www.lawyard.org/insights/<slug>` |
+| Sitemap | `/sitemap.xml` | Host-aware: middleware rewrites the news host to `app/sitemap-news.xml/route.ts` (every published article, rebuilt hourly) and leaves `directory.lawyard.org` on `app/sitemap.ts` |
+| Robots | `/robots.txt` | Same split: `app/robots-news.txt/route.ts` for `www`, `app/robots.ts` for the directory, full disallow on preview |
+| Canonicals | `app/(main)/insights/[slug]` metadata | Emits `https://www.lawyard.org/insights/<slug>`; the apex 308s to `www` in middleware |
 | Structured data | Article JSON-LD | `NewsArticle` with headline, datePublished, author, image, publisher |
-| Feed | `/feed.xml` | Already implemented |
-| OG/Twitter cards | root layout metadata | Currently points at `lawyard.org` — confirm it matches the final host |
+| Feed | `/feed.xml` | Every item links to `www` |
+| OG/Twitter cards | root layout metadata | Confirm it matches `www` |
 
-**Redirect map — do not skip.** WordPress URLs do not all match this app's
-routes:
+**Redirect map — implemented, do not remove.** The WordPress surface is wider
+than the posts: it included early permalink shapes, a statute shop, tag and
+author archives, and a membership plugin.
 
-| WordPress | New |
-|---|---|
-| `/news/<slug>` | `/insights/<slug>` |
-| `/<slug>` (post) | `/insights/<slug>` |
-| `/category/<taxonomy>` | `/category/<taxonomy>` (kept) |
-| `/corporate-posts/<slug>` | `/corporate-posts/<slug>` (kept) |
-| `/feed` | `/feed.xml` |
-| `/?p=<id>` | resolve to the new slug |
+| WordPress | New | Implemented in |
+|---|---|---|
+| `/news/<slug>` | `/insights/<slug>` | `app/news/[slug]/route.ts` — exact slug, then normalised (`₦` slugs), then `article_slug_aliases` |
+| `/blog-articles/<slug>` | `/news/<slug>` → `/insights/<slug>` | `next.config.js` |
+| `/<category>/<slug>` (`blog`, `events`, `features`, `judgements`, `legal-articles`, `legal-advice`, `lawyard-journal`, `lawyard-spotlight`, `opinions`, `downloads`, `cases`) | `/news/<slug>` | `next.config.js` |
+| `/YYYY/MM/DD/<slug>`, `/YYYY/MM/<slug>` | `/news/<slug>` | `next.config.js` |
+| `/product/<slug>` | `/legislations/<slug>`, else `/legislations` | `app/product/[slug]/route.ts` |
+| `/product-category/*`, `/product-tag/*` | `/legislations` | `next.config.js` |
+| `/tag/*` | `/insights` | `next.config.js` |
+| `/author/*` | `/insights` | `next.config.js` |
+| `/feed`, `/rss`, `/comments/feed` | `/feed.xml` | `next.config.js` |
+| `/sitemap_index.xml`, `/wp-sitemap.xml` | `/sitemap.xml` | `next.config.js` |
+| `/lawyard-tv`, `/lawyard-podcasts`, `/lawyard-spotlight` | `/tv`, `/podcasts`, `/insights` | `next.config.js` |
+| `/membership-account/*`, `/my-account`, `/register`, `/password-reset` | `/login` (which forwards to the directory) | `next.config.js` |
+| `/privacy-policy`, `/terms-and-conditions` | `directory.lawyard.org/privacy`, `/terms` | `next.config.js` |
+| `/wp-admin/*`, `/wp-login.php`, `/xmlrpc.php` | `/` | `next.config.js` |
 
-Implement these as 301s in `next.config.js` (or middleware). A missing 301 turns
-11k indexed URLs into 404s overnight, which is the fastest way to lose search
-traffic.
+Unknown slugs answer 404 rather than redirecting to the homepage: a soft 404
+teaches Google to keep re-crawling a URL that will never exist again.
 
 **Search Console, day of cutover:**
 
@@ -388,30 +396,32 @@ traffic.
 
 The application runs on Vercel; WordPress is on Bluehost.
 
-**Recommended: move DNS to Vercel** (nameservers `ns1.vercel-dns.com`,
-`ns2.vercel-dns.com`). If you would rather keep Bluehost DNS, set:
+**Cloudflare is the DNS provider** (registered at `nicole`/`oswald.ns.cloudflare.com`),
+and it stays the DNS provider — the zone holds mail records and the R2 binding for
+`media.lawyard.org`, so moving nameservers would be a second, unrelated migration.
 
-- `www` → CNAME `cname.vercel-dns.com`
-- apex `lawyard.org` → A `216.198.79.1` (and `76.76.21.21` as the fallback Vercel
-  still lists)
+| Record | Value | Proxy |
+|---|---|---|
+| `lawyard.org` (apex) | CNAME `375fad68b69ea529.vercel-dns-017.com` (Vercel flattens at the apex) | DNS only |
+| `www` | CNAME `375fad68b69ea529.vercel-dns-017.com` | DNS only |
+| `media` | R2 bucket `media-lawyard` | **Proxied** — this one must stay orange |
+| `directory`, `preview` | CNAME `cname.vercel-dns.com` | DNS only |
+| `MX`, SPF, DKIM, DMARC, verification TXT | unchanged | DNS only |
 
-**Email is the trap.** Moving nameservers moves *all* records. Before the switch,
-export the existing zone from Bluehost and recreate:
+`vercel domains verify lawyard.org` prints these exact values and is the source
+of truth if Vercel reissues them.
 
-- `MX` records (Google Workspace / Zoho / whatever lawyard.org uses)
-- `TXT` SPF, `DKIM` (selector specific), `DMARC`
-- Any verification TXT records (Search Console, Brevo, Supabase)
+**Email is the trap.** Do not touch a single mail record. `MX` is
+`smtp.google.com`, SPF carries Zoho and Bluehost, and DKIM lives on
+`brevo1._domainkey` / `brevo2._domainkey`. Verify before and after with
+`dig MX lawyard.org` and `dig TXT lawyard.org`; if mail stops, the DNS edit was
+too wide.
 
-If MX is missed, the team's mail stops the same hour. Verify with
-`dig MX lawyard.org` before and after.
+**Set TTL to the minimum a day before** (Cloudflare "Auto" is 300s) so a rollback
+resolves in five minutes rather than an hour.
 
-**Vercel plan:** Hobby caps cron jobs at once a day. This repo needs sub-daily
-work (WordPress sync, subscription expiry); either upgrade to Pro, or keep the
-scheduled work in GitHub Actions as it is today.
-
-**Redirects:** `/directory` paths must keep working, and `directory.lawyard.org`
-should either stay as an alias or 301 to `www.lawyard.org/directory`. Decide once
-and record it here.
+**Redirects:** `/directory` paths must keep working. On the news host,
+`/directory/*` redirects to `directory.lawyard.org/*` — the account live
 
 ---
 
@@ -449,16 +459,20 @@ and record it here.
 
 ## 7. Before you flip: definition of done
 
-- [ ] `select count(*) from articles where featured_image like 'https://www.lawyard.org%'` = 0
-- [ ] `select count(*) from ad_slots where image_url like 'https://www.lawyard.org%'` = 0
-- [ ] `/sitemap.xml` returns XML with >10k URLs; `/robots.txt` points at it
-- [ ] 20 sampled WordPress URLs 301 to the right new URL
+- [ ] No article body references `lawyard.org/wp-content`:
+      `select count(*) from articles where content like '%lawyard.org/wp-content%'` = 0
+- [ ] No cover or ad references the WordPress host
+- [ ] `/sitemap.xml` on `www` returns XML with >11k URLs; `/robots.txt` points at it
+- [ ] 20 sampled WordPress URLs 301 to the right new URL (`/news/`, `/blog-articles/`,
+      `/product/`, `/tag/`, `/about/` shapes)
+- [ ] `sharp` uploads work in production: one image POST returns a `media.lawyard.org` URL
+- [ ] `R2_*` present in the Vercel production environment
 - [ ] Paystack webhook delivers to the new host (one live test transaction)
 - [ ] Confirmation / magic-link / reset emails arrive and sign in
-- [ ] `MX`, SPF, DKIM, DMARC verified with `dig` after the nameserver change
-- [ ] Directory still reachable at `/directory` and `directory.lawyard.org`
+- [ ] `MX`, SPF, DKIM, DMARC verified with `dig` after the DNS change
+- [ ] Directory still reachable at `directory.lawyard.org` and on `/directory`
 - [ ] Rollback rehearsed: pointing `www` back at Bluehost restores the old site
-      within the TTL (set TTL to 300s a day before the change)
+      within the TTL (Cloudflare "Auto" is 300s)
 
 ## 8. Rollback
 
