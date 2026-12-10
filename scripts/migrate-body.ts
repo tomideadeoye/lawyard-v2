@@ -264,7 +264,15 @@ async function main(): Promise<void> {
     if (cached) return cached;
     const body = await fetchBytes(url);
     if (!body) return null;
-    const document = ingestDocument({ bytes: body, sourceUrl: url });
+    let document;
+    try {
+      document = ingestDocument({ bytes: body, sourceUrl: url });
+    } catch (error) {
+      // One dead link — a 404 answered with an HTML page, or a URL the regex
+      // invented out of surrounding text — must not abandon the whole article.
+      console.error(`      skip  ${error instanceof Error ? error.message : String(error)}  ${url.split("/").pop()}`);
+      return null;
+    }
     const report = await publishObjects([{ key: document.key, body, contentType: document.contentType }], store);
     stored += report.uploaded.length;
     documents.set(url, document.url);
