@@ -120,6 +120,39 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
+ * The admin portal is a light surface, whatever theme the reader has chosen.
+ *
+ * Without this, `html.dark` flips --foreground to near-white while the portal
+ * keeps its #F8FAFC background, so every page that used `text-foreground`
+ * rendered white on white — the lawyer table, the site-text editor, anything
+ * built from the shared tokens. Scoping the light values to the portal fixes
+ * the whole area instead of each page.
+ */
+.admin-surface {
+  color-scheme: light;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: #a16207;
+  --accent-foreground: #fffdfa;
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+}
+
 html, body {
   min-height: 100vh;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
