@@ -33,6 +33,43 @@ const nextConfig = {
       { source: '/sitemap_index.xml', destination: '/sitemap.xml', permanent: true },
       { source: '/wp-sitemap.xml', destination: '/sitemap.xml', permanent: true },
       { source: '/sitemap-index.xml', destination: '/sitemap.xml', permanent: true },
+      // The WooCommerce statute shop. `/product/<slug>` is handled per slug by
+      // `app/product/[slug]/route.ts`; these are the shop's own pages.
+      { source: '/product-category/:slug', destination: '/legislations', permanent: true },
+      { source: '/product-tag/:slug', destination: '/legislations', permanent: true },
+      // WordPress tag archives. The reader has no tag pages, and leaving eleven
+      // thousand of them to 404 wastes crawl budget on URLs that never had
+      // content of their own.
+      { source: '/tag/:slug', destination: '/insights', permanent: true },
+      { source: '/tag/:slug/:path*', destination: '/insights', permanent: true },
+      // Categories that existed on WordPress and no longer exist here.
+      { source: '/category/lawyard-tv', destination: '/tv', permanent: true },
+      { source: '/category/lawyard-journal', destination: '/insights', permanent: true },
+      { source: '/category/sports-law-2', destination: '/insights', permanent: true },
+      // ── WordPress pages ──────────────────────────────────────────────────
+      // The old site's static pages, mapped to where that content lives now.
+      { source: '/lawyard-tv', destination: '/tv', permanent: true },
+      { source: '/lawyard-podcasts', destination: '/podcasts', permanent: true },
+      { source: '/lawyard-spotlight', destination: '/insights', permanent: true },
+      { source: '/cases', destination: '/insights', permanent: true },
+      { source: '/contact-us', destination: '/contact', permanent: true },
+      { source: '/faq', destination: '/contact', permanent: true },
+      { source: '/pages', destination: '/', permanent: true },
+      { source: '/article-top-widget', destination: '/', permanent: true },
+      { source: '/download-instructions', destination: '/legislations', permanent: true },
+      // Accounts, memberships and the old user dashboard. Everything that signs
+      // a person in now belongs to the directory host, and `/login` forwards
+      // there; these are the names the old site used for the same door.
+      { source: '/register', destination: '/login', permanent: true },
+      { source: '/my-account', destination: '/login', permanent: true },
+      { source: '/account', destination: '/login', permanent: true },
+      { source: '/password-reset', destination: '/login', permanent: true },
+      { source: '/membership-account', destination: '/login', permanent: true },
+      { source: '/membership-account/:path*', destination: '/login', permanent: true },
+      // Policies. The site's terms and privacy notice are published on the
+      // directory, which is where accounts, payments and personal data live now.
+      { source: '/privacy-policy', destination: 'https://directory.lawyard.org/privacy', permanent: true },
+      { source: '/terms-and-conditions', destination: 'https://directory.lawyard.org/terms', permanent: true },
       // Author archives were a WordPress surface; the new site has no author
       // pages, and every one of these is a crawl trap once the content is gone.
       { source: '/author/:slug', destination: '/insights', permanent: true },
