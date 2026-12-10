@@ -82,21 +82,6 @@ const nextConfig = {
       { source: '/xmlrpc.php', destination: '/', permanent: true },
     ];
   },
-  // sharp is a native module: a `.node` binary plus the libvips shared object it
-  // links against, shipped as separate platform packages. The tracer follows the
-  // `.node` but not the sibling package's `.so`, so the function ships broken and
-  // every upload fails at runtime with `ERR_DLOPEN_FAILED`. Naming the pair
-  // explicitly puts them inside the bundle. Both layouts are listed because the
-  // install may hoist (npm) or keep the pnpm store.
-  serverExternalPackages: ['sharp'],
-  outputFileTracingIncludes: {
-    '/**/*': [
-      './node_modules/@img/sharp-linux-x64/**/*',
-      './node_modules/@img/sharp-libvips-linux-x64/**/*',
-      './node_modules/.pnpm/@img+sharp-linux-x64*/node_modules/@img/sharp-linux-x64/**/*',
-      './node_modules/.pnpm/@img+sharp-libvips-linux-x64*/node_modules/@img/sharp-libvips-linux-x64/**/*',
-    ],
-  },
   images: {
     remotePatterns: [
       {
