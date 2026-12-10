@@ -102,6 +102,21 @@ function sign(method: "GET" | "HEAD" | "PUT", key: string, body: Buffer | null, 
   return { url: `${cfg.endpoint}${canonicalUri}`, headers };
 }
 
+/**
+ * How long a request may take before it is abandoned.
+ *
+ * A fixed 30 seconds is right for a 200 KB cover and wrong for an 18 MB scanned
+ * judgment, which is a real file in this archive: the migration uploaded it at
+ * roughly 600 KB/s, so the write needed about 32 seconds and failed on the clock
+ * rather than on the network. The budget grows with the body and never shrinks
+ * below the old floor.
+ */
+function transferTimeout(bytes: number): number {
+  const floor = 30_000;
+  const growth = Math.ceil(bytes / 250_000) * 1_000;
+  return Math.min(floor + growth, 10 * 60_000);
+}
+
 /** Does an object already sit at this key? Dedupe depends on this being exact. */
 export async function headObject(key: string): Promise<ObjectHead> {
   const { url, headers } = sign("HEAD", key, null);
@@ -122,7 +137,7 @@ export async function putObject(key: string, body: Buffer, contentType: string):
     method: "PUT",
     headers,
     body: new Uint8Array(body),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(transferTimeout(body.length)),
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
