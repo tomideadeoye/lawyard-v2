@@ -107,7 +107,15 @@ export interface IngestResult {
   /** Every successful upload also gets the pre-encoded manifest for the caller to persist. */
 }
 
-export type IngestErrorCode = "empty" | "too-large" | "not-an-image" | "type-mismatch" | "missing-alt" | "alt-too-long" | "unreadable";
+export type IngestErrorCode =
+  | "empty"
+  | "too-large"
+  | "not-an-image"
+  | "type-mismatch"
+  | "missing-alt"
+  | "alt-too-long"
+  | "unreadable"
+  | "unavailable";
 
 export class IngestError extends Error {
   readonly code: IngestErrorCode;
@@ -179,8 +187,21 @@ export async function ingestImage(request: IngestRequest): Promise<IngestResult>
   const alt = requireAlt(request.alt);
 
   let sourceMeta: { width?: number; height?: number };
+  let decoder: Sharp;
   try {
-    sourceMeta = await (await loadSharp())(bytes, { failOn }).metadata();
+    decoder = await loadSharp();
+  } catch (error) {
+    // A missing native binary is an infrastructure fault, not a bad file. Saying
+    // "the image could not be decoded" here would send whoever reads the error
+    // hunting for a corrupt upload that does not exist.
+    throw new IngestError(
+      "unavailable",
+      `The image service is unavailable on this deployment: ${error instanceof Error ? error.message : String(error)}`,
+      503
+    );
+  }
+  try {
+    sourceMeta = await decoder(bytes, { failOn }).metadata();
   } catch {
     throw new IngestError("unreadable", "The image could not be decoded");
   }
