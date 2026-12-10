@@ -82,6 +82,16 @@ const nextConfig = {
       { source: '/xmlrpc.php', destination: '/', permanent: true },
     ];
   },
+  // sharp resolves libvips at runtime instead of requiring it, so the tracer
+  // finds the `.node` binary and not the shared object beside it. Both packages
+  // are named here so the function ships complete. (`node_modules` is hoisted —
+  // see `.npmrc` — so these are real directories, not symlinks into a store.)
+  outputFileTracingIncludes: {
+    '/**/*': [
+      './node_modules/@img/sharp-linux-x64/**/*',
+      './node_modules/@img/sharp-libvips-linux-x64/**/*',
+    ],
+  },
   images: {
     remotePatterns: [
       {
