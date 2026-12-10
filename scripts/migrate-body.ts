@@ -68,6 +68,8 @@ interface Options {
   limit: number | null;
   sample: number;
   rate: number;
+  /** `i/n` — process only every nth article, starting at i. Lets several runs share the tail. */
+  slice: [number, number] | null;
 }
 
 function loadEnv(): void {
@@ -84,13 +86,20 @@ function loadEnv(): void {
 }
 
 function parseArgs(argv: string[]): Options {
-  const options: Options = { apply: false, limit: null, sample: 15, rate: 3 };
+  const options: Options = { apply: false, limit: null, sample: 15, rate: 3, slice: null };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--apply") options.apply = true;
     else if (arg === "--limit") options.limit = Number.parseInt(argv[++i] ?? "", 10);
     else if (arg === "--sample") options.sample = Number.parseInt(argv[++i] ?? "15", 10);
     else if (arg === "--rate") options.rate = Number.parseFloat(argv[++i] ?? "3");
+    else if (arg === "--slice") {
+      const [index, total] = (argv[++i] ?? "").split("/").map((value) => Number.parseInt(value, 10));
+      if (!Number.isInteger(index) || !Number.isInteger(total) || total < 1 || index < 0 || index >= total) {
+        throw new Error("--slice expects i/n with 0 <= i < n");
+      }
+      options.slice = [index, total];
+    }
     else throw new Error(`Unknown argument ${arg}`);
   }
   return options;
@@ -230,7 +239,8 @@ async function main(): Promise<void> {
   }
 
   // ---- apply --------------------------------------------------------------
-  const queue = rows.slice(0, options.limit ?? rows.length);
+  const sliced = options.slice ? rows.filter((_, index) => index % options.slice![1] === options.slice![0]) : rows;
+  const queue = sliced.slice(0, options.limit ?? sliced.length);
   const bytes = new Map<string, Buffer>();
   const documents = new Map<string, string>();
   let updated = 0;
