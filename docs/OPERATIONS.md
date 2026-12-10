@@ -411,3 +411,8 @@ should point at whichever host currently serves the news site.
 - Invoices and invoice emails print transfer instructions only when these are set: `INVOICE_BANK_NAME`, `INVOICE_ACCOUNT_NUMBER`, and optionally `INVOICE_COMPANY_NAME` (the registered entity name).
 - With any missing, the invoice omits the transfer block entirely. It must never fall back to a placeholder — a wrong account number on an invoice is worse than no instruction.
 
+## Legal entity
+
+- The operating company is **Lawyard Technologies Limited**, RC **9826002**, incorporated 2 September 2026, registered at 294 Herbert Macaulay Way, Sabo, Yaba, Lagos State.
+- Payment providers verify against this entity, and settlement accounts must be in this name. Anything else — a trading name, an earlier company — will fail or settle to the wrong party.
+
