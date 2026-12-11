@@ -210,7 +210,7 @@ Found by the 2026-12-10 code verification. Security findings are **not** duplica
 - **D33** — Plans come from the database; hand-written copy is merged in where it exists. Client plans are now Free and Premium, with the premium amount flagged pending because Tobi has not set it.
 - **D34** — The constraint now lists the tiers the product has, and every grant checks the write and throws, so a rejected update cannot look like success.
 - **D35** — The block renders only when INVOICE_BANK_NAME and INVOICE_ACCOUNT_NUMBER are set, and the legal entity comes from INVOICE_COMPANY_NAME. Unset means no transfer instruction, never a fabricated one.
-- **D36** — Privilege now reads auth `app_metadata.role`, which only the service role writes; the profile row must agree or the request stops. A trigger migration refusing these writes outside the service role still needs applying.
+- **D36** — Privilege reads auth `app_metadata.role`, which only the service role writes; `profiles.role` no longer gates anything. A trigger migration refusing role and subscription writes outside the service role still needs applying.
 
 ## 7. Must-do before public launch
 

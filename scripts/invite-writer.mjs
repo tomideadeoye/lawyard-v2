@@ -8,6 +8,7 @@
  * owner can edit it and a role the user can grant themselves is not a role.
  *
  *   node scripts/invite-writer.mjs writer@lawyard.org --name "Ada Obi"
+ *   node scripts/invite-writer.mjs director@lawyard.org --name "Ada Obi" --role admin
  *   node scripts/invite-writer.mjs writer@lawyard.org --resend
  *   node scripts/invite-writer.mjs --list
  *   node scripts/invite-writer.mjs writer@lawyard.org --revoke
@@ -48,6 +49,12 @@ const emails = args.filter((a) => !a.startsWith('--') && a.includes('@')).map((a
 const email = emails[0]
 const nameIndex = args.indexOf('--name')
 const fullName = nameIndex >= 0 ? args[nameIndex + 1] : null
+const roleIndex = args.indexOf('--role')
+const requestedRole = roleIndex >= 0 ? args[roleIndex + 1] : 'writer'
+if (!['writer', 'admin'].includes(requestedRole)) {
+  console.error('--role accepts "writer" or "admin".')
+  process.exit(1)
+}
 
 async function findUser(target) {
   let page = 1
@@ -62,7 +69,7 @@ async function findUser(target) {
   return null
 }
 
-/** The role lives in auth metadata. The profile row gets the display name only. */
+/** The role lives in auth metadata; the profile row keeps its display name. */
 async function setRole(user, role) {
   const existing = user.app_metadata || {}
   const { error: metaError } = await admin.auth.admin.updateUserById(user.id, {
@@ -70,6 +77,9 @@ async function setRole(user, role) {
   })
   if (metaError) throw metaError
 
+  // Never touch profiles.role here. That column decides which dashboard the
+  // person sees (a listing, a firm, the directory), not what they may do. The
+  // director keeps his lawyer row and gains the admin screens by metadata alone.
   if (fullName) {
     const { error: profileError } = await admin
       .from('profiles')
@@ -97,19 +107,19 @@ async function list() {
   console.log(staff.length ? staff.join('\n') : 'No newsroom accounts yet.')
 }
 
-async function grantWriter(target, { resend }) {
+async function grant(target, { resend, role }) {
   const existing = await findUser(target)
 
   if (existing) {
-    await setRole(existing, 'writer')
+    await setRole(existing, role)
     if (resend) {
       const { error } = await admin.auth.resetPasswordForEmail(target, {
         redirectTo: `${siteUrl}/auth/callback?next=/dashboard/publish`,
       })
       if (error) throw error
-      console.log(`writer  ${target}  (already existed) — sign-in link sent`)
+      console.log(`${role.padEnd(7)} ${target}  (already existed) — sign-in link sent`)
     } else {
-      console.log(`writer  ${target}  (already existed) — no email sent, add --resend`)
+      console.log(`${role.padEnd(7)} ${target}  (already existed) — no email sent, add --resend`)
     }
     return
   }
@@ -123,15 +133,15 @@ async function grantWriter(target, { resend }) {
   })
   if (error) throw error
 
-  await setRole(data.user, 'writer')
-  console.log(`writer  ${target}  — invited`)
+  await setRole(data.user, role)
+  console.log(`${role.padEnd(7)} ${target}  — invited`)
 }
 
 async function main() {
   if (flags.has('--list')) return list()
 
   if (!emails.length) {
-    console.error('Usage: node scripts/invite-writer.mjs <email> [<email> ...] [--name "Full Name"] [--resend] [--revoke] [--list]')
+    console.error('Usage: node scripts/invite-writer.mjs <email> [<email> ...] [--name "Full Name"] [--role writer|admin] [--resend] [--revoke] [--list]')
     process.exit(1)
   }
 
@@ -149,7 +159,7 @@ async function main() {
   }
 
   for (const target of emails) {
-    await grantWriter(target, { resend: flags.has('--resend') })
+    await grant(target, { resend: flags.has('--resend'), role: requestedRole })
   }
 }
 

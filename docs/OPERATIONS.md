@@ -345,9 +345,13 @@ node scripts/invite-writer.mjs writer@lawyard.org --revoke      # back to a dire
 - **Writer flow:** draft in Content Studio → status `pending_review` → Slack
   Approve → `published` in Supabase → the news front end revalidates. WordPress
   is a mirror behind `MIRROR_TO_WORDPRESS`, never the destination.
-- **Admin access needs two agreements**: `app_metadata.role = 'admin'` *and*
-  `profiles.role = 'admin'`. A disagreement is logged and refused, because it
-  means the profile row was written outside the application.
+- **Admin access is decided by `app_metadata.role` alone.** `profiles.role` is
+  not a second gate: it decides which dashboard a person sees (a listing, a
+  firm), so requiring it to say `admin` would take the director's listing away
+  to give him the admin screen. A disagreement is logged, not refused.
+- **One person, one account.** Promote the account they already use rather than
+  inviting a second address for the same human — a director with two logins is
+  how access drifts. `--role admin` on an existing email is the whole operation.
 
 ## Who had WordPress access
 

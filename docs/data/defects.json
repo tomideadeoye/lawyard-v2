@@ -490,7 +490,7 @@
       "severity": "high",
       "status": "open",
       "impact": "`profiles` let its owner UPDATE the row with no column restriction, and `getAdminClient()` trusted `profiles.role`. A new client account set its own role to 'admin' in one request and the row returned it; a paid tier went the same way.",
-      "fix": "Privilege now reads auth `app_metadata.role`, which only the service role writes; the profile row must agree or the request stops. A trigger migration refusing these writes outside the service role still needs applying.",
+      "fix": "Privilege reads auth `app_metadata.role`, which only the service role writes; `profiles.role` no longer gates anything. A trigger migration refusing role and subscription writes outside the service role still needs applying.",
       "evidence": [
         "lib/supabase/admin-auth.ts",
         "lib/auth/roles.ts",

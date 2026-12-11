@@ -4,12 +4,16 @@ import { redirect } from 'next/navigation'
 /**
  * Resolve an operator session, or send the browser to the login screen.
  *
- * The role is read from `app_metadata` because that is the only place a user
- * cannot write it. `profiles.role` is editable by the account that owns the row
- * (the policy allows `UPDATE` on it), so treating it as a privilege source means
- * any client can promote themselves by sending one request to the REST API.
- * The profile row is still required to agree — a disagreement means the row was
- * edited outside this application, and that is a reason to stop, not to guess.
+ * Privilege is decided by `app_metadata.role`, because that is the only place a
+ * user cannot write it. `profiles.role` is editable by the account that owns the
+ * row (the policy allows `UPDATE` on it), so treating it as a privilege source
+ * means any client can promote themselves with one request to the REST API —
+ * which is exactly what happened on 11 Dec 2026.
+ *
+ * The profile row is not required to say 'admin'. For the director it says
+ * 'lawyer', because that row also decides which dashboard he sees; using it as
+ * a second gate would take his listing away to give him the admin screen. A
+ * disagreement is logged so that an unexpected one is visible, not silent.
  */
 export async function getAdminClient() {
   const supabase = await createClient()
@@ -29,11 +33,10 @@ export async function getAdminClient() {
     .eq('id', user.id)
     .single()
 
-  if (profile?.role !== 'admin') {
-    console.error(
-      `Admin access refused for ${user.email}: auth metadata says admin, profile row says ${profile?.role ?? 'nothing'}.`
+  if (profile && profile.role !== 'admin') {
+    console.info(
+      `Admin access for ${user.email}: auth metadata says admin, profile row says ${profile.role}. Metadata decides; the row is a dashboard setting.`
     )
-    redirect('/admin/login')
   }
 
   return { supabase, user }
