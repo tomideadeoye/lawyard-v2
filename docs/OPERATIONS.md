@@ -416,3 +416,13 @@ should point at whichever host currently serves the news site.
 - The operating company is **Lawyard Technologies Limited**, RC **9826002**, incorporated 2 September 2026, registered at 294 Herbert Macaulay Way, Sabo, Yaba, Lagos State.
 - Payment providers verify against this entity, and settlement accounts must be in this name. Anything else — a trading name, an earlier company — will fail or settle to the wrong party.
 
+## Payment account activation (Flutterwave)
+
+- **The merchant is the company, the representative is a person.** Onboarding resolves the trading name from the CAC registration number (RC 9826002), then auto-fills the registered address and TIN before asking for anything else — so enter the RC, not a typed name, and do not fight the auto-filled fields.
+- **The representative does not have to be a director.** "Business Representative Information" verifies the operator; "Shareholders/directors verification" verifies the register separately. A Lagos-resident operator plus an overseas director is a supported shape, which matters because address proof is only asked of the representative.
+- **Identity comes from Mono**, a third-party widget. It keeps a "remember me" profile per person: the name is rendered from our form, but date of birth, phone and email come from the stored record and cannot be edited inside the widget. Never type test data into it — a mistyped date of birth becomes the saved profile and there is no undo on our side.
+- **Address verification requires the string to match the document.** The value that passed was `39 Nnobi Street, Ikate, Lagos, 101283, Surulere, Lagos` — copied verbatim from a Moniepoint statement, keeping its spelling and its repeated city. `Nbobi` for `Nnobi`, or dropping `Ikate`, is enough to fail with no useful error.
+- **Microfinance-bank statements are accepted** — "Bank statement" is one of the three verification types Mono offers, alongside utility bill and meter number. Rejections are about the document matching, not about the bank category.
+- **Accepted document:** bank statement, last three months, in the representative's name, with the address printed on it. A Moniepoint statement of 45 pages covering 12 Sep–11 Dec 2026 is what verified.
+- **What the checklist actually asks for:** BVN, NIN, international passport, Certificate of Incorporation, Memorandum of Association. **No corporate bank account is required at activation** — settlement is configured afterwards, and a statement in the company's name is the logical choice when it exists.
+

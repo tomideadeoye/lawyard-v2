@@ -7,6 +7,12 @@
 > and appear as nodes in `docs/data/graph.json` — nothing is retyped into a second place.
 > **Newest first.** Add an entry to the JSON; it lands under the right date by itself.
 
+## 2026-12-11
+
+### Changed
+
+- **What payment onboarding actually demands, written down**: Working the Flutterwave activation end to end produced rules that were not written anywhere: the trading name resolves from the CAC number and auto-fills the address and TIN; the business representative is verified separately from the directors, so a Lagos operator and an overseas director is a supported shape; identity runs through a Mono widget that keeps a per-person profile and cannot be edited once a value is saved, which makes test entry destructive; and address verification passes or fails on the exact string, down to a doubled letter in a street name. All of it now sits in the operations record, because the same three hours would otherwise be spent again by whoever inherits this.
+
 ## 2026-12-10
 
 ### Fixed

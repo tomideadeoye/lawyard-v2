@@ -1194,6 +1194,14 @@
       "status": "fixed"
     },
     {
+      "id": "CH-121",
+      "type": "change",
+      "label": "What payment onboarding actually demands, written down",
+      "date": "2026-12-11",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",

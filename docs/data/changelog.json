@@ -1492,6 +1492,17 @@
       "defects": [
         "D35"
       ]
+    },
+    {
+      "id": "CH-121",
+      "date": "2026-12-11",
+      "type": "changed",
+      "title": "What payment onboarding actually demands, written down",
+      "detail": "Working the Flutterwave activation end to end produced rules that were not written anywhere: the trading name resolves from the CAC number and auto-fills the address and TIN; the business representative is verified separately from the directors, so a Lagos operator and an overseas director is a supported shape; identity runs through a Mono widget that keeps a per-person profile and cannot be edited once a value is saved, which makes test entry destructive; and address verification passes or fails on the exact string, down to a doubled letter in a street name. All of it now sits in the operations record, because the same three hours would otherwise be spent again by whoever inherits this.",
+      "evidence": [
+        "docs/OPERATIONS.md"
+      ],
+      "defects": []
     }
   ]
 }
