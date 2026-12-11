@@ -12,6 +12,7 @@
 ### Added
 
 - **A newsroom role, and a social card that exists**: The site went live on www, and the first thing it met was a staff writer who could not log in: WordPress login left with the old domain, and the new app only had admin, so writing meant also holding coupons, payouts and lawyer verification. A `writer` role now exists — writes and submits, publishes nothing — created only by invite and held in auth metadata, where the account cannot grant it to itself. Testing that path found a worse problem: a client account could set its own profile `role` to 'admin' and take a paid tier for free, so privilege moved off the editable column and a trigger refuses the write. In the same pass, `/og-image.png` was generated and committed — every page declared it as its social image and the file had never existed, so every share rendered a blank card.
+- **A share of a story now shows the story**: Every article inherited one generic social image, so a link to any story rendered the same blank card with no headline — and the file it pointed at did not exist at all until today. Article pages now emit their own og/twitter tags: the article's hero image from media.lawyard.org, headline, plain-text description, published and modified times, section, and a canonical URL on www. A NewsArticle JSON-LD block carries the same facts for search. The site-wide card was also corrected from a 1200x1200 declaration for a 1200x630 file.
 
 ### Changed
 

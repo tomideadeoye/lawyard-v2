@@ -8,6 +8,13 @@ import ShareBar from '@/components/ShareBar'
 import ArticleComments from '@/components/ArticleComments'
 import SidebarLegislations from '@/components/SidebarLegislations'
 import AdSlot from '@/components/ads/ad-slot'
+import {
+  articleJsonLd,
+  absoluteUrl,
+  plainText,
+  SITE_NAME,
+  socialImage,
+} from '@/lib/seo'
 
 export async function generateMetadata({
   params,
@@ -17,13 +24,50 @@ export async function generateMetadata({
   const { slug } = await params
   const supabase = await createClient()
   const article = await getArticleBySlug(supabase, slug)
-  
-  const title = article?.title ?? MOCK_ARTICLES_DATA[slug]?.title ?? "Article"
-  const description = article?.excerpt ?? MOCK_ARTICLES_DATA[slug]?.excerpt ?? "Lawyard article"
-  
+
+  const mock = article ? null : MOCK_ARTICLES_DATA[slug]
+  const title = article?.title ?? mock?.title ?? 'Article'
+  const description = plainText(
+    article?.excerpt || mock?.excerpt || article?.content,
+    200
+  ) || 'Lawyard article'
+
+  // The article's own picture, not the site card: a share should show the story.
+  const image = socialImage(article?.featured_image ?? mock?.featured_image)
+  const path = `/insights/${article?.slug ?? slug}`
+  const authorName = article?.author?.[0]?.full_name ?? mock?.authorName ?? 'Lawyard Staff'
+  const categories = Array.isArray(article?.category)
+    ? (article!.category as string[])
+    : article?.category
+      ? [article.category as string]
+      : undefined
+
   return {
     title: `${title} | Lawyard`,
     description,
+    alternates: { canonical: absoluteUrl(path) },
+    authors: [{ name: authorName }],
+    openGraph: {
+      type: 'article',
+      title,
+      description,
+      url: absoluteUrl(path),
+      siteName: SITE_NAME,
+      locale: 'en_NG',
+      images: [{ url: image, alt: title }],
+      publishedTime: article?.created_at ?? undefined,
+      modifiedTime: article?.updated_at ?? article?.created_at ?? undefined,
+      section: categories?.[0],
+      authors: [authorName],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+      site: '@lawyardOrg',
+      creator: '@lawyardOrg',
+    },
   }
 }
 
@@ -91,6 +135,21 @@ export default async function ArticlePage({
   const prevArticle = MOCK_ARTICLES_DATA[prevSlug]
   const nextArticle = MOCK_ARTICLES_DATA[nextSlug]
 
+  // Structured data: what a search result and a rich share are built from.
+  const structuredData = articleJsonLd({
+    title: articleData.title,
+    slug: articleData.slug,
+    excerpt: article?.excerpt ?? null,
+    content: articleData.content,
+    featuredImage: articleData.featured_image,
+    categories: Array.isArray(articleData.category)
+      ? (articleData.category as string[])
+      : [articleData.category as string],
+    authorName: articleData.authorName,
+    publishedAt: articleData.created_at,
+    updatedAt: article?.updated_at ?? articleData.created_at,
+  })
+
   // 3. Sidebar data
   const recentArticles = Object.values(MOCK_ARTICLES_DATA)
     .filter(a => a.slug !== slug)
@@ -98,6 +157,14 @@ export default async function ArticlePage({
 
   return (
     <div className="w-full min-h-screen bg-background text-foreground pb-24 relative">
+      <script
+        type="application/ld+json"
+        // JSON.stringify of server-controlled data; angle brackets are escaped
+        // below so a stray "<" in an excerpt cannot close the tag early.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       {/* Edge navigation floating bars */}
       <Link 
         href={`/insights/${prevSlug}`}

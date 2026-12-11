@@ -13,6 +13,7 @@ export interface ArticleWithAuthor {
   brand_name?: string | null
   tier?: string | null
   created_at: string
+  updated_at?: string | null
   author: { full_name: string; avatar_url?: string | null }[] | null
 }
 

@@ -47,18 +47,20 @@ export const metadata: Metadata = {
       { url: "/favicon-180x180.png", sizes: "180x180", type: "image/png" },
     ],
   },
+  // Absolute on purpose: the same layout serves two hosts, and a relative image
+  // would resolve against whichever one rendered the page.
   openGraph: {
     title: "Lawyard | Legal News, Opinions & Media Platform",
     description:
       "A premium legal media and services platform: legal news, opinions, analysis, and a trusted directory of verified lawyers and firms.",
     type: "website",
-    url: "https://lawyard.org",
+    url: "https://www.lawyard.org",
     siteName: "Lawyard",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://www.lawyard.org/og-image.png",
         width: 1200,
-        height: 1200,
+        height: 630,
         alt: "Lawyard - Legal News & Media",
       },
     ],
@@ -67,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@lawyardOrg",
     creator: "@lawyardOrg",
-    images: ["/og-image.png"],
+    images: ["https://www.lawyard.org/og-image.png"],
   },
 };
 

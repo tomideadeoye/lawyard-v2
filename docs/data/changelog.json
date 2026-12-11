@@ -1520,6 +1520,20 @@
       "defects": [
         "D36"
       ]
+    },
+    {
+      "id": "CH-123",
+      "date": "2026-12-11",
+      "type": "added",
+      "title": "A share of a story now shows the story",
+      "detail": "Every article inherited one generic social image, so a link to any story rendered the same blank card with no headline — and the file it pointed at did not exist at all until today. Article pages now emit their own og/twitter tags: the article's hero image from media.lawyard.org, headline, plain-text description, published and modified times, section, and a canonical URL on www. A NewsArticle JSON-LD block carries the same facts for search. The site-wide card was also corrected from a 1200x1200 declaration for a 1200x630 file.",
+      "evidence": [
+        "lib/seo.ts",
+        "app/(main)/insights/[slug]/page.tsx",
+        "app/layout.tsx",
+        "scripts/generate-og-image.mjs"
+      ],
+      "defects": []
     }
   ]
 }

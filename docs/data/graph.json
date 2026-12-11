@@ -1217,6 +1217,14 @@
       "status": "added"
     },
     {
+      "id": "CH-123",
+      "type": "change",
+      "label": "A share of a story now shows the story",
+      "date": "2026-12-11",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -3776,6 +3784,11 @@
       "from": "CH-122",
       "to": "D36",
       "kind": "fixes"
+    },
+    {
+      "from": "CH-123",
+      "to": "S-2026-12-11-01",
+      "kind": "logged-in"
     },
     {
       "from": "S-2026-10-18-10",
