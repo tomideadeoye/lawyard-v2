@@ -479,3 +479,49 @@ resolves in five minutes rather than an hour.
 Keep the old DNS answers recorded here before the change. A cutover is reversible
 in minutes only if the previous A/CNAME values and the Bluehost install are still
 intact — do not cancel hosting until the new site has run clean for two weeks.
+
+---
+
+## 9. Promoted — 11 December 2026
+
+`www.lawyard.org` and `lawyard.org` now answer from this application. WordPress
+is retired: nothing points at Bluehost any more, and the install stays reachable
+only by IP until the hosting plan is cancelled (two weeks, see §8).
+
+**DNS at Cloudflare, in two edits:**
+
+| Record | Before | After |
+|---|---|---|
+| `lawyard.org` A | `162.241.218.79` (Bluehost) | `216.198.79.1` (Vercel) |
+| `www` CNAME | `lawyard.org` | unchanged — follows the apex |
+
+Nothing else in the zone was touched. `MX`, SPF, DKIM and verification TXT
+records were checked before and after; `media` is still proxied to R2, and
+`directory` and `preview` still point at `cname.vercel-dns.com`.
+
+**Content, before the flip:**
+
+- 9,755 covers moved to R2 (`M2.2`).
+- 852 body images and 124 attachments moved to R2 (`M2.3`): **0 articles now
+  reference `lawyard.org/wp-content`**, and `articles.featured_image` is clean.
+  Two `[gallery]` shortcodes with malformed URL ids were replaced by the 21
+  pictures they meant (`M2.6`).
+- `www.lawyard.ng` references were left alone: that domain no longer resolves and
+  those files are already broken on the old site.
+
+**Verified after the flip:** `/news/<slug>/` resolves to the article (21 sampled
+old URLs, all 200), `sitemap.xml` serves 11,432 URLs on `www`, `robots.txt`
+points at it, the feed renders, `directory.lawyard.org` and `media.lawyard.org`
+are unaffected, `x-robots-tag` is absent on `www` and present on preview hosts,
+and an image upload through `/api/upload/corporate-posts` lands on R2.
+
+**Still to do, in order:**
+
+1. Submit `https://www.lawyard.org/sitemap.xml` in Search Console and watch
+   Coverage → 404 for two weeks.
+2. Point the Paystack webhook at `https://www.lawyard.org/api/webhooks/paystack`
+   and run one live test transaction (§3).
+3. Rotate the R2 secret (it appeared in a session transcript) before handing the
+   Cloudflare account to Tobi.
+4. Delete the `articles/cutover-check/` object left by the upload verification.
+5. Cancel the Bluehost hosting plan after two clean weeks; keep the domain.
