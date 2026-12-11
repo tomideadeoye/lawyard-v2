@@ -130,9 +130,9 @@ Agreed with Tobi on 2026-09-12. Full context: `HANDOFF.md` §6. Item-by-item wal
 | C20 | Currency — Naira for Nigeria | 🟡 | Q2 — Premium Single (Lawyer, 365d) — NGN price?<br>Q3 — Premium Package (Lawyer, 365d) — NGN price?<br>Q4 — Premium Single (Client, 90d) — NGN price?<br>Q5 — Premium Package (Client, 90d) — NGN price?<br>Q6 — Premium (Chamber / Law Firm, 365d) — NGN price? |
 | C21 | Silver category (which items stay/add) | 💬 | Q8 — Silver category — which items stay vs get added? |
 
-## 6. Known defects (9 open)
+## 6. Known defects (10 open)
 
-Found by the 2026-12-07 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
+Found by the 2026-12-10 code verification. Security findings are **not** duplicated here — see [`docs/AUDIT-2026-10-20.md`](AUDIT-2026-10-20.md).
 
 | # | Defect | Severity | Impact | Evidence |
 |---|---|---|---|---|
@@ -170,6 +170,8 @@ Found by the 2026-12-07 code verification. Security findings are **not** duplica
 | D32 | The firm plan charged per seat: ₦15,000,000 for a ₦1,000,000 plan | high | The pricing card showed one annual fee of ₦1,000,000 for the firm, but checkout sent the included seat count (15) and the server multiplied the plan price by it. A firm clicking 'Subscribe the firm' would have been charged ₦15,000,000. | `app/directory/actions/payments.ts` · `app/directory/api/webhooks/paystack/route.ts` · `app/api/webhooks/paystack/route.ts` · `lib/directory/seats.ts` |
 | D33 | The Clients tab on pricing was empty | medium | The page drew only tiers that had hand-written copy in the file, so the client role - which had database rows but no copy - rendered no cards at all. A visitor switching to Clients saw a blank panel. | `app/directory/pricing/page.tsx` · `app/directory/actions/plans.ts` · `supabase/migrations/20261206000008_client_plans.sql` |
 | D34 | A paid firm could be written as free because the update failed silently | high | The chambers tier check only allowed free, premium_package and enterprise, so 'premium' was rejected. The update ignored the error: the webhook answered 200, the transaction read completed, and the firm stayed on free with one seat. | `supabase/migrations/20261207000002_chamber_tier_values.sql` · `lib/directory/entitlement-grant.ts` |
+| D35 | Invoices asked for payment into a placeholder account | high | Every invoice email and PDF printed 'Lawyard Publishing Ltd, GTBank 0123456789' — a placeholder that reads as a real account. A client following it would send money nowhere, and the entity name was never confirmed. | `lib/billing/bank-details.ts` · `lib/api/email-layout.ts` · `lib/api/invoice-pdf.tsx` |
+| D36 | Any account could promote itself to admin | high | `profiles` let its owner UPDATE the row with no column restriction, and `getAdminClient()` trusted `profiles.role`. A new client account set its own role to 'admin' in one request and the row returned it; a paid tier went the same way. | `lib/supabase/admin-auth.ts` · `lib/auth/roles.ts` · `supabase/migrations/20261211000001_profiles_role_is_not_self_assignable.sql` · `scripts/invite-writer.mjs` |
 
 **Fix notes**
 
@@ -207,6 +209,8 @@ Found by the 2026-12-07 code verification. Security findings are **not** duplica
 - **D32** — Amount is the plan price; the seat count only sets the entitlement (15 profiles, PD-005). Verification and both webhooks now agree on the firm tier and the seat grant.
 - **D33** — Plans come from the database; hand-written copy is merged in where it exists. Client plans are now Free and Premium, with the premium amount flagged pending because Tobi has not set it.
 - **D34** — The constraint now lists the tiers the product has, and every grant checks the write and throws, so a rejected update cannot look like success.
+- **D35** — The block renders only when INVOICE_BANK_NAME and INVOICE_ACCOUNT_NUMBER are set, and the legal entity comes from INVOICE_COMPANY_NAME. Unset means no transfer instruction, never a fabricated one.
+- **D36** — Privilege now reads auth `app_metadata.role`, which only the service role writes; the profile row must agree or the request stops. A trigger migration refusing these writes outside the service role still needs applying.
 
 ## 7. Must-do before public launch
 

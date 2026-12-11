@@ -317,6 +317,38 @@ Rules:
   shim in front of the same handler. Do not keep WordPress in the write path for
   convenience — that is what makes cutover break approval.
 
+## Newsroom accounts
+
+A staff writer needs three things: an account, the `writer` role, and a way in
+that is not the WordPress login. WordPress left with the domain, so the path is
+Content Studio.
+
+- **Roles live in auth `app_metadata`, not in `profiles.role`.** The profile row
+  is editable by the account that owns it, so a role stored there can be granted
+  by the person holding it — verified once, and recorded as D36. `app_metadata`
+  is written only by the service role.
+- **Never give a writer `admin` to unblock them.** Admin carries coupons,
+  payouts and lawyer verification. `writer` writes and submits; it publishes
+  nothing by itself.
+- **Create and repair accounts with the script**, never by hand in the dashboard:
+
+```bash
+node scripts/invite-writer.mjs --list
+node scripts/invite-writer.mjs writer@lawyard.org --name "Ada Obi"
+node scripts/invite-writer.mjs writer@lawyard.org --resend      # new sign-in link
+node scripts/invite-writer.mjs writer@lawyard.org --revoke      # back to a directory account
+```
+
+- The invite sends one email and lands the writer on Content Studio
+  (`/dashboard/publish`). Staff are uncapped: the post allowance prices member
+  content, not the newsroom.
+- **Writer flow:** draft in Content Studio → status `pending_review` → Slack
+  Approve → `published` in Supabase → the news front end revalidates. WordPress
+  is a mirror behind `MIRROR_TO_WORDPRESS`, never the destination.
+- **Admin access needs two agreements**: `app_metadata.role = 'admin'` *and*
+  `profiles.role = 'admin'`. A disagreement is logged and refused, because it
+  means the profile row was written outside the application.
+
 ## Article ingest
 
 `POST /api/ingest/articles` is the application's own publishing endpoint. It

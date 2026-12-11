@@ -29,12 +29,17 @@ export async function publishArticle(formData: FormData) {
     .eq('id', user.id)
     .maybeSingle();
 
+  // Staff status is read from auth metadata, which only the service role writes.
+  // `profiles.role` is editable by its owner, so it cannot decide who publishes
+  // on behalf of the publication.
+  const authRole = (user.app_metadata as { role?: string } | undefined)?.role;
+
   // A post written by a firm should stay attached to the firm page, not just
   // to the account that typed it. The explicit choice wins; otherwise an
   // owner/admin with exactly one firm gets that firm automatically. Platform
   // staff are excluded from the automatic path so newsroom articles are never
   // silently filed under a firm they happen to administer.
-  const firm = await resolvePublishFirm(supabase, user.id, requestedFirmId, profile?.role);
+  const firm = await resolvePublishFirm(supabase, user.id, requestedFirmId, authRole);
   if (firm.error) return { error: firm.error };
   const { chamberId, firmName } = firm;
 

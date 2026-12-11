@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { isStaffRole } from '@/lib/auth/roles'
 
 export interface ManagedFirm {
   id: string
@@ -77,7 +78,9 @@ export async function resolvePublishFirm(
     return { chamberId: firm.id, firmName: firm.name }
   }
 
-  if (profileRole !== 'admin' && firms.length === 1) {
+  // Staff write for the publication, never on behalf of a firm they happen to
+  // administer. One firm and a non-staff account is the only automatic case.
+  if (!isStaffRole(profileRole) && firms.length === 1) {
     return { chamberId: firms[0].id, firmName: firms[0].name }
   }
 

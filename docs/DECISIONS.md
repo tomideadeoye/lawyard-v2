@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (32)
+## Active (33)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -43,6 +43,7 @@ constraint from an accident.
 | `PD-032` | External integrations authenticate with scoped, revocable tokens; the service-role key and shared WordPress application passwords are never handed to a third party. | Tomide | 2026-12-05 |
 | `PD-033` | Lawyer accounts are paid from the first day: there is no free account. Basic is $50 a year, Premium is $100 a year, billed yearly, with a naira equivalent shown and payable for Nigerian users. | Tobi | 2026-12-05 |
 | `PD-034` | The firm plan stays at ₦1,000,000 a year; a firm outside Nigeria pays the dollar equivalent. Flutterwave is added alongside Paystack for dollar, sterling and Canadian cards, converted at one stored rate. | Tobi | 2026-12-07 |
+| `PD-036` | Roles live in auth `app_metadata`, never in `profiles.role`. A staff writer gets the `writer` role — write and submit, publish nothing — and is created only by invite. | Tomide | 2026-12-11 |
 
 ## Proposed — awaiting a decision (2)
 
@@ -277,6 +278,13 @@ constraint from an accident.
 - **Decided by:** Tobi
 - **Why:** Tobi, 2026-12-07: "You can implement no 3 if easier. Yes, still use N1m and let a foreign firm pay the Dollar equivalent." Paystack rejects USD on the account (tested), so a second rail is required to collect anything but naira.
 - **Applies to:** `plans` · `app_settings` · `app/directory/pricing` · `lib/pricing/fx`
+
+### PD-036 — Roles live in auth `app_metadata`, never in `profiles.role`. A staff writer gets the `writer` role — write and submit, publish nothing — and is created only by invite.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** Publishing was gated on `role === 'admin'`, so the only way to let a writer post was to hand them coupons, payouts and lawyer verification. `profiles.role` could not be the fix: it is editable by the account that owns the row, and a client account was able to set its own role to admin in one request. `app_metadata` is written only by the service role, which makes it the one place a role can be trusted.
+- **Applies to:** `roles` · `auth` · `newsroom`
 
 ### PD-008 — The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts.
 

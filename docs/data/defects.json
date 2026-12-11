@@ -483,6 +483,20 @@
         "lib/api/email-layout.ts",
         "lib/api/invoice-pdf.tsx"
       ]
+    },
+    {
+      "id": "D36",
+      "title": "Any account could promote itself to admin",
+      "severity": "high",
+      "status": "open",
+      "impact": "`profiles` let its owner UPDATE the row with no column restriction, and `getAdminClient()` trusted `profiles.role`. A new client account set its own role to 'admin' in one request and the row returned it; a paid tier went the same way.",
+      "fix": "Privilege now reads auth `app_metadata.role`, which only the service role writes; the profile row must agree or the request stops. A trigger migration refusing these writes outside the service role still needs applying.",
+      "evidence": [
+        "lib/supabase/admin-auth.ts",
+        "lib/auth/roles.ts",
+        "supabase/migrations/20261211000001_profiles_role_is_not_self_assignable.sql",
+        "scripts/invite-writer.mjs"
+      ]
     }
   ]
 }

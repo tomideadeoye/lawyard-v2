@@ -9,6 +9,10 @@
 
 ## 2026-12-11
 
+### Added
+
+- **A newsroom role, and a social card that exists**: The site went live on www, and the first thing it met was a staff writer who could not log in: WordPress login left with the old domain, and the new app only had admin, so writing meant also holding coupons, payouts and lawyer verification. A `writer` role now exists — writes and submits, publishes nothing — created only by invite and held in auth metadata, where the account cannot grant it to itself. Testing that path found a worse problem: a client account could set its own profile `role` to 'admin' and take a paid tier for free, so privilege moved off the editable column and a trigger refuses the write. In the same pass, `/og-image.png` was generated and committed — every page declared it as its social image and the file had never existed, so every share rendered a blank card.
+
 ### Changed
 
 - **What payment onboarding actually demands, written down**: Working the Flutterwave activation end to end produced rules that were not written anywhere: the trading name resolves from the CAC number and auto-fills the address and TIN; the business representative is verified separately from the directors, so a Lagos operator and an overseas director is a supported shape; identity runs through a Mono widget that keeps a per-person profile and cannot be edited once a value is saved, which makes test entry destructive; and address verification passes or fails on the exact string, down to a doubled letter in a street name. All of it now sits in the operations record, because the same three hours would otherwise be spent again by whoever inherits this.

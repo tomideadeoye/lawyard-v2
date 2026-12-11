@@ -1503,6 +1503,23 @@
         "docs/OPERATIONS.md"
       ],
       "defects": []
+    },
+    {
+      "id": "CH-122",
+      "date": "2026-12-11",
+      "type": "added",
+      "title": "A newsroom role, and a social card that exists",
+      "detail": "The site went live on www, and the first thing it met was a staff writer who could not log in: WordPress login left with the old domain, and the new app only had admin, so writing meant also holding coupons, payouts and lawyer verification. A `writer` role now exists — writes and submits, publishes nothing — created only by invite and held in auth metadata, where the account cannot grant it to itself. Testing that path found a worse problem: a client account could set its own profile `role` to 'admin' and take a paid tier for free, so privilege moved off the editable column and a trigger refuses the write. In the same pass, `/og-image.png` was generated and committed — every page declared it as its social image and the file had never existed, so every share rendered a blank card.",
+      "evidence": [
+        "lib/auth/roles.ts",
+        "lib/supabase/admin-auth.ts",
+        "scripts/invite-writer.mjs",
+        "scripts/generate-og-image.mjs",
+        "supabase/migrations/20261211000001_profiles_role_is_not_self_assignable.sql"
+      ],
+      "defects": [
+        "D36"
+      ]
     }
   ]
 }

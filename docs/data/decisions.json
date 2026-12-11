@@ -422,6 +422,19 @@
         "app/directory/pricing",
         "lib/pricing/fx"
       ]
+    },
+    {
+      "id": "PD-036",
+      "date": "2026-12-11",
+      "decision": "Roles live in auth `app_metadata`, never in `profiles.role`. A staff writer gets the `writer` role — write and submit, publish nothing — and is created only by invite.",
+      "rationale": "Publishing was gated on `role === 'admin'`, so the only way to let a writer post was to hand them coupons, payouts and lawyer verification. `profiles.role` could not be the fix: it is editable by the account that owns the row, and a client account was able to set its own role to admin in one request. `app_metadata` is written only by the service role, which makes it the one place a role can be trusted.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "roles",
+        "auth",
+        "newsroom"
+      ]
     }
   ]
 }

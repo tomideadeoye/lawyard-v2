@@ -8,6 +8,7 @@ import {
   POST_CAP_DEFAULTS,
   type PublishingQuota,
 } from '@/lib/directory/publishing'
+import { isStaffRole } from '@/lib/auth/roles'
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>
 
@@ -55,7 +56,11 @@ export async function getPublishingQuota(userId?: string): Promise<PublishingQuo
     .eq('id', uid)
     .maybeSingle()
 
-  const isStaff = profile?.role === 'admin'
+  const { data: { user } } = await supabase.auth.getUser()
+  // Staff status comes from auth metadata, never from the profile row: the row
+  // is writable by its owner, and a role you can grant yourself is not a role.
+  const authRole = (user?.app_metadata as { role?: string } | undefined)?.role
+  const isStaff = isStaffRole(authRole)
   const tier = (profile?.subscription_tier as string) || 'free'
   const paid = isPaidTier(tier)
 

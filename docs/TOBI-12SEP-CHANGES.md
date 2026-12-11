@@ -311,7 +311,7 @@ Status marks: ✅ shipped · 🟡 partial · 🟦 scaffolded · 🔴 not started
 
 **Not built (deliberate):** C01 — needs Tobi · C04 — needs Tobi · C10 — build · C13 — needs Tobi · C16 — build · C18 — build · C19 — park · C20 — build · C21 — needs Tobi.
 
-### Post-build verification — 2026-12-06
+### Post-build verification — 2026-12-10
 
 Re-verified every shipped item against the code after the changeset deployed (`164510d`). The gaps that survived are recorded as defects rather than remembered:
 
@@ -326,6 +326,7 @@ Re-verified every shipped item against the code after the changeset deployed (`1
 | D24 | — | Bloomfield firm is published without meeting the publish gate |
 | D28 | — | About 410 published article slugs were mangled by a past import |
 | D29 | — | Seven WordPress posts have no matching article row |
+| D36 | — | Any account could promote itself to admin |
 
 Full detail, severity and fix notes: [`docs/FEATURE-STATUS.md`](FEATURE-STATUS.md) §6.
 

@@ -234,6 +234,13 @@
       "detail": "One rate, both directions"
     },
     {
+      "id": "S-2026-12-11-01",
+      "type": "session",
+      "label": "www.lawyard.org is serving the new front end with 11,432 article URLs and media on medi…",
+      "date": "2026-12-11",
+      "detail": "Live, and the writer had no door"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1202,6 +1209,14 @@
       "status": "changed"
     },
     {
+      "id": "CH-122",
+      "type": "change",
+      "label": "A newsroom role, and a social card that exists",
+      "date": "2026-12-11",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -1864,6 +1879,13 @@
       "type": "defect",
       "label": "Invoices asked for payment into a placeholder account",
       "status": "fixed",
+      "detail": "high"
+    },
+    {
+      "id": "D36",
+      "type": "defect",
+      "label": "Any account could promote itself to admin",
+      "status": "open",
       "detail": "high"
     },
     {
@@ -3741,6 +3763,21 @@
       "kind": "fixes"
     },
     {
+      "from": "CH-121",
+      "to": "S-2026-12-11-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-122",
+      "to": "S-2026-12-11-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-122",
+      "to": "D36",
+      "kind": "fixes"
+    },
+    {
       "from": "S-2026-10-18-10",
       "to": "C01",
       "kind": "delivers"
@@ -3923,6 +3960,11 @@
     {
       "from": "S-2026-12-06-05",
       "to": "D27",
+      "kind": "found"
+    },
+    {
+      "from": "S-2026-12-11-01",
+      "to": "D36",
       "kind": "found"
     },
     {
