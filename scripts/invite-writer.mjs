@@ -44,7 +44,8 @@ const admin = createClient(url, serviceKey, {
 
 const args = process.argv.slice(2)
 const flags = new Set(args.filter((a) => a.startsWith('--')))
-const email = args.find((a) => !a.startsWith('--') && a.includes('@'))
+const emails = args.filter((a) => !a.startsWith('--') && a.includes('@')).map((a) => a.toLowerCase())
+const email = emails[0]
 const nameIndex = args.indexOf('--name')
 const fullName = nameIndex >= 0 ? args[nameIndex + 1] : null
 
@@ -96,36 +97,19 @@ async function list() {
   console.log(staff.length ? staff.join('\n') : 'No newsroom accounts yet.')
 }
 
-async function main() {
-  if (flags.has('--list')) return list()
-
-  if (!email) {
-    console.error('Usage: node scripts/invite-writer.mjs <email> [--name "Full Name"] [--resend] [--revoke] [--list]')
-    process.exit(1)
-  }
-  const target = email.toLowerCase()
+async function grantWriter(target, { resend }) {
   const existing = await findUser(target)
-
-  if (flags.has('--revoke')) {
-    if (!existing) {
-      console.error(`${target} has no account — nothing to revoke.`)
-      process.exit(1)
-    }
-    await setRole(existing, 'client')
-    console.log(`${target} is no longer a writer. The account still exists as a directory account.`)
-    return
-  }
 
   if (existing) {
     await setRole(existing, 'writer')
-    if (flags.has('--resend')) {
+    if (resend) {
       const { error } = await admin.auth.resetPasswordForEmail(target, {
         redirectTo: `${siteUrl}/auth/callback?next=/dashboard/publish`,
       })
       if (error) throw error
-      console.log(`Role confirmed as writer. Password reset link sent to ${target}.`)
+      console.log(`writer  ${target}  (already existed) — sign-in link sent`)
     } else {
-      console.log(`Role confirmed as writer for ${target}. No email sent — add --resend to send a sign-in link.`)
+      console.log(`writer  ${target}  (already existed) — no email sent, add --resend`)
     }
     return
   }
@@ -140,7 +124,33 @@ async function main() {
   if (error) throw error
 
   await setRole(data.user, 'writer')
-  console.log(`Invited ${target} as a writer. They receive one email; the link signs them in and lands on Content Studio.`)
+  console.log(`writer  ${target}  — invited`)
+}
+
+async function main() {
+  if (flags.has('--list')) return list()
+
+  if (!emails.length) {
+    console.error('Usage: node scripts/invite-writer.mjs <email> [<email> ...] [--name "Full Name"] [--resend] [--revoke] [--list]')
+    process.exit(1)
+  }
+
+  if (flags.has('--revoke')) {
+    for (const target of emails) {
+      const existing = await findUser(target)
+      if (!existing) {
+        console.error(`${target} has no account — nothing to revoke.`)
+        continue
+      }
+      await setRole(existing, 'client')
+      console.log(`${target} is no longer a writer. The account still exists as a directory account.`)
+    }
+    return
+  }
+
+  for (const target of emails) {
+    await grantWriter(target, { resend: flags.has('--resend') })
+  }
 }
 
 main().catch((error) => {

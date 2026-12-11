@@ -349,6 +349,29 @@ node scripts/invite-writer.mjs writer@lawyard.org --revoke      # back to a dire
   `profiles.role = 'admin'`. A disagreement is logged and refused, because it
   means the profile row was written outside the application.
 
+## Who had WordPress access
+
+Read from the WordPress install itself, 11 Dec 2026, not from memory.
+
+- **19 accounts could write**: 5 administrators, 11 editors, 1 author, 2 contributors — out of **1,491 accounts total**, the rest being WooCommerce customer signups (spam: `seoseo…`, `oglyadoviy.space`, `anonmails.de`). The 1,472 customer accounts carry no editorial rights and are **not** migrated; they are the reason a "migrate all users" instruction would be a disaster.
+- The newest editorial account is `lawyard_staff2` (registered Apr 2026), which is the shape of the writer who could not log in after the domain moved.
+- `renixconsulting` (an outside agency) holds **administrator** on WordPress. If that engagement has ended, the account should be removed before the install is retired.
+- **The install is still alive** on `box5547.bluehost.com` (`162.241.218.79`). It is unreachable through the domain because `www` now serves this application, but it answers normally when the hostname is pinned to that address:
+
+```bash
+curl --resolve www.lawyard.org:443:162.241.218.79 https://www.lawyard.org/wp-login.php
+```
+
+- The application still holds an administrator application password (`WP_USERNAME` / `WP_APP_PASSWORD`), so the user list is one call away:
+
+```bash
+curl -sS --resolve www.lawyard.org:443:162.241.218.79 \
+  -u "$WP_USERNAME:$WP_APP_PASSWORD" \
+  "https://www.lawyard.org/wp-json/wp/v2/users?roles=administrator,editor,author,contributor&per_page=100&context=edit"
+```
+
+- **Migrating a writer is an invite, not a password copy.** WordPress stores phpass hashes; this application stores nothing compatible. Invite each person, let them set their own credential, and retire the WordPress account with the install.
+
 ## Article ingest
 
 `POST /api/ingest/articles` is the application's own publishing endpoint. It
