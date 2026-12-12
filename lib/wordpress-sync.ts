@@ -12,12 +12,84 @@ import { createClient } from "@supabase/supabase-js";
 const WP = (process.env.WP_API_URL || "https://www.lawyard.org/wp-json/wp/v2").replace(/\/$/, "");
 const WP_AUTH = `Basic ${Buffer.from(`${process.env.WP_USERNAME}:${process.env.WP_APP_PASSWORD}`).toString("base64")}`;
 
+/**
+ * Optional direct route to the WordPress origin.
+ *
+ * `www.lawyard.org` is served by Vercel, which denies `/wp-json` at the edge
+ * (system mitigation — WordPress API paths look like attack probes, and the
+ * Hobby plan offers no bypass). The origin still answers, so when
+ * `WP_ORIGIN_IP` is set the request is sent there directly, reusing the
+ * `www` TLS certificate by passing it as the SNI servername.
+ */
+const WP_ORIGIN_IP = (process.env.WP_ORIGIN_IP || "").trim();
+
+export class WordPressError extends Error {
+  status?: number;
+  code?: string;
+
+  constructor(message: string, status?: number, code?: string) {
+    super(message);
+    this.name = "WordPressError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
 export interface SyncResult {
   fetched: number;
   inserted: number;
   skipped: number;
   failed: number;
   newest: string | null;
+}
+
+/** WordPress rejects a bare `YYYY-MM-DD` in `after`; it needs a full timestamp. */
+export function normaliseSince(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const trimmed = value.trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? `${trimmed}T00:00:00` : trimmed;
+}
+
+async function wpFetch(url: string, headers: Record<string, string>): Promise<Response> {
+  if (!WP_ORIGIN_IP) {
+    return fetch(url, { headers, cache: "no-store" });
+  }
+
+  const target = new URL(url);
+  const { request } = await import("node:https");
+
+  return new Promise<Response>((resolve, reject) => {
+    const outgoing = request(
+      {
+        host: WP_ORIGIN_IP,
+        servername: target.hostname,
+        port: Number(target.port) || 443,
+        path: `${target.pathname}${target.search}`,
+        method: "GET",
+        headers: { ...headers, host: target.hostname },
+      },
+      (incoming) => {
+        const chunks: Buffer[] = [];
+        incoming.on("data", (chunk: Buffer) => chunks.push(chunk));
+        incoming.on("end", () => {
+          const responseHeaders = new Headers();
+          for (const [key, value] of Object.entries(incoming.headers)) {
+            if (value !== undefined) {
+              responseHeaders.set(key, Array.isArray(value) ? value.join(", ") : String(value));
+            }
+          }
+          resolve(
+            new Response(Buffer.concat(chunks), {
+              status: incoming.statusCode ?? 200,
+              headers: responseHeaders,
+            }),
+          );
+        });
+      },
+    );
+    outgoing.on("error", reject);
+    outgoing.end();
+  });
 }
 
 const stripHtml = (html = "") =>
@@ -35,11 +107,26 @@ const isUrl = (value: unknown): value is string =>
   typeof value === "string" && /^https?:\/\//i.test(value);
 
 async function wpJson<T>(pathname: string): Promise<T> {
-  const response = await fetch(`${WP}${pathname}`, {
-    headers: { Authorization: WP_AUTH, Accept: "application/json" },
-    cache: "no-store",
+  const response = await wpFetch(`${WP}${pathname}`, {
+    Authorization: WP_AUTH,
+    Accept: "application/json",
   });
-  if (!response.ok) throw new Error(`WordPress ${pathname}: ${response.status}`);
+
+  if (!response.ok) {
+    let code: string | undefined;
+    try {
+      const body = (await response.json()) as { code?: string };
+      code = body?.code;
+    } catch {
+      // A non-JSON body (an edge block page, for instance) still carries a status.
+    }
+    throw new WordPressError(
+      `WordPress ${pathname}: ${response.status}${code ? ` (${code})` : ""}`,
+      response.status,
+      code,
+    );
+  }
+
   return (await response.json()) as T;
 }
 
@@ -52,7 +139,7 @@ export async function syncWordPress(options: { since?: string; limit?: number } 
   const limit = options.limit ?? 200;
 
   // Default window: everything newer than the newest row we already hold.
-  let since = options.since;
+  let since = normaliseSince(options.since);
   if (!since) {
     const { data } = await supabase
       .from("articles")
@@ -87,9 +174,17 @@ export async function syncWordPress(options: { since?: string; limit?: number } 
         `/posts?per_page=${perPage}&page=${page}&status=publish&after=${since}&orderby=date&order=asc` +
           `&_fields=id,slug,date,title,excerpt,content,categories,featured_media`
       );
-    } catch {
-      // WordPress answers 400 once the page number passes the last page.
-      break;
+    } catch (error) {
+      // WordPress answers 400 once the page number passes the last page. Any
+      // other failure is real and must not be mistaken for an empty window —
+      // a rejected `after`, an expired credential or an edge block all used to
+      // surface here as "fetched 0", which looks identical to "nothing new".
+      const pastLastPage =
+        page > 1 &&
+        error instanceof WordPressError &&
+        (error.code === "rest_post_invalid_page_number" || error.status === 400);
+      if (pastLastPage) break;
+      throw error;
     }
     posts.push(...batch);
     if (batch.length < perPage) break;

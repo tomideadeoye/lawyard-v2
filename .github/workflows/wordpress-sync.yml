@@ -1,0 +1,35 @@
+name: WordPress sync
+
+# Pull newly published articles into the site's database.
+#
+# Vercel's Hobby plan caps cron entries at two and both are in use, so the
+# schedule lives here instead of in vercel.json. Hourly keeps the front page
+# within an hour of the newsroom without needing a reservation.
+#
+# Requires two repository secrets:
+#   SITE_URL     e.g. https://www.lawyard.org
+#   CRON_SECRET  the same value set in the Vercel environment
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: wordpress-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger sync
+        run: |
+          set -euo pipefail
+          response=$(curl -sS --fail-with-body -w '\n%{http_code}' \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${SITE_URL}/api/cron/sync-wordpress")
+          echo "$response"
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

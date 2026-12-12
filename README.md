@@ -9,7 +9,7 @@ Single Next.js app with three route groups:
 ```text
 lawyard-v2/
 ├── app/
-│   ├── (main)/         # lawyard.org — Media platform (articles, podcasts, TV, Corporate Posts)
+│   ├── (main)/         # www.lawyard.org — Media platform (articles, podcasts, TV, Corporate Posts)
 │   ├── admin/          # /admin — Dashboard (lawyer verification, content, subscribers, ads)
 │   └── directory/      # /directory — Legal marketplace (lawyers, chambers, search)
 ├── lib/                # Shared utilities, Supabase clients, API helpers
@@ -248,9 +248,19 @@ ADMIN_EMAIL=admin@lawyard.org
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# WordPress
-WP_API_URL=https://www.lawyard.org/wp-json/wp/v2
-WP_USERNAME=danieladebayo
+# Media (Cloudflare R2, served at media.lawyard.org)
+R2_ACCOUNT_ID=
+R2_ENDPOINT=
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=media-lawyard
+
+# News origin (feed, news sitemap, news robots). Defaults to https://www.lawyard.org
+NEXT_PUBLIC_NEWS_URL=
+
+# WordPress — retired 11 Dec 2026. Only needed while PUBLISH_TO_WORDPRESS is on.
+WP_API_URL=
+WP_USERNAME=
 WP_APP_PASSWORD=
 
 # Slack (Directory App — dedicated, separate from newsletter bot)
@@ -285,10 +295,23 @@ vercel --prod
 # Set CRON_SECRET env var in Vercel dashboard (protects /api/cron/expire-subscriptions)
 ```
 
-Domain routing via middleware:
-- `lawyard.org` → main site
-- `admin.lawyard.org` → /admin
-- `directory.lawyard.org` → /directory
+Domain routing via middleware (one project, three hosts):
+
+| Host | Serves |
+|---|---|
+| `www.lawyard.org` | the news site — canonical, indexable |
+| `lawyard.org` | 308 → `www`, every path |
+| `directory.lawyard.org` | the directory, rewritten to the root |
+| `preview.lawyard.org`, `*.vercel.app` | the same build, `noindex` |
+
+`robots.txt` and `sitemap.xml` are host-aware: the news host gets the article
+sitemap (`app/sitemap-news.xml`), the directory gets its own. DNS lives at
+Cloudflare; the records and the promotion runbook are in
+[`docs/CUTOVER.md`](docs/CUTOVER.md) §4 and §9.
+
+**Package manager note:** `.npmrc` sets `node-linker=hoisted`. Do not remove it —
+with pnpm's default symlinked layout, Vercel rejects the function package and
+sharp's libvips shared object never reaches the runtime, so every upload fails.
 
 ---
 
@@ -353,7 +376,7 @@ Domain routing via middleware:
 - [ ] pg_cron: auto-archive stuck `pending_payment` > 24h
 - [ ] PDF download infrastructure
 - [ ] Error boundaries on all routes
-- [ ] 301 redirects from old WordPress URLs
+- [x] 301 redirects from old WordPress URLs (`docs/CUTOVER.md` §2 — verified live 11 Dec 2026)
 - [x] Subscription expiry cron job (Vercel Cron, daily at midnight)
 - [x] Paystack webhook fix (service role, chamber subs, featured flag)
 - [ ] Email notification system

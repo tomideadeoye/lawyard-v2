@@ -1,10 +1,13 @@
 # Lawyard Directory — Architecture
 
 ## Overview
-Legal directory + legal media platform for Nigeria. Dual-site on a single Vercel deployment:
-- **Main site** (`lawyard.org`): Legal news, opinions, podcasts, TV, corporate posts, shop
+Legal directory + legal media platform for Nigeria. Three hosts on a single Vercel deployment:
+- **News site** (`www.lawyard.org`): Legal news, opinions, podcasts, TV, corporate posts, shop. Promoted from WordPress on 11 December 2026 — see `CUTOVER.md` §9.
 - **Directory** (`directory.lawyard.org`): Searchable lawyer/chamber directory with subscriptions, payments, inquiries
 - **Admin portal** (`/admin`): Content management, lawyer verification, transactions, coupons, settings
+
+The apex `lawyard.org` 308s to `www`, which is the canonical host the search
+index has held since the WordPress years.
 
 ## Tech Stack
 | Layer | Technology |
@@ -22,10 +25,45 @@ Legal directory + legal media platform for Nigeria. Dual-site on a single Vercel
 | Chat/Ops | Slack webhooks + interactive buttons |
 
 ## Domain Architecture
-- Single Vercel project `lawyard-v2` serves both sites via host-based rewrites
-- `vercel.json` routes `directory.lawyard.org/*` → `/directory/*`
-- Middleware also handles host rewrite via `x-forwarded-host`
-- Production URL: `https://directory.lawyard.org`
+
+One Vercel project (`lawyard-v2`) serves three public hosts. `middleware.ts` is
+the only router — `vercel.json` carries the install/build command and cron
+definitions, nothing else.
+
+| Host | Serves | Notes |
+|---|---|---|
+| `www.lawyard.org` | the news site (`app/(main)/*`) | canonical; indexable |
+| `lawyard.org` | 308 → `www` on every path | one canonical hostname, so articles are not split |
+| `directory.lawyard.org` | `app/directory/*`, rewritten to the root | own robots/sitemap |
+| `preview.lawyard.org` | the same build as `www` | `x-robots-tag: noindex` and a full-disallow `robots.txt` |
+| `*.vercel.app` | the same build | `noindex` |
+
+Three rules the middleware enforces, in order:
+
+1. **Apex collapses to `www`** before anything else, so a link to
+   `lawyard.org/insights/x` costs one hop, not two.
+2. **Account surfaces belong to the directory.** `/login` and `/signup` on the
+   news host redirect to `directory.lawyard.org`, and `/directory/*` on the news
+   host redirects the same way — a session minted on the wrong cookie jar is a
+   dead end.
+3. **Search-engine files are per host.** `robots.txt` and `sitemap.xml` are
+   rewritten to `app/robots-news.txt` / `app/sitemap-news.xml` on the news host
+   and left to `app/robots.ts` / `app/sitemap.ts` on the directory. One build
+   must not advertise the other site's archive.
+
+### The legacy URL surface
+
+WordPress owned this domain for fourteen years, so the old paths are handled
+explicitly rather than left to 404. `next.config.js` holds the static map;
+`app/news/[slug]/route.ts` and `app/product/[slug]/route.ts` resolve slugs
+against the database. The full table lives in `CUTOVER.md` §2. Two details worth
+knowing before touching them:
+
+- `/news/<slug>` resolves three ways: the exact slug, the slug normalised the way
+  media keys are (the `₦` mangling, D28), then `article_slug_aliases` — the 152
+  renames WordPress recorded in `_wp_old_slug`.
+- An unknown slug returns 404. A redirect to the homepage would be a soft 404
+  and would teach Google to keep re-crawling a URL that will never exist.
 
 ## Article rendering
 
@@ -60,6 +98,7 @@ helpers so rendering code never hand-writes a path.
 | Article cover, card | `articles/<slug>/card-800.webp` | |
 | Article cover, thumb | `articles/<slug>/thumb-400.webp` | |
 | Image inside the body | `articles/<slug>/inline-<sha1>.webp` | content-addressed |
+| Attachment linked from a body | `documents/<sha1>.<ext>` | PDF, Word, MP4 — moved as-is, never re-encoded |
 | Ad creative | `ads/<ad-id>/creative-<sha1>.webp` | keyed by slot |
 | Profile avatar | `profiles/<user-id>/avatar-320.webp` | one per user |
 | Firm gallery | `firms/<firm-id>/gallery-<sha1>.webp` | many per firm |
@@ -74,11 +113,15 @@ helpers so rendering code never hand-writes a path.
    frame.
 2. `ingest.ts` auto-orients, strips all metadata (EXIF, GPS, camera tags), and
    encodes WebP derivatives at the widths the key names. It returns a manifest —
-   key, dimensions, byte size and variants — never a bare URL.
+   key, dimensions, byte size and variants — never a bare URL. `sharp` is loaded
+   lazily, on first use: importing it at module scope made every page that
+   re-exported an upload action pay for a native module, and turned a marketing
+   page into a 500 when the binary was missing.
 3. `publish.ts` HEADs each key first and skips what is already there, so a
    re-run of a migration writes the bytes once.
 4. `r2.ts` is the writer: HEAD and PUT against R2, signed with SigV4. Two verbs,
-   no SDK.
+   no SDK. The request timeout scales with the body — a flat 30 seconds is right
+   for a 200 KB cover and wrong for the 23 MB judgments in the archive.
 
 `POST /api/upload/corporate-posts` is the route that wires these together. It
 requires an authenticated user, an `alt` description and an explicit `kind` plus
@@ -93,8 +136,11 @@ Rules that are cheap to follow now and expensive to break later:
 - **Never a bare UUID as a filename.** The owner is in the directory name and the
   content hash is in the file name, so an object can be traced to its row and a
   duplicate recognised without downloading it.
-- **The extension describes the bytes.** New writes are WebP. The WordPress-era
-  `.jpg` keys under `/wp-content/uploads` are read-only leftovers.
+- **The extension describes the bytes.** New writes are WebP, or the original
+  container for a document. Nothing under `/wp-content/uploads` is referenced
+  any more — the migration moved 852 body images and 124 attachments, and
+  `select count(*) from articles where content like '%lawyard.org/wp-content%'`
+  is the check that keeps it that way.
 - **Do not reuse a slug for a different article.** Renaming orphans objects
   harmlessly; reusing one makes the old cover serve for a new story.
 - **Dimensions travel with the row.** `ad_slots.image_width` / `image_height` and
@@ -123,7 +169,8 @@ Rules that are cheap to follow now and expensive to break later:
 | Resend | `RESEND_API_KEY` | Transactional emails |
 | Brevo | `BREVO_API_KEY`, `BREVO_PROD/TEST_LIST_ID` | Marketing, SMTP |
 | Slack | `SLACK_WEBHOOK_*`, `DIRECTORY_SLACK_SIGNING_SECRET` | Notifications, approvals |
-| WordPress | `WP_API_URL`, `WP_USERNAME`, `WP_APP_PASSWORD` | Article syndication |
+| Cloudflare R2 | `R2_ACCOUNT_ID`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Public media (`media.lawyard.org`) |
+| WordPress | `WP_API_URL`, `WP_USERNAME`, `WP_APP_PASSWORD` | **Retired 11 Dec 2026.** Kept in env only so the opt-in `PUBLISH_TO_WORDPRESS` mirror can be switched off cleanly; no page reads from it |
 | Google OAuth | — (GC Console: Directory Signin project) | Social login |
 | Turnstile | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | CAPTCHA |
 
@@ -142,14 +189,22 @@ Rules that are cheap to follow now and expensive to break later:
 
 ## Deployment
 - **Platform:** Vercel (auto-deploy from GitHub pushes to `main`)
-- **Package manager:** pnpm
+- **Package manager:** pnpm, with `node-linker=hoisted` in `.npmrc`
+  - The hoisted layout is not cosmetic. pnpm's default symlinked store breaks two
+    things on Vercel: function packaging rejects symlinked directories, and the
+    tracer follows sharp's `.node` binary but not the libvips `.so` beside it, so
+    the function ships and every upload fails with `ERR_DLOPEN_FAILED`. See
+    `next.config.js` `outputFileTracingIncludes` for the other half of that fix.
 - **Build:** `pnpm build`
 - **Supabase Edge Function:** `publish-scheduled` — hourly cron, publishes scheduled corporate posts + auto-approves stale articles
 
 ## Key Env Notes
-- `NEXT_PUBLIC_SITE_URL` controls all canonical URLs, callback URLs, email logo URLs, Slack links
+- `NEXT_PUBLIC_SITE_URL` — the **directory** origin (`https://directory.lawyard.org`). It drives canonical URLs, auth callbacks, email logo URLs and Slack links.
+- `NEXT_PUBLIC_NEWS_URL` — the **news** origin (defaults to `https://www.lawyard.org`). Used by the feed, the news sitemap and the news robots file.
+- `R2_ACCOUNT_ID` / `R2_ENDPOINT` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` — media writes. Absent, `isConfigured()` is false and uploads answer 503 rather than half-writing.
 - Local: `http://localhost:3000` (`.env.local`)
-- Production: `https://directory.lawyard.org` (Vercel env)
+- Production directory: `https://directory.lawyard.org`
+- Production news: `https://www.lawyard.org`
 
 ## Google OAuth (Google Cloud Console)
 - **Project:** Directory Signin
