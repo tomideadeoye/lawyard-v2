@@ -485,3 +485,11 @@ should point at whichever host currently serves the news site.
 - **Accepted document:** bank statement, last three months, in the representative's name, with the address printed on it. A Moniepoint statement of 45 pages covering 12 Sep–11 Dec 2026 is what verified.
 - **What the checklist actually asks for:** BVN, NIN, international passport, Certificate of Incorporation, Memorandum of Association. **No corporate bank account is required at activation** — settlement is configured afterwards, and a statement in the company's name is the logical choice when it exists.
 
+## Platform status — 12 Dec 2026
+
+- **The application is offline.** Vercel answers **402 `DEPLOYMENT_DISABLED`** on both hosts (`directory.lawyard.org`, `preview.lawyard.org`) with a body reading "Payment required", so the account is billing-suspended rather than broken.
+- **`www.lawyard.org` and the apex were pointed back at the WordPress install** (`box5547.bluehost.com`, 162.241.218.79) to keep the news site serving. That is the correct holding position: a working WordPress beats a dead new front end.
+- **Consequences while it lasts:** newsroom invite links point at the directory host and fail; the admin surface is unreachable; nothing deployed since the suspension is public.
+- **Restore order, strictly:** settle the Vercel account → confirm both hosts answer 200 → point `www` back to Vercel → watch for 72 hours before retiring WordPress. Re-pointing the domain before the deployment answers 200 removes the fallback.
+- **The WordPress install is public again and its application password still works.** Until it is retired, treat `WP_APP_PASSWORD` as a live credential and rotate it at retirement rather than assuming the cutover disabled it.
+
