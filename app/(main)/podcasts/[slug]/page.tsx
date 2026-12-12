@@ -1,7 +1,26 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { getPodcastBySlug, formatDate } from '@/lib/api/articles'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+
+/** One published episode, cached like the article it sits beside. */
+export const revalidate = 300
+
+/** The recent shelf is known at build time; the archive renders on demand. */
+export async function generateStaticParams() {
+  try {
+    const supabase = createPublicClient()
+    const { data } = await supabase
+      .from('podcasts')
+      .select('slug')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false })
+      .limit(50)
+    return (data ?? []).map((row) => ({ slug: row.slug as string }))
+  } catch {
+    return []
+  }
+}
 
 export default async function PodcastDetailPage({
   params,
@@ -9,7 +28,7 @@ export default async function PodcastDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const podcast = await getPodcastBySlug(supabase, slug)
   if (!podcast) notFound()
 

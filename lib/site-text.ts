@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 
 /**
  * Editable site copy.
@@ -29,7 +29,7 @@ export const getSiteText = cache(async (): Promise<SiteText> => {
   const map: SiteText = { ...SITE_TEXT_DEFAULTS }
 
   try {
-    const supabase = await createClient()
+    const supabase = createPublicClient()
     const { data, error } = await supabase.from('site_text').select('key, value')
     if (error) return map
 

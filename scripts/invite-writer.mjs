@@ -46,7 +46,6 @@ const admin = createClient(url, serviceKey, {
 const args = process.argv.slice(2)
 const flags = new Set(args.filter((a) => a.startsWith('--')))
 const emails = args.filter((a) => !a.startsWith('--') && a.includes('@')).map((a) => a.toLowerCase())
-const email = emails[0]
 const nameIndex = args.indexOf('--name')
 const fullName = nameIndex >= 0 ? args[nameIndex + 1] : null
 const roleIndex = args.indexOf('--role')

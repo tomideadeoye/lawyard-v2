@@ -1,6 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { getPublishedPodcasts } from '@/lib/api/articles'
 import TVPageClient from './TVPageClient'
+
+/** A published video list is the same for every visitor: build it on a timer. */
+export const revalidate = 300
 
 export const metadata = {
   title: 'Lawyard TV – Lawyard',
@@ -8,7 +11,7 @@ export const metadata = {
 }
 
 export default async function TVPage() {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const allPodcasts = await getPublishedPodcasts(supabase, { limit: 50 })
   const videos = allPodcasts.filter(p => p.media_type === 'video')
 

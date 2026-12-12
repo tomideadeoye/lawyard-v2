@@ -7,6 +7,12 @@
 > and appear as nodes in `docs/data/graph.json` — nothing is retyped into a second place.
 > **Newest first.** Add an entry to the JSON; it lands under the right date by itself.
 
+## 2026-12-12
+
+### Fixed
+
+- **The reader is cached, so a crawl is no longer a render**: Every public page built its Supabase client from cookies(), which takes a route off the static path: a full render plus four database round trips per request. With eleven thousand indexed URLs re-crawled that became about a million invocations against some six thousand eight hundred real views. Public reads now use a client that touches no request state (lib/supabase/public.ts); the article, category, podcast and television routes revalidate every five minutes; the newest fifty articles and the seven navigation categories are prerendered, and any other slug renders on first visit and is cached from then on. Verified locally: an un-prerendered slug returned x-nextjs-cache MISS once, then HIT with s-maxage=300. lib/reader-cache.test.ts fails if a public page imports the session client again.
+
 ## 2026-12-11
 
 ### Added

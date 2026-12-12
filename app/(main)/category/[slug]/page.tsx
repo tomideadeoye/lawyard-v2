@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { getPublishedArticles } from "@/lib/api/articles"
 import { coverSrc } from "@/lib/images"
 import { notFound } from "next/navigation"
@@ -7,7 +7,28 @@ import NewsletterBanner from "@/components/NewsletterBanner"
 import AdSlot from "@/components/ads/ad-slot"
 import { getSiteText } from "@/lib/site-text"
 
-export const dynamic = "force-dynamic"
+/**
+ * A category is a query over published articles — the same list for every
+ * visitor — so it is cached like the article it links to.
+ */
+export const revalidate = 300
+
+/**
+ * The seven categories the navigation actually links to. Each is a page the
+ * crawler asks for directly, so each is built ahead of demand; a category that
+ * appears later still works on its first visit.
+ */
+export async function generateStaticParams() {
+  return [
+    { slug: 'news' },
+    { slug: 'opinions' },
+    { slug: 'features' },
+    { slug: 'lawyard-spotlight' },
+    { slug: 'judgements' },
+    { slug: 'regulatory-updates' },
+    { slug: 'corporate-post' },
+  ]
+}
 
 const LEGISLATIONS_LIST = [
   { id: "l-1", title: "INSTITUTE OF CHARTERED ACCOUNTANTS OF NIGERIA ACT" },
@@ -23,7 +44,7 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const siteText = await getSiteText()
   let dbArticles: any[] = []
 

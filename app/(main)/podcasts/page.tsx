@@ -1,6 +1,9 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 import { getPublishedPodcasts } from '@/lib/api/articles'
 import { PodcastCard } from '@/components/ui/podcast-card'
+
+/** A published episode list is the same for every visitor: build it on a timer. */
+export const revalidate = 300
 
 export const metadata = {
   title: 'Podcasts – Lawyard',
@@ -8,7 +11,7 @@ export const metadata = {
 }
 
 export default async function PodcastsPage() {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const podcasts = await getPublishedPodcasts(supabase, { limit: 50 })
 
   return (

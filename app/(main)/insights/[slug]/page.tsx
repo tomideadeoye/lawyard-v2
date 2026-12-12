@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
-import { getArticleBySlug } from '@/lib/api/articles'
+import { getPublicArticle } from '@/lib/api/articles'
+import { createPublicClient } from '@/lib/supabase/public'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { MOCK_ARTICLES_DATA } from '../mockArticles'
@@ -16,14 +16,45 @@ import {
   socialImage,
 } from '@/lib/seo'
 
+/**
+ * A published article is the same document for every visitor, so it is rendered
+ * once and served from the edge until it expires. Five minutes is the
+ * compromise between "an edit appears" and "every crawler is a function run".
+ */
+export const revalidate = 300
+
+/**
+ * The newest fifty stories are rendered at build time — they are what the front
+ * page, the feed and the crawlers ask for first. Every other of the eleven
+ * thousand slugs renders on its first visit and is cached from then on, so the
+ * archive warms itself under real demand instead of a twelve-minute build.
+ */
+export async function generateStaticParams() {
+  try {
+    const supabase = createPublicClient()
+    const { data } = await supabase
+      .from('articles')
+      .select('slug')
+      .eq('status', 'published')
+      .order('created_at', { ascending: false })
+      .limit(50)
+    return (data ?? []).map((row) => ({ slug: row.slug as string }))
+  } catch {
+    // A build without a database still has to produce a deployable site: the
+    // pages render on demand instead.
+    return []
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const supabase = await createClient()
-  const article = await getArticleBySlug(supabase, slug)
+  // The page below asks for the same slug; `cache()` in the reader makes the
+  // pair a single query.
+  const article = await getPublicArticle(slug)
 
   const mock = article ? null : MOCK_ARTICLES_DATA[slug]
   const title = article?.title ?? mock?.title ?? 'Article'
@@ -77,10 +108,9 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const supabase = await createClient()
 
   // 1. Fetch from database or fall back to mock data
-  const article = await getArticleBySlug(supabase, slug)
+  const article = await getPublicArticle(slug)
   
   let articleData = null
   if (article) {

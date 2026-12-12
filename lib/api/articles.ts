@@ -1,5 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { cache } from 'react'
+import { unstable_cache } from 'next/cache'
 import { reportQuery } from '@/lib/supabase/report'
+import { createPublicClient } from '@/lib/supabase/public'
 
 export interface ArticleWithAuthor {
   id: string
@@ -92,6 +95,29 @@ export async function getPublishedArticles(
   return (data || []) as unknown as ArticleWithAuthor[]
 }
 
+/**
+ * The feed, cached across requests.
+ *
+ * `/insights` reads `searchParams` for its category filter, and a page that
+ * reads `searchParams` is rendered per request no matter what — so the caching
+ * has to sit on the query rather than on the route. A minute is short enough
+ * that a new story shows on the next refresh and long enough that a crawler
+ * sweeping the feed costs one query, not one per hit.
+ */
+export const getCachedPublishedArticles = unstable_cache(
+  async (opts?: {
+    category?: string
+    articleType?: string
+    excludeType?: string | string[]
+    limit?: number
+  }) => {
+    const supabase = createPublicClient()
+    return getPublishedArticles(supabase, opts)
+  },
+  ['published-articles'],
+  { revalidate: 60 }
+)
+
 export async function getArticleBySlug(supabase: SupabaseClient, slug: string) {
   const { data, error } = await supabase
     .from('articles')
@@ -103,6 +129,18 @@ export async function getArticleBySlug(supabase: SupabaseClient, slug: string) {
   if (error && error.code !== 'PGRST116') reportQuery('getArticleBySlug', error, { slug })
   return data as ArticleWithAuthor | null
 }
+
+/**
+ * One published article, as the reader sees it.
+ *
+ * `cache()` matters more than it looks: `generateMetadata` and the page both ask
+ * for the same slug, and without this the row is fetched twice on every render.
+ * One call, one query, both consumers.
+ */
+export const getPublicArticle = cache(async (slug: string) => {
+  const supabase = createPublicClient()
+  return getArticleBySlug(supabase, slug)
+})
 
 export async function getRelatedArticles(
   supabase: SupabaseClient,

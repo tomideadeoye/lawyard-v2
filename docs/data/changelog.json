@@ -1534,6 +1534,25 @@
         "scripts/generate-og-image.mjs"
       ],
       "defects": []
+    },
+    {
+      "id": "CH-124",
+      "date": "2026-12-12",
+      "type": "fixed",
+      "title": "The reader is cached, so a crawl is no longer a render",
+      "detail": "Every public page built its Supabase client from cookies(), which takes a route off the static path: a full render plus four database round trips per request. With eleven thousand indexed URLs re-crawled that became about a million invocations against some six thousand eight hundred real views. Public reads now use a client that touches no request state (lib/supabase/public.ts); the article, category, podcast and television routes revalidate every five minutes; the newest fifty articles and the seven navigation categories are prerendered, and any other slug renders on first visit and is cached from then on. Verified locally: an un-prerendered slug returned x-nextjs-cache MISS once, then HIT with s-maxage=300. lib/reader-cache.test.ts fails if a public page imports the session client again.",
+      "evidence": [
+        "lib/supabase/public.ts",
+        "lib/api/articles.ts",
+        "lib/ads.ts",
+        "lib/site-text.ts",
+        "app/(main)/page.tsx",
+        "app/(main)/insights/[slug]/page.tsx",
+        "app/(main)/category/[slug]/page.tsx",
+        "app/(main)/tv/[slug]/page.tsx",
+        "lib/reader-cache.test.ts"
+      ],
+      "defects": []
     }
   ]
 }

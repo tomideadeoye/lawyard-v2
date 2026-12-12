@@ -1,5 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
-import { getPublishedArticles } from '@/lib/api/articles'
+import { getCachedPublishedArticles } from '@/lib/api/articles'
 import { ArticleCard } from '@/components/ui/article-card'
 import Link from 'next/link'
 
@@ -25,8 +24,7 @@ export default async function InsightsPage({
   searchParams: Promise<{ category?: string }>
 }) {
   const { category } = await searchParams
-  const supabase = await createClient()
-  const articles = await getPublishedArticles(supabase, {
+  const articles = await getCachedPublishedArticles({
     category: category || undefined,
     // Corporate Posts are normally kept off the news feed, but when the reader
     // explicitly asks for that category they are the only thing worth showing.

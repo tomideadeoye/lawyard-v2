@@ -1507,6 +1507,66 @@
       "defects": [
         "D36"
       ]
+    },
+    {
+      "id": "S-2026-12-12-01",
+      "date": "2026-12-12",
+      "label": "A crawl should not cost a render",
+      "labelStyle": "dash",
+      "focus": "The deployment was paused at the spend cap after roughly a million function invocations against about six thousand eight hundred views. Not traffic: the shared Supabase client read cookies() on every public page, so each of eleven thousand indexed URLs was a cold render. The reader is cached now, and a test guards the cache.",
+      "whatChanged": [
+        {
+          "title": "A public client that reads no request state",
+          "detail": "`lib/supabase/public.ts` is the read path for anything a visitor sees without signing in. Session-bound reads — dashboards, inquiries, plans — still go through `lib/supabase/server.ts`."
+        },
+        {
+          "title": "The reader revalidates instead of rendering per request",
+          "detail": "Article, category, podcast and television routes carry `revalidate = 300`; the home page and `/insights` lost `force-dynamic`. The newest fifty articles and the seven navigation categories are prerendered; the rest of the archive warms on first visit."
+        },
+        {
+          "title": "The feed caches its query, not its route",
+          "detail": "`/insights` reads `searchParams` for its category filter, which renders per request no matter what, so `getCachedPublishedArticles` holds the query for sixty seconds instead."
+        },
+        {
+          "title": "One article query for metadata and body",
+          "detail": "`getPublicArticle` is wrapped in `cache()`, so the pair of calls that used to fetch the same row twice is one query per render."
+        },
+        {
+          "title": "The legacy redirect leaves the render path",
+          "detail": "`/news/[slug]` no longer declares `force-dynamic` and uses the public client, so its 301 is served with `public, s-maxage=86400` instead of a database lookup per hit."
+        }
+      ],
+      "rationale": [
+        "Vercel charges CPU when a function runs; a static or revalidated page is served from the edge at no CPU. A crawler reading a cached page costs bandwidth, not compute.",
+        "The number that named the problem was the ratio: a million invocations to six thousand eight hundred views. Humans did not do that.",
+        "A performance property with no test is a property that returns. The tripwire reads the route files and fails if a public page imports the session client or loses its revalidate window."
+      ],
+      "files": [
+        "lib/supabase/public.ts",
+        "lib/api/articles.ts",
+        "lib/ads.ts",
+        "lib/site-text.ts",
+        "app/(main)/page.tsx",
+        "app/(main)/insights/page.tsx",
+        "app/(main)/insights/[slug]/page.tsx",
+        "app/(main)/category/[slug]/page.tsx",
+        "app/(main)/podcasts/page.tsx",
+        "app/(main)/podcasts/[slug]/page.tsx",
+        "app/(main)/tv/page.tsx",
+        "app/(main)/tv/[slug]/page.tsx",
+        "app/news/[slug]/route.ts",
+        "lib/reader-cache.test.ts"
+      ],
+      "verification": [
+        "`next build`: `/insights/[slug]`, `/category/[slug]`, `/podcasts/[slug]`, `/tv/[slug]` prerendered as SSG with a 5m revalidate; `/`, `/podcasts`, `/tv` static",
+        "`next start` on 3111: an article outside the prerendered fifty returned `x-nextjs-cache: MISS` once and `HIT` on the next two requests with `s-maxage=300`; the home page was `HIT` immediately; `/news/<slug>` returned 301 with `public, s-maxage=86400`",
+        "`tsc --noEmit` clean; `vitest run` 311/311 including the new tripwire; eslint 0 errors"
+      ],
+      "nextSteps": [
+        "Deploy when the project has a home again, then read the invocations and Fast Origin Transfer graph against the same crawl",
+        "Confirm ISR writes stay well inside the plan as the archive warms"
+      ],
+      "defects": []
     }
   ]
 }

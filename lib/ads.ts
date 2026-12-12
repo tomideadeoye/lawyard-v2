@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/public'
 
 /**
  * House ads.
@@ -233,7 +233,7 @@ export function pickAdFor<T extends { category?: string | null; weight: number; 
 
 /** The live creative for a placement, or null. Failures are silent by design. */
 export async function getAd(placement: AdPlacement, category?: string | null): Promise<Ad | null> {
-  const supabase = await createClient()
+  const supabase = createPublicClient()
   const { data, error } = await supabase
     .from('ad_slots')
     .select('*')
@@ -272,7 +272,7 @@ export async function getAdPlacements(): Promise<AdPlacementRow[]> {
   }))
 
   try {
-    const supabase = await createClient()
+    const supabase = createPublicClient()
     const { data, error } = await supabase
       .from('ad_placements')
       .select('placement, label, width, height, price_ngn, is_sellable')

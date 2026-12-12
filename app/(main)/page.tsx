@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { createClient } from "@/lib/supabase/server"
+import { createPublicClient } from "@/lib/supabase/public"
 import { categoryCandidates, getPublishedArticles } from "@/lib/api/articles"
 import { coverSrc, videoThumb, youtubeId } from "@/lib/images"
 import NewsletterBanner from "@/components/NewsletterBanner"
@@ -7,7 +7,13 @@ import LegislationsCarousel from "@/components/LegislationsCarousel"
 import AdSlot from "@/components/ads/ad-slot"
 import { getSiteText } from "@/lib/site-text"
 
-export const dynamic = "force-dynamic"
+/**
+ * The front page is a fixed set of database reads, identical for every visitor,
+ * so it is rebuilt on a timer instead of on every request. Five minutes matches
+ * the article pages: a story promoted to the front page shows up within one
+ * crawl of the refresh, and a crawler that returns ten times costs one render.
+ */
+export const revalidate = 300
 
 const CATEGORY_CARDS = [
   {
@@ -29,7 +35,7 @@ const CATEGORY_CARDS = [
 
 export default async function HomePage() {
   const siteText = await getSiteText()
-  const supabase = await createClient()
+  const supabase = createPublicClient()
 
   // The whole front page is driven by the database. The old mock arrays were a
   // replica of the WordPress site — if a section has no rows, it is hidden

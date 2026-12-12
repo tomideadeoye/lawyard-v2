@@ -241,6 +241,13 @@
       "detail": "Live, and the writer had no door"
     },
     {
+      "id": "S-2026-12-12-01",
+      "type": "session",
+      "label": "The deployment was paused at the spend cap after roughly a million function invocations…",
+      "date": "2026-12-12",
+      "detail": "A crawl should not cost a render"
+    },
+    {
       "id": "CH-106",
       "type": "change",
       "label": "Uploads are counted, and the purge walks the new keys",
@@ -1223,6 +1230,14 @@
       "date": "2026-12-11",
       "detail": "added",
       "status": "added"
+    },
+    {
+      "id": "CH-124",
+      "type": "change",
+      "label": "The reader is cached, so a crawl is no longer a render",
+      "date": "2026-12-12",
+      "detail": "fixed",
+      "status": "fixed"
     },
     {
       "id": "F-01",
@@ -3788,6 +3803,11 @@
     {
       "from": "CH-123",
       "to": "S-2026-12-11-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-124",
+      "to": "S-2026-12-12-01",
       "kind": "logged-in"
     },
     {
