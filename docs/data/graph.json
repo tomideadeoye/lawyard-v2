@@ -1248,6 +1248,14 @@
       "status": "changed"
     },
     {
+      "id": "CH-126",
+      "type": "change",
+      "label": "The app can leave its host",
+      "date": "2026-12-12",
+      "detail": "added",
+      "status": "added"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -3837,6 +3845,16 @@
     },
     {
       "from": "CH-125",
+      "to": "D37",
+      "kind": "fixes"
+    },
+    {
+      "from": "CH-126",
+      "to": "S-2026-12-12-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-126",
       "to": "D37",
       "kind": "fixes"
     },

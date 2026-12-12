@@ -1,8 +1,20 @@
 import { createRequire } from "module";
+import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
+
+// Next infers the output-tracing root by walking up for a lockfile. There are
+// lockfiles in the home directory above this repo, so it walked up to `/Users/mac`
+// and nested the whole build under `.next/standalone/Documents/GitHub/lawyard-v2`
+// — a 207MB image that does not start. Pin the root to this directory.
+const projectRoot = fileURLToPath(new URL(".", import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // One self-contained server directory for `node server.js`. This is what makes
+  // the app portable: the same build runs on Vercel's builder or in the Docker
+  // image in `Dockerfile`, and moving hosts stops being a rewrite.
+  output: "standalone",
+  outputFileTracingRoot: projectRoot,
   async redirects() {
     return [
       // Sports Law was retired in the December review. Its indexed URL still

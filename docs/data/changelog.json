@@ -1582,6 +1582,25 @@
       "defects": [
         "D37"
       ]
+    },
+    {
+      "id": "CH-126",
+      "date": "2026-12-12",
+      "type": "added",
+      "title": "The app can leave its host",
+      "detail": "The December hold took every deployment offline for thirty days, which is not a failure mode a business can keep. `next build` now emits a standalone server and `Dockerfile` turns it into an image any Node host can run: `fly.toml` (London, 1GB, cache volume) and `render.yaml` (free, Frankfurt) are written, `/api/health` gives a platform a liveness probe, and `docs/DEPLOY.md` carries the prices, the environment set and the Cloudflare steps. Verified by booting the standalone build locally: health 200, an article 200 for Chrome, 403 for Bytespider. One trap fixed on the way: Next traced the root to the home directory because lockfiles sit above this repo, nesting the whole build under `.next/standalone/Documents/GitHub/...`; `outputFileTracingRoot` pins it.",
+      "evidence": [
+        "Dockerfile",
+        "fly.toml",
+        "render.yaml",
+        ".dockerignore",
+        "app/api/health/route.ts",
+        "next.config.js",
+        "docs/DEPLOY.md"
+      ],
+      "defects": [
+        "D37"
+      ]
     }
   ]
 }

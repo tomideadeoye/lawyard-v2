@@ -12,6 +12,7 @@
 ### Added
 
 - **Scrapers are refused before they reach a render**: The project was paused on a Hobby fair-use hold for CPU: 122,000 Alibaba and 26,000 China Unicom requests in one day against a few thousand views, every one of them a render because no public page could be cached. `lib/edge-guard.ts` now refuses the crawler agents that send no readers, requests with no user agent, and the networks that produced the noise, in middleware before any route work. The answer is a cached 403. Googlebot, Bingbot and every link-preview bot still pass, and robots.txt on both hosts names the same crawlers so a polite one never asks.
+- **The app can leave its host**: The December hold took every deployment offline for thirty days, which is not a failure mode a business can keep. `next build` now emits a standalone server and `Dockerfile` turns it into an image any Node host can run: `fly.toml` (London, 1GB, cache volume) and `render.yaml` (free, Frankfurt) are written, `/api/health` gives a platform a liveness probe, and `docs/DEPLOY.md` carries the prices, the environment set and the Cloudflare steps. Verified by booting the standalone build locally: health 200, an article 200 for Chrome, 403 for Bytespider. One trap fixed on the way: Next traced the root to the home directory because lockfiles sit above this repo, nesting the whole build under `.next/standalone/Documents/GitHub/...`; `outputFileTracingRoot` pins it.
 
 ### Changed
 

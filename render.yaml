@@ -1,0 +1,49 @@
+# Render — the free stop-gap, for the weeks when there is no card to put behind
+# a host.
+#
+# The directory is the business and it is offline until 2027-01-10 on the Vercel
+# fair-use hold. This runs the same Docker image on a free instance, in Frankfurt,
+# which is the nearest free region to Nigeria. The cost of free is sleep: the
+# instance spins down after fifteen minutes idle and takes about a minute to come
+# back, so the first visitor of the morning waits. That is an acceptable trade for
+# a directory that is otherwise not on the internet at all, and it costs nothing
+# until a Fly machine can be paid for.
+#
+#   Render dashboard → New → Blueprint → this repository
+#
+# Secrets are not in this file. Add them in the dashboard (or `sync: false` reads
+# them from the environment): Supabase URL/anon/service role, Paystack, Brevo,
+# Turnstile, R2, Slack webhooks. `docs/DEPLOY.md` lists the full set.
+
+services:
+  - type: web
+    name: lawyard-v2
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://directory.lawyard.org
+      - key: NEXT_PUBLIC_NEWS_URL
+        value: https://www.lawyard.org
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SUPABASE_TURNSTILE_SECRET_KEY
+        sync: false
+      - key: NEXT_PUBLIC_TURNSTILE_SITE_KEY
+        sync: false

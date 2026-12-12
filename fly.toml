@@ -1,0 +1,52 @@
+# Fly.io — London, nearest region to Lagos with a real presence.
+#
+# Cost at idle: one shared-cpu-1x 1GB machine ≈ $5.70/month, a 1GB volume
+# $0.15, egress $0.02/GB. A 256MB machine is cheaper ($1.94) but `sharp` and
+# `@react-pdf` both spike above it, and a directory that falls over on an invoice
+# is not worth the $3. Cut to 512MB after a week of real memory readings.
+#
+#   fly launch --no-deploy --copy-config
+#   fly volumes create nextcache --size 1 --region lhr
+#   fly secrets import < .env.production
+#   fly deploy
+#
+# The cache volume matters: `.next/cache` holds the revalidated pages, so a
+# deploy or a restart does not send eleven thousand URLs back through a cold
+# render.
+
+app = "lawyard-v2"
+primary_region = "lhr"
+
+[build]
+
+[env]
+  PORT = "3000"
+  HOSTNAME = "0.0.0.0"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "suspend"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "requests"
+    hard_limit = 250
+    soft_limit = 200
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "1gb"
+
+[mounts]
+  source = "nextcache"
+  destination = "/app/.next/cache"
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "20s"
+  method = "GET"
+  path = "/api/health"
