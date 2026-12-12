@@ -1026,15 +1026,18 @@ The deployment was paused at the spend cap after roughly a million function invo
 - **The feed caches its query, not its route**: `/insights` reads `searchParams` for its category filter, which renders per request no matter what, so `getCachedPublishedArticles` holds the query for sixty seconds instead.
 - **One article query for metadata and body**: `getPublicArticle` is wrapped in `cache()`, so the pair of calls that used to fetch the same row twice is one query per render.
 - **The legacy redirect leaves the render path**: `/news/[slug]` no longer declares `force-dynamic` and uses the public client, so its 301 is served with `public, s-maxage=86400` instead of a database lookup per hit.
+- **The pause was a fair-use CPU hold, and the crawlers are now refused**: `softBlock` on the MerisLabs team reads `FAIR_USE_LIMITS_EXCEEDED` for `fluidCpuDuration`, set 2026-12-11 and lifting 2027-01-10; every deployment answers 402 `DEPLOYMENT_DISABLED`. The traffic was 122,000 Alibaba and 26,000 China Unicom requests in a day. `lib/edge-guard.ts` now refuses scrapers and answer-engine crawlers by user agent, empty agents, and the noisy networks by country and ASN in middleware — before the render, with a cached 403 — while Googlebot, Bingbot and every link-preview bot still pass. Both robots.txt files name the same crawlers so a polite one never makes the request.
 
 ### Next Steps
 1. Deploy when the project has a home again, then read the invocations and Fast Origin Transfer graph against the same crawl
 2. Confirm ISR writes stay well inside the plan as the archive warms
+3. Hold lifts 2027-01-10 on its own; upgrade the team to Pro or move production off Hobby if the directory cannot wait
 
 ### Verification
 - `next build`: `/insights/[slug]`, `/category/[slug]`, `/podcasts/[slug]`, `/tv/[slug]` prerendered as SSG with a 5m revalidate; `/`, `/podcasts`, `/tv` static
 - `next start` on 3111: an article outside the prerendered fifty returned `x-nextjs-cache: MISS` once and `HIT` on the next two requests with `s-maxage=300`; the home page was `HIT` immediately; `/news/<slug>` returned 301 with `public, s-maxage=86400`
 - `tsc --noEmit` clean; `vitest run` 311/311 including the new tripwire; eslint 0 errors
+- Edge guard on `next start`: Bytespider, GPTBot and an empty agent got 403 with an `x-guard` reason and `cache-control: public, max-age=86400`; Chrome from NG 200, from CN 403, Googlebot 200; robots.txt still served to a blocked agent
 
 ### Rationale
 - Vercel charges CPU when a function runs; a static or revalidated page is served from the edge at no CPU. A crawler reading a cached page costs bandwidth, not compute.
@@ -1056,6 +1059,13 @@ The deployment was paused at the spend cap after roughly a million function invo
 - app/(main)/tv/[slug]/page.tsx
 - app/news/[slug]/route.ts
 - lib/reader-cache.test.ts
+- lib/edge-guard.ts
+- lib/edge-guard.test.ts
+- middleware.ts
+- app/robots.ts
+- app/robots-news.txt/route.ts
+
+> defects D37
 
 ---
 

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { DISALLOWED_CRAWLERS } from "@/lib/edge-guard";
 
 // This app is the directory, so its canonical public origin is the directory
 // host — not www.lawyard.org, which is still WordPress. Hardcoding www here
@@ -19,6 +20,13 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         // Private and transactional areas.
         disallow: ["/admin", "/dashboard", "/api/", "/checkout", "/cart", "/login", "/signup"],
+      },
+      // Training and answer-engine crawlers. They are also refused at the edge
+      // (`lib/edge-guard.ts`); this asks politely first, so a well-behaved one
+      // never generates the request the edge has to refuse.
+      {
+        userAgent: DISALLOWED_CRAWLERS,
+        disallow: "/",
       },
     ],
     sitemap: `${SITE}/sitemap.xml`,

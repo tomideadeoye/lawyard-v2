@@ -1566,6 +1566,22 @@
         "app/directory/pricing/page.tsx"
       ],
       "defects": []
+    },
+    {
+      "id": "CH-125",
+      "date": "2026-12-12",
+      "type": "added",
+      "title": "Scrapers are refused before they reach a render",
+      "detail": "The project was paused on a Hobby fair-use hold for CPU: 122,000 Alibaba and 26,000 China Unicom requests in one day against a few thousand views, every one of them a render because no public page could be cached. `lib/edge-guard.ts` now refuses the crawler agents that send no readers, requests with no user agent, and the networks that produced the noise, in middleware before any route work. The answer is a cached 403. Googlebot, Bingbot and every link-preview bot still pass, and robots.txt on both hosts names the same crawlers so a polite one never asks.",
+      "evidence": [
+        "lib/edge-guard.ts",
+        "lib/edge-guard.test.ts",
+        "middleware.ts",
+        "app/robots.ts"
+      ],
+      "defects": [
+        "D37"
+      ]
     }
   ]
 }

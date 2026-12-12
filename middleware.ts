@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { blockedCountriesFromEnv, guard } from './lib/edge-guard'
 
 const adminRoutes = ['/admin']
 const publicAdminRoutes = ['/admin/login', '/admin/auth/callback']
@@ -9,6 +10,26 @@ const NON_DIRECTORY_PREFIXES = ['/admin', '/_next', '/api', '/ads', '/feed.xml',
 const STATIC_EXT = /\.(?:png|jpg|jpeg|gif|ico|svg|css|js|woff2?|ttf|eot|pdf|webp|avif|mp4|webm|ogg|mp3|wav)$/i
 
 export async function middleware(request: NextRequest) {
+  // Cost control first. A refused request never reaches a render, a cache walk
+  // or a database call — this is the only place where saying no is free.
+  const verdict = guard({
+    userAgent: request.headers.get('user-agent'),
+    country: request.headers.get('x-vercel-ip-country'),
+    asn: request.headers.get('x-vercel-ip-as-number'),
+    pathname: request.nextUrl.pathname,
+    blockedCountries: blockedCountriesFromEnv(process.env.EDGE_BLOCKED_COUNTRIES),
+  })
+  if (verdict.block) {
+    return new NextResponse('Forbidden', {
+      status: 403,
+      headers: {
+        'content-type': 'text/plain; charset=utf-8',
+        'cache-control': 'public, max-age=86400',
+        'x-guard': verdict.reason,
+      },
+    })
+  }
+
   const { pathname: requestPath, search } = request.nextUrl
   // `/signin` was the link the news header shipped; the route has always been
   // `/login`. Normalise it here so every branch below sees one path.

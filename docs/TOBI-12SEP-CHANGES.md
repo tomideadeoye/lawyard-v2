@@ -327,6 +327,7 @@ Re-verified every shipped item against the code after the changeset deployed (`1
 | D28 | — | About 410 published article slugs were mangled by a past import |
 | D29 | — | Seven WordPress posts have no matching article row |
 | D36 | — | Any account could promote itself to admin |
+| D37 | — | Production was paused for a month by crawler CPU, not by readers |
 
 Full detail, severity and fix notes: [`docs/FEATURE-STATUS.md`](FEATURE-STATUS.md) §6.
 

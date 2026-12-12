@@ -9,6 +9,10 @@
 
 ## 2026-12-12
 
+### Added
+
+- **Scrapers are refused before they reach a render**: The project was paused on a Hobby fair-use hold for CPU: 122,000 Alibaba and 26,000 China Unicom requests in one day against a few thousand views, every one of them a render because no public page could be cached. `lib/edge-guard.ts` now refuses the crawler agents that send no readers, requests with no user agent, and the networks that produced the noise, in middleware before any route work. The answer is a cached 403. Googlebot, Bingbot and every link-preview bot still pass, and robots.txt on both hosts names the same crawlers so a polite one never asks.
+
 ### Changed
 
 - **Dollars stopped at the card rail**: Dollar transactions are not to be taken through Flutterwave, so the rule sits in the function that creates a charge: a USD request returns a refusal naming the invoice route before any network call, and no pending transaction row is written. The pricing page stops rendering the dollar button for the same reason — a CTA that always fails is worse than no CTA. A foreign firm is invoiced in dollars instead, which is the position until a rail that may charge them exists.

@@ -497,6 +497,22 @@
         "supabase/migrations/20261211000001_profiles_role_is_not_self_assignable.sql",
         "scripts/invite-writer.mjs"
       ]
+    },
+    {
+      "id": "D37",
+      "title": "Production was paused for a month by crawler CPU, not by readers",
+      "severity": "high",
+      "status": "open",
+      "impact": "Fair-use CPU hold 2026-12-11 to 2027-01-10: every deployment answers 402 DEPLOYMENT_DISABLED on all four hosts, so the directory is offline. www is unaffected (WordPress). 122k Alibaba and 26k China Unicom requests a day, each a render.",
+      "fix": "Public reads are cached (CH-124); `lib/edge-guard.ts` refuses scraper agents and noisy networks in middleware with a cached 403, and robots.txt asks first. The hold itself remains: wait for the lift, upgrade to Pro, or leave Hobby.",
+      "evidence": [
+        "lib/edge-guard.ts",
+        "lib/edge-guard.test.ts",
+        "lib/supabase/public.ts",
+        "middleware.ts",
+        "app/robots.ts",
+        "app/robots-news.txt/route.ts"
+      ]
     }
   ]
 }

@@ -14,6 +14,8 @@
 
 import { headers } from "next/headers";
 
+import { DISALLOWED_CRAWLERS } from "@/lib/edge-guard";
+
 export const dynamic = "force-dynamic";
 
 const NEWS = (process.env.NEXT_PUBLIC_NEWS_URL || "https://www.lawyard.org").trim().replace(/\/+$/, "");
@@ -38,6 +40,12 @@ export async function GET() {
         "Disallow: /login",
         "Disallow: /signup",
         "Disallow: /search?",
+        "",
+        "# Training and answer-engine crawlers. They send no readers, and several",
+        "# re-fetch the same URL thousands of times a day — this archive has eleven",
+        "# thousand of them. The edge refuses them too (lib/edge-guard.ts).",
+        ...DISALLOWED_CRAWLERS.flatMap((ua) => [`User-agent: ${ua}`]),
+        "Disallow: /",
         "",
         `Host: ${NEWS}`,
         `Sitemap: ${NEWS}/sitemap.xml`,
