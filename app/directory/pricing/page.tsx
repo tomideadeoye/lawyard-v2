@@ -10,7 +10,7 @@ import { TERMS } from "@/lib/constants";
 import { PaystackButton } from "@/components/directory/paystack-button";
 import { SeatCheckout } from "@/components/directory/seat-checkout";
 import { InternationalPayButton } from "@/components/directory/international-pay-button";
-import { isFlutterwaveConfigured } from "@/lib/api/flutterwave";
+import { isCurrencySupported, isFlutterwaveConfigured } from "@/lib/api/flutterwave";
 import { getUsdNgnRate, nairaFromUsd, usdFromNaira } from "@/lib/pricing/fx";
 import { PaymentMessage } from "./payment-message";
 import { PlanFeatures } from "./plan-features";
@@ -356,7 +356,9 @@ function PricingCard({ tier, role, collapseFrom, firm, memberFirm, fxRate, cardR
 export default async function PricingPage() {
   const pricingData = await getPlans()
   const fxRate = await getUsdNgnRate()
-  const cardRail = isFlutterwaveConfigured()
+  // The dollar button only exists when the rail is configured *and* allowed to
+  // take dollars: Flutterwave is barred from USD charges (Tomide, 12 Dec 2026).
+  const cardRail = isFlutterwaveConfigured() && isCurrencySupported('USD')
 
   // Firm plans are sold per seat against an existing firm listing, so the page
   // needs to know whether this visitor already has one.

@@ -9,6 +9,10 @@
 
 ## 2026-12-12
 
+### Changed
+
+- **Dollars stopped at the card rail**: Dollar transactions are not to be taken through Flutterwave, so the rule sits in the function that creates a charge: a USD request returns a refusal naming the invoice route before any network call, and no pending transaction row is written. The pricing page stops rendering the dollar button for the same reason — a CTA that always fails is worse than no CTA. A foreign firm is invoiced in dollars instead, which is the position until a rail that may charge them exists.
+
 ### Fixed
 
 - **The reader is cached, so a crawl is no longer a render**: Every public page built its Supabase client from cookies(), which takes a route off the static path: a full render plus four database round trips per request. With eleven thousand indexed URLs re-crawled that became about a million invocations against some six thousand eight hundred real views. Public reads now use a client that touches no request state (lib/supabase/public.ts); the article, category, podcast and television routes revalidate every five minutes; the newest fifty articles and the seven navigation categories are prerendered, and any other slug renders on first visit and is cached from then on. Verified locally: an un-prerendered slug returned x-nextjs-cache MISS once, then HIT with s-maxage=300. lib/reader-cache.test.ts fails if a public page imports the session client again.

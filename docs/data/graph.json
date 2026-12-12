@@ -1240,6 +1240,14 @@
       "status": "fixed"
     },
     {
+      "id": "CH-125",
+      "type": "change",
+      "label": "Dollars stopped at the card rail",
+      "date": "2026-12-12",
+      "detail": "changed",
+      "status": "changed"
+    },
+    {
       "id": "F-01",
       "type": "feature",
       "label": "Auth — email/password, Google OAuth, magic link, password recovery",
@@ -3807,6 +3815,11 @@
     },
     {
       "from": "CH-124",
+      "to": "S-2026-12-12-01",
+      "kind": "logged-in"
+    },
+    {
+      "from": "CH-125",
       "to": "S-2026-12-12-01",
       "kind": "logged-in"
     },

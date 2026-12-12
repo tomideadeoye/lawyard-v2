@@ -19,6 +19,20 @@ const FLW_API = process.env.FLUTTERWAVE_API_BASE || 'https://api.flutterwave.com
 export const FLUTTERWAVE_CURRENCIES = ['USD', 'GBP', 'CAD', 'EUR'] as const
 export type FlutterwaveCurrency = (typeof FLUTTERWAVE_CURRENCIES)[number]
 
+/**
+ * Currencies this rail must not charge.
+ *
+ * Tomide, 12 Dec 2026: dollar transactions are not to run through Flutterwave.
+ * The rule is enforced here rather than in the page that draws the button, so a
+ * future caller cannot route around it — the guard sits in the one function
+ * that can create a charge.
+ */
+export const BLOCKED_CURRENCIES: FlutterwaveCurrency[] = ['USD']
+
+export function isCurrencySupported(currency: string): boolean {
+  return !BLOCKED_CURRENCIES.includes(currency.toUpperCase() as FlutterwaveCurrency)
+}
+
 export function isFlutterwaveConfigured(): boolean {
   return Boolean(
     process.env.FLUTTERWAVE_SECRET_KEY &&
@@ -56,6 +70,15 @@ export function toFlutterwaveAmount(amount: number): number {
 export async function initializeFlutterwavePayment(
   input: InitializeInput
 ): Promise<FlutterwaveInitResponse> {
+  // Refuse before the network: an unsupported currency must never become a
+  // pending transaction row that the webhook then has to cope with.
+  if (!isCurrencySupported(input.currency)) {
+    return {
+      status: false,
+      message: 'Dollar payments are not taken on this card rail. We will invoice you instead.',
+    }
+  }
+
   const res = await fetch(`${FLW_API}/payments`, {
     method: 'POST',
     headers: {

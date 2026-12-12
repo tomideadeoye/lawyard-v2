@@ -465,6 +465,14 @@ should point at whichever host currently serves the news site.
 - **Granting:** `lib/directory/entitlement-grant.ts` is the single place a completed payment becomes a tier. Both rails call it; do not add another copy. Every write is checked and throws — a rejected update must never look like a grant.
 - **Tested 7 Dec 2026 against a stub** (`FLUTTERWAVE_API_BASE`): a $645.16 payment completed the transaction, put the firm on `premium` with 15 seats and a one-year term; a duplicate delivery returned 200 without moving the expiry; a payment whose amount differed was refused with 400 and the transaction marked failed. That run is what caught D34 — the chamber tier constraint rejected `premium` and the grant had been swallowing the error.
 
+## Dollar card payments — not through Flutterwave
+
+- **Rule:** dollar transactions are not taken through Flutterwave (`PD-037`, Tomide, 12 Dec 2026).
+- **Where it is enforced:** `initializeFlutterwavePayment` refuses a `USD` charge before it reaches the network, and writes no transaction row. `BLOCKED_CURRENCIES` in `lib/api/flutterwave.ts` is the list; add to it rather than adding a second check somewhere else.
+- **What the visitor sees:** the dollar button does not render (`cardRail` requires the currency to be supported), so the pricing page never offers a route that cannot complete.
+- **What happens instead:** a foreign firm is invoiced. The ₦1,000,000 firm plan still converts at the stored rate for the invoice; the money simply does not travel through this rail.
+- **If a dollar rail is chosen later**, replace the block list rather than deleting the guard, and keep the unit test that asserts no network call is made.
+
 ## Invoice bank details
 
 - Invoices and invoice emails print transfer instructions only when these are set: `INVOICE_BANK_NAME`, `INVOICE_ACCOUNT_NUMBER`, and optionally `INVOICE_COMPANY_NAME` (the registered entity name).

@@ -435,6 +435,19 @@
         "auth",
         "newsroom"
       ]
+    },
+    {
+      "id": "PD-037",
+      "date": "2026-12-12",
+      "decision": "Dollar payments do not run through Flutterwave. The dollar CTA is off; a foreign firm is invoiced instead.",
+      "rationale": "Tomide, 2026-12-12: \"usd transactions are not to be done with flutterwave\". The rail is already the only thing that could charge a card in dollars, so the rule is enforced where the charge is created — `initializeFlutterwavePayment` refuses USD before it reaches the network — and the pricing page stops drawing a button that would dead-end.",
+      "status": "active",
+      "decided_by": "Tomide",
+      "affects": [
+        "payments",
+        "flutterwave",
+        "pricing"
+      ]
     }
   ]
 }

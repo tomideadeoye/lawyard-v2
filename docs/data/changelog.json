@@ -1553,6 +1553,19 @@
         "lib/reader-cache.test.ts"
       ],
       "defects": []
+    },
+    {
+      "id": "CH-125",
+      "date": "2026-12-12",
+      "type": "changed",
+      "title": "Dollars stopped at the card rail",
+      "detail": "Dollar transactions are not to be taken through Flutterwave, so the rule sits in the function that creates a charge: a USD request returns a refusal naming the invoice route before any network call, and no pending transaction row is written. The pricing page stops rendering the dollar button for the same reason — a CTA that always fails is worse than no CTA. A foreign firm is invoiced in dollars instead, which is the position until a rail that may charge them exists.",
+      "evidence": [
+        "lib/api/flutterwave.ts",
+        "lib/api/flutterwave.test.ts",
+        "app/directory/pricing/page.tsx"
+      ],
+      "defects": []
     }
   ]
 }

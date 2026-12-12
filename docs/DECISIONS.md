@@ -7,7 +7,7 @@ A rule that lives only in a chat message gets re-litigated. Each row records wha
 was decided, who decided it, and why — so the next person can tell a deliberate
 constraint from an accident.
 
-## Active (33)
+## Active (34)
 
 | # | Decision | Decided by | Date |
 |---|---|---|---|
@@ -44,6 +44,7 @@ constraint from an accident.
 | `PD-033` | Lawyer accounts are paid from the first day: there is no free account. Basic is $50 a year, Premium is $100 a year, billed yearly, with a naira equivalent shown and payable for Nigerian users. | Tobi | 2026-12-05 |
 | `PD-034` | The firm plan stays at ₦1,000,000 a year; a firm outside Nigeria pays the dollar equivalent. Flutterwave is added alongside Paystack for dollar, sterling and Canadian cards, converted at one stored rate. | Tobi | 2026-12-07 |
 | `PD-036` | Roles live in auth `app_metadata`, never in `profiles.role`. A staff writer gets the `writer` role — write and submit, publish nothing — and is created only by invite. | Tomide | 2026-12-11 |
+| `PD-037` | Dollar payments do not run through Flutterwave. The dollar CTA is off; a foreign firm is invoiced instead. | Tomide | 2026-12-12 |
 
 ## Proposed — awaiting a decision (2)
 
@@ -285,6 +286,13 @@ constraint from an accident.
 - **Decided by:** Tomide
 - **Why:** Publishing was gated on `role === 'admin'`, so the only way to let a writer post was to hand them coupons, payouts and lawyer verification. `profiles.role` could not be the fix: it is editable by the account that owns the row, and a client account was able to set its own role to admin in one request. `app_metadata` is written only by the service role, which makes it the one place a role can be trusted.
 - **Applies to:** `roles` · `auth` · `newsroom`
+
+### PD-037 — Dollar payments do not run through Flutterwave. The dollar CTA is off; a foreign firm is invoiced instead.
+
+- **Status:** active
+- **Decided by:** Tomide
+- **Why:** Tomide, 2026-12-12: "usd transactions are not to be done with flutterwave". The rail is already the only thing that could charge a card in dollars, so the rule is enforced where the charge is created — `initializeFlutterwavePayment` refuses USD before it reaches the network — and the pricing page stops drawing a button that would dead-end.
+- **Applies to:** `payments` · `flutterwave` · `pricing`
 
 ### PD-008 — The directory opens as a founding-listings marketplace, not as a finished one: below 25 verified lawyers the homepage invites listings instead of publishing counts.
 
